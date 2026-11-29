@@ -86,6 +86,12 @@ foreach($arm in 'native','result','record'){
  }
  Assert ($res.record.enabled -eq ($arm -eq 'record')) "$arm trace selection"
 }
+$cleanArgs=@($common)
+if($method -eq 'matrix'){$cleanArgs+=@('--compute-table',$table)}
+$clean=Call-Adapter 'clean' $cleanArgs
+Assert ($clean.drained -and $clean.tokens[0] -eq $evidence.native.result.tokens[0] -and !$clean.record.enabled) 'Default result path'
+if($method -eq 'publish'){Assert ($clean.verified_published_bytes -eq 0 -and $clean.media.publications -eq 3) 'Clean run still performed optional readback or missed publication'}
+$evidence['clean']=@{result=$clean}
 Assert ($evidence.record.result.record.complete -and $evidence.record.result.record.exact_replay) 'Incomplete live trace'
 $replay=Call-Adapter 'replay' @('replay','--trace',(Join-Path $RunDir 'trace'))
 Assert ($replay.drained -and $replay.media.model_end_ps -eq $evidence.record.result.media.model_end_ps -and $replay.media.requests -eq $evidence.record.result.media.requests) 'Recomputed media terminal'
