@@ -1,0 +1,96 @@
+param([Parameter(Mandatory)][string]$RunDir,[Parameter(Mandatory)][string]$ResourceRoot,
+ [Parameter(Mandatory)][string]$Config,[Parameter(Mandatory)][string]$Manifest,
+ [Parameter(Mandatory)][string]$Model,[Parameter(Mandatory)][string]$PromptFile)
+$ErrorActionPreference='Stop'
+function Assert([bool]$ok,[string]$why){if(!$ok){throw $why}}
+$root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$cfg=Get-Content -Raw -Encoding utf8 -LiteralPath $Config | ConvertFrom-Json -AsHashtable
+$method=$cfg.parameters.method
+$media=Join-Path $root $cfg.parameters.media
+$entry=Join-Path $root 'platform/gpu-ra.ps1'
+Assert ((Resolve-Path -LiteralPath $ResourceRoot).Path -eq (Resolve-Path -LiteralPath $env:GPU_RA_RESOURCE_ROOT).Path) 'Full resource root mismatch'
+Assert ((Get-FileHash -LiteralPath $Model).Hash -eq $cfg.parameters.model_sha256) 'Model input mismatch'
+Assert ((Get-FileHash -LiteralPath $PromptFile).Hash -eq $cfg.parameters.prompt_sha256) 'Prompt input mismatch'
+Assert (!(Test-Path -LiteralPath $RunDir)) 'Run output already exists'
+[void][IO.Directory]::CreateDirectory($RunDir)
+$env:GPU_RA_ADAPTERS=(Resolve-Path -LiteralPath $Manifest).Path
+$manifestHash=(Get-FileHash -LiteralPath $Manifest).Hash
+$budget=$cfg.parameters.timeout_seconds
+$pwsh=(Get-Process -Id $PID).Path
+$prefix=(Resolve-Path -LiteralPath $ResourceRoot).Path.TrimEnd('\')+'\'
+function Probe([int]$AdapterPid=0){
+ $processes=@(Get-CimInstance Win32_Process)
+ $skip=@($PID,$AdapterPid)
+ $ancestor=$PID
+ while($ancestor){$one=$processes | Where-Object ProcessId -eq $ancestor | Select-Object -First 1
+    if(!$one){break};$ancestor=$one.ParentProcessId;$skip+=$ancestor}
+ if($AdapterPid){
+    $desc=@($AdapterPid)
+    do{$more=@($processes | Where-Object {$desc -contains $_.ParentProcessId -and $desc -notcontains $_.ProcessId} | ForEach-Object ProcessId)
+       $desc+=$more}while($more.Count)
+    $skip+=$desc
+ }
+ $conflict=@($processes | Where-Object {$skip -notcontains $_.ProcessId -and ($_.Name -in @('nvcc.exe','cl.exe','ninja.exe','ptxas.exe','cmake.exe') -or ($_.ExecutablePath -and $_.ExecutablePath.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)))})
+ Assert ($conflict.Count -eq 0) ("Concurrent scientific/build process: "+(($conflict | ForEach-Object {"$($_.Name)#$($_.ProcessId)"}) -join ','))
+}
+function Call-Adapter([string]$Label,[string[]]$Values,[bool]$ExpectPass=$true){
+ Probe
+ $info=[Diagnostics.ProcessStartInfo]::new($pwsh);$info.UseShellExecute=$false;$info.CreateNoWindow=$true
+ $info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
+ foreach($word in @('-NoProfile','-File',$entry)+$Values){[void]$info.ArgumentList.Add($word)}
+ $p=[Diagnostics.Process]::Start($info);$watch=[Diagnostics.Stopwatch]::StartNew()
+ $out=$p.StandardOutput.ReadToEndAsync();$err=$p.StandardError.ReadToEndAsync();[long]$peak=0
+ try{
+    while(!$p.WaitForExit(1000)){
+        Assert ($watch.Elapsed.TotalSeconds -lt $budget) "Timeout in $Label"
+        if([int]$watch.Elapsed.TotalSeconds%5 -eq 0){Probe $p.Id}
+        foreach($child in @(Get-Process -Name "gpu-ra-$method" -ErrorAction SilentlyContinue)){
+            $peak=[Math]::Max($peak,[long]$child.PeakWorkingSet64)
+        }
+    }
+ }finally{if(!$p.HasExited){$p.Kill($true);$p.WaitForExit()}}
+ $stdout=$out.GetAwaiter().GetResult();$stderr=$err.GetAwaiter().GetResult();$watch.Stop()
+ [IO.File]::WriteAllText((Join-Path $RunDir "$Label.log"),$stderr)
+ [IO.File]::WriteAllText((Join-Path $RunDir "$Label.stdout"),$stdout)
+ $cost=[ordered]@{argv=$Values;exit_code=$p.ExitCode;process_wall_seconds=$watch.Elapsed.TotalSeconds;peak_working_set_bytes=$peak}
+ $cost | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $RunDir "$Label.process.json")
+ Assert (($p.ExitCode -eq 0) -eq $ExpectPass) "$Label unexpected exit $($p.ExitCode): $stderr"
+ if($ExpectPass){return ($stdout | ConvertFrom-Json -AsHashtable)}
+ return $stderr
+}
+$cap=Call-Adapter 'capabilities' @('capabilities')
+Assert (@($cap.adapters | Where-Object method -eq $method).Count -gt 0) 'Installed adapter not visible'
+$common=@('run','--method',$method,'--model',$Model,'--prompt-file',$PromptFile,'--max-new-tokens','1','--media-config',$media)
+$evidence=@{}
+$table=Join-Path $RunDir 'compute-table.json'
+foreach($arm in 'native','result','record'){
+ $options=@($common)+@('--output',(Join-Path $RunDir $arm),'--verify-dir',(Join-Path $RunDir "$arm-witness"))
+ if($arm -eq 'native'){$options+='--native-reference'}
+ if($method -eq 'matrix'){
+    if($arm -eq 'native'){$options+=@('--save-compute-table',$table)}else{$options+=@('--compute-table',$table)}
+ }
+ if($arm -eq 'record'){$options+=@('--mode','record','--trace-scope','media','--trace-dir',(Join-Path $RunDir 'trace'))}
+ $res=Call-Adapter $arm $options
+ Assert ($res.status -eq 'passed' -and $res.drained -and $res.tokens.Count -eq 1 -and $res.tokens[0] -eq 32 -and $res.prompt_tokens.Count -eq 44) "$arm numerical/terminal state"
+ $file=Join-Path $RunDir "$arm-witness/logits-0.f32"
+ $evidence[$arm]=@{digest=(Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant();words=(Get-Item -LiteralPath $file).Length/4;result=$res}
+ Assert ($evidence[$arm].words -eq $res.vocab_size -and $res.vocab_size -eq 151936) 'Incomplete vocabulary witness'
+ if($arm -ne 'native'){
+    Assert ($evidence[$arm].digest -eq $evidence['native'].digest -and $res.media.drained) "$arm complete logits or terminal"
+    if($method -eq 'matrix'){
+        Assert ($res.matrix_releases -eq 3 -and $res.media.requests -eq 4608 -and $res.media.compute_ps -gt 0 -and $res.media.wait_ps -gt 0) 'Matrix dependencies'
+        Assert ($res.compute_table_sha256 -eq $evidence['native'].result.compute_table_sha256) 'Compute table changed'
+    }else{
+        Assert ($res.media.requests -eq 36864 -and $res.media.batches -eq 4608 -and $res.media.publications -eq 3 -and $res.verified_published_bytes -eq 18874368) 'Publish coverage/visibility'
+    }
+ }
+ Assert ($res.record.enabled -eq ($arm -eq 'record')) "$arm trace selection"
+}
+Assert ($evidence.record.result.record.complete -and $evidence.record.result.record.exact_replay) 'Incomplete live trace'
+$replay=Call-Adapter 'replay' @('replay','--trace',(Join-Path $RunDir 'trace'))
+Assert ($replay.drained -and $replay.media.model_end_ps -eq $evidence.record.result.media.model_end_ps -and $replay.media.requests -eq $evidence.record.result.media.requests) 'Recomputed media terminal'
+$bad=Call-Adapter 'unsupported' (@($common)+@('--mode','record','--trace-scope','access','--trace-dir',(Join-Path $RunDir 'unsupported'))) $false
+Assert ($bad -match 'trace-scope media' -and !(Test-Path -LiteralPath (Join-Path $RunDir 'unsupported'))) 'Unsupported combination lacks specific diagnostic'
+Assert ((Get-FileHash -LiteralPath $Manifest).Hash -eq $manifestHash) 'Adapter installation changed'
+[ordered]@{status='passed';method=$method;manifest_sha256=$manifestHash;logits_sha256=$evidence.native.digest;arms=$evidence;replay=$replay;
+ unsupported_error=$bad} | ConvertTo-Json -Depth 16 | Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $RunDir 'acceptance.json')

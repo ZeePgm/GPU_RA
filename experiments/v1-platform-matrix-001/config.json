@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-matrix-001",
+  "parameters": {
+    "method": "matrix",
+    "media": "experiments/gpu_ffn/H0-512MiB.ini",
+    "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+    "prompt_sha256": "ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74",
+    "timeout_seconds": 3600,
+    "outputs": 1
+  },
+  "acceptance": {
+    "reference": "Same-build native, complete 151936-word logits compared byte-for-byte, native KV, one FFN layer (10).",
+    "online": "Exactly three original matrix consumers. Check drain and method-specific release, replay from raw inputs with the same initialized media backend.",
+    "performance": "One functional comparison, process end-to-end, initialization and generation recorded."
+  }
+}

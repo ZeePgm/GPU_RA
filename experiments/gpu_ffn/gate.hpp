@@ -3,6 +3,7 @@
 #include "online_audit.hpp"
 #include <functional>
 #include <chrono>
+#include <sstream>
 
 struct HbfDependencyError : std::runtime_error {using std::runtime_error::runtime_error;};
 class S3Gate {
@@ -13,6 +14,7 @@ class S3Gate {
     std::unique_ptr<Bridge> bridge_;
     std::ofstream gates_,tokens_;
     std::function<std::uint64_t()> stamp_;
+    bool files_=true;
     bool started_=false,finished_=false,init_failed_=false,failed_=false;
     std::uint64_t t0_=0,compute_=0,wait_=0,read_globals_=0;
     std::uint64_t initialization_wall_ns_=0,finish_wall_ns_=0;
@@ -32,15 +34,21 @@ class S3Gate {
             {"capacity_rejections",result.capacity_rejections},{"complete",true},{"success",true}};
     }
 public:
-    S3Gate(const fs::path& out,const json& c,std::function<std::uint64_t()> stamp)
-        :out_(out),regions_(c.at("regions")),gates_(out/"gates.jsonl"),tokens_(out/"tokens.jsonl"),stamp_(std::move(stamp)) {
-        check(bool(gates_)&&bool(tokens_),"Cannot create gate outputs");
-        std::ifstream f(c.at("effective_config_path").get<std::string>());check(bool(f),"Missing HBF config");
-        auto config=hbf_eventlab::read_configuration(f,"FFN experiment");
+    S3Gate(const fs::path& out,const json& c,std::function<std::uint64_t()> stamp,bool files=true)
+        :out_(out),regions_(c.at("regions")),stamp_(std::move(stamp)),files_(files) {
+        if(files_) {
+            gates_.open(out/"gates.jsonl");tokens_.open(out/"tokens.jsonl");
+            check(bool(gates_)&&bool(tokens_),"Cannot create gate outputs");
+        }
+        std::ifstream f;std::istringstream embedded;
+        if(c.contains("effective_ini"))embedded.str(c.at("effective_ini").get<std::string>());
+        else { f.open(c.at("effective_config_path").get<std::string>());check(bool(f),"Missing HBF config"); }
+        std::istream& input=c.contains("effective_ini") ? static_cast<std::istream&>(embedded) : static_cast<std::istream&>(f);
+        auto config=hbf_eventlab::read_configuration(input,"FFN experiment");
         if(c.value("persistent_program_fail",false))config.faults.persistent_page=0;
         auto resolved=hbf_eventlab::resolve_configuration(config);
         check(resolved.values().device.geometry.host_channels==1,"Online audit requires one channel");
-        std::ofstream eff(out/"effective.ini");hbf_eventlab::write_effective_configuration(eff,resolved);check(bool(eff),"Cannot export config");
+        if(files_){std::ofstream eff(out/"effective.ini");hbf_eventlab::write_effective_configuration(eff,resolved);check(bool(eff),"Cannot export config");}
         std::vector<hbf_eventlab::TensorRegion> registered;
         for(const auto& r:regions_) {
             check(r.at("source_offset")==0&&r.at("source_bytes")==r.at("valid_bytes")&&r.at("valid_bytes")==r.at("registered_bytes"),"Expected complete aligned FFN matrices");
@@ -61,20 +69,27 @@ public:
         check(bridge_->session().now().value==before+duration,"Compute clock mismatch");
         return {{"offered_ps",before},{"completed_ps",before+duration}};
     }
+    json read_matrix(const json& region) {
+        check(started_&&!finished_,"Access outside request");
+        auto row=transfer(region,false);
+        wait_+=row.at("completed_ps").get<std::uint64_t>()-row.at("offered_ps").get<std::uint64_t>();
+        read_globals_+=row.at("registered_globals").get<std::uint64_t>();
+        return row;
+    }
     void before(const json& node,int step) {
         check(started_&&!finished_,"Access outside request");
         for(const auto& cb:node.at("weight_accesses"))for(const auto& r:regions_) {
             if(cb.at("source").at("name")!=r.at("tensor"))continue;
             check(node.at("op")=="MUL_MAT"&&cb.at("source_offset")==0&&cb.at("source_bytes")==r.at("source_bytes"),"Unexpected selected consumer range/op");
-            const auto before=stamp_();auto row=transfer(r,false);const auto after=stamp_();
+            const auto before=stamp_();auto row=read_matrix(r);const auto after=stamp_();
             row.update({{"step",step},{"node_id",node.at("node_id")},{"callback_id",cb.at("callback_id")},{"before_ns",before},{"after_ns",after}});
-            wait_+=row.at("completed_ps").get<std::uint64_t>()-row.at("offered_ps").get<std::uint64_t>();
-            read_globals_+=row.at("registered_globals").get<std::uint64_t>();
             gates_<<row.dump()<<'\n';check(bool(gates_),"Gate output failed");accesses_.push_back(row);
         }
     }
+    void check_clock() const {check(bridge_->session().now().value-t0_==compute_+wait_,"Matrix token clock conservation failed");}
     void token(int id,std::size_t index,bool eos) {
         const auto tick=bridge_->session().now().value;check(tick-t0_==compute_+wait_,"Token conservation failed");
+        if(!files_)return;
         tokens_<<json({{"type",eos?"EOS":"token_emitted"},{"token_id",id},{"output_index",index},
             {"tick_ps",tick},{"request_t0_ps",t0_},{"relative_ps",tick-t0_},{"compute_ps",compute_},{"wait_ps",wait_}}).dump()<<'\n';
         check(bool(tokens_),"Token output failed");
@@ -93,7 +108,8 @@ public:
                 {"read_fragments",audit_.total_read_fragments},{"write_fragments",audit_.total_write_fragments},
                 {"peak_live_fragments",audit_.peak_work},{"peak_live_attempts",audit_.peak_attempts}}},
             {"host_logical_success",s.logical_success},{"host_logical_failed",s.logical_failed},{"host_attempt_errors",s.attempt_errors}};
-        std::ofstream f(out_/"session.json");f<<final_.dump(2);check(bool(f),"Session output failed");gates_.flush();tokens_.flush();return final_;
+        if(files_){std::ofstream f(out_/"session.json");f<<final_.dump(2);check(bool(f),"Session output failed");gates_.flush();tokens_.flush();}
+        return final_;
     }
     std::uint64_t submitted() const{return read_globals_;}
     bool initialization_failed() const{return init_failed_;}

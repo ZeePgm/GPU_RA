@@ -1,0 +1,45 @@
+# PowerShell 7. Use the native exit code and preserve each model argument.
+$ErrorActionPreference='Stop'
+try {
+ $manifest=if($env:GPU_RA_ADAPTERS){$env:GPU_RA_ADAPTERS}else{Join-Path $PSScriptRoot 'adapters.local.json'}
+ $registry=Get-Content -Raw -Encoding utf8 -LiteralPath $manifest | ConvertFrom-Json -AsHashtable
+ if($registry.schema -ne 1){throw 'Unsupported adapter manifest'}
+ $values=@($args)
+ function Option([string]$Name,[string]$Default){
+    for($i=1;$i -lt $values.Count;$i++){
+        $key=$values[$i]
+        if($key -eq '--native-reference'){continue}
+        if($i+1 -ge $values.Count){throw "Missing value for $key"}
+        $i++
+        if($key -eq $Name){return $values[$i]}
+    }
+    return $Default
+ }
+ if($values.Count -eq 1 -and $values[0] -eq 'capabilities'){
+    $caps=foreach($key in $registry.adapters.Keys){$registry.adapters[$key].capabilities}
+    [ordered]@{platform='Windows x64';default_method='ptx';default_mode='result';adapters=@($caps)} | ConvertTo-Json -Depth 10
+    exit 0
+ }
+ if($values.Count -eq 0){throw 'Use gpu-ra capabilities, run or replay'}
+ if($values[0] -eq 'run'){
+    $method=Option '--method' 'ptx'
+    $slot=if($method -eq 'ptx' -and (Option '--trace-scope' '') -eq 'access'){'ptx-access'}else{$method}
+ }elseif($values[0] -eq 'replay'){
+    $path=Option '--trace' ''
+    if(!$path){throw 'Replay requires --trace DIR'}
+    $header=Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $path 'header.json') | ConvertFrom-Json -AsHashtable
+    $slot=$header.method
+ }else{throw "Unknown command $($values[0])"}
+ if(!$registry.adapters.ContainsKey($slot)){throw "Adapter '$slot' is unavailable in this installation"}
+ $adapter=$registry.adapters[$slot]
+ foreach($item in $adapter.products){
+    if((Get-FileHash -Algorithm SHA256 -LiteralPath $item.path).Hash -ne $item.sha256){throw "Installed product changed: $($item.path)"}
+ }
+ $env:GGML_BACKEND_PATH=Split-Path $adapter.binary
+ $env:PATH=($registry.runtime_path -join ';')+';'+$env:GGML_BACKEND_PATH+';'+$env:PATH
+ & $adapter.binary @values
+ exit $LASTEXITCODE
+}catch{
+ [Console]::Error.WriteLine(([ordered]@{status='failed';error=$_.Exception.Message} | ConvertTo-Json -Compress))
+ exit 1
+}
