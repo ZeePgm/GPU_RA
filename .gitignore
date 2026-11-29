@@ -1,37 +1,7 @@
-build-*/
-output/
-.venv/
+/build/
+/runs/
+/models/
 __pycache__/
 *.pyc
-configs/integrated/*.json
-configs/machine.local.json
-/models/
-/dist/
-/build/
-/.env
-/.env.local
-/.vs/
-/.idea/
-
-configs/machine.*.local.json
-configs/enter-environment.ps1
-
-# Local reproduction products; source and evidence manifests are tracked.
-/build*.log
-/verification/
-
-# Machine-local data location and external experiment payloads.
-/data.local.json
-/artifacts/minexp/payload.zip.part*
-/evidence/v1-ffn/part-*.gzpart
-/evidence/v1-migration-validation/part-*.gzpart
-
-# New experiment payloads remain outside every source worktree.
-/runs/
-/inputs/
-/seals/
-/evidence/**/part-*.gzpart
-/joint/evidence/**/part-*.gzpart
-/experiments/**/data/
-/experiments/**/raw/
-/reports/**/raw/
+adapters.local.json
+*.gguf
