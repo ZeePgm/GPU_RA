@@ -21,6 +21,12 @@ foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),
  $products=foreach($product in @((Get-Item -LiteralPath $binary)) + @(Get-ChildItem -File -LiteralPath $bin -Filter '*.dll')){
     [ordered]@{path=$product.FullName;sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $product.FullName).Hash.ToLowerInvariant()}
  }
+ $cap['adapter_sha256']=$products[0].sha256
+ if($expected -eq 'ptx' -and !$cap.ContainsKey('modes')){
+    if($slot -eq 'ptx-access'){$cap['modes']=@('record');$cap['trace_scopes']=@('access')}
+    else{$cap['modes']=@('result');$cap['trace_scopes']=@()}
+    $cap['replay']=@()
+ }
  $entries[$slot]=[ordered]@{binary=$binary;capabilities=$cap;products=@($products)}
 }
 if($entries.Count -eq 0){throw 'Supply at least one built adapter'}
