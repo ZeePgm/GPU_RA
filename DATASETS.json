@@ -625,6 +625,25 @@
         "relative_to": "data_root.parent",
         "path": "runs/v1-platform-matrix-001/windows-002"
       }
+    },
+    {
+      "experiment_id": "v1-platform-matrix-001",
+      "run_id": "fresh-table-001",
+      "code_commit": "1cc01c7468b4444f6e76def0e5f63b28c97e0c0d",
+      "manifest": {
+        "path": "evidence/v1-platform-matrix-001/fresh-table-001/manifest.json",
+        "bytes": 3647,
+        "sha256": "7553eaabf7a8921acaa3de00765a87439cd0a02ed71d573e94e7ed58fdd45be4"
+      },
+      "report": {
+        "path": "reports/v1-platform-matrix-001/fresh-table-001.json",
+        "bytes": 969,
+        "sha256": "24410a8ab75d1323d99cce070e6acc71c419412ab32f7262fa93153c47049324"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-matrix-001/fresh-table-001"
+      }
     }
   ]
 }
