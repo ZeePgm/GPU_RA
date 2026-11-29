@@ -2,57 +2,40 @@
 
 [English](README.md)
 
-GPU_RA 把真实 CUDA 推理中的权重读取接入高带宽闪存（HBF）时序仿真。llama.cpp 在 GPU 上执行 Qwen3。内核首次访问已登记的权重页时，改写后的 PTX 会等待 HBF-EventLab 完成读取，再使用该页上的数据。权重保存在 GPU 原分配中，KV 缓存使用原生 F16。
+**GPU_RA 是基于 HBF-EventLab 开发的配套项目，将高带宽闪存（High Bandwidth Flash，HBF）的访存时序接入真实 GPU 上的大语言模型推理。** HBF-EventLab 模拟读取请求从接纳、调度到完成的过程。GPU_RA 使用 llama.cpp 在 GPU 上运行模型，并将读取完成事件接到实际消费权重的 CUDA 操作上。这样就可以观察一次推理访问了哪些权重，以及哪些计算必须等待这些读取完成。[HBF-EventLab 上游仓库](https://github.com/sjtu-epcc/HBF-EventLab)
 
-| 接入方法 | CUDA 计算何时继续 | 观测范围 |
+## 相关工作
+
+HBF-EventLab 依据 OCP HBF 规范建立事务级离散事件模型，用于研究主机请求、设备资源和调度策略如何共同影响访存延迟。其论文也展示了如何结合真实 GPU 的计算活动与模拟的 HBF 访问延迟，估算首个 token 和后续 token 的生成时间。GPU_RA 沿用这一仿真后端，进一步把等待落实到推理执行中的具体权重访问。[HBF-EventLab 论文](https://arxiv.org/abs/2611.19861)
+
+同一研究方向上的 HBFSim 将 HBF 时序、容量和热效应引入真实 GPU 推理，用于研究这些因素对工作负载的影响。GPU_RA 关注权重读取与 CUDA 计算之间的依赖，并提供可以独立回放的请求记录。[SlugLab/HBFSim](https://github.com/SlugLab/HBFSim)
+
+## GPU_RA 如何接入推理
+
+默认方法在编译时改写 CUDA 内核的 PTX。模型执行时，内核首次读取某个已登记的 4 KiB 权重页，会触发 HBF 读取并等待完成。同一次预填充或解码中，再次读取该页可以复用完成状态。模型权重保存在 GPU 原有的显存分配中，KV 缓存使用原生 F16。
+
+| 接入方法 | 计算何时继续 | 当前覆盖范围 |
 | --- | --- | --- |
-| `ptx`（默认） | 4 KiB 页的首次访问等待介质完成。同一次 prefill 或 decode 内的后续访问复用该页的完成状态。 | 支持图中的全部 311 个权重张量，覆盖类型转换、矩阵向量乘、广播和行索引四类内核。 |
-| `matrix` | 一个矩阵的所有 4 KiB 子请求完成后，图回调放行原矩阵乘。 | 第 10 层 FFN 的 gate、up、down 三个投影。CUPTI 测量原生计算区间。 |
-| `publish` | CUDA 按 warp 读取数据，组装出完整矩阵，发布回原 GPU 分配后放行消费者。 | 相同的三个投影，按 512 字节读取、4 KiB 成批处理。 |
+| **PTX 页级接入** `ptx` | 权重页的首次读取完成后，内核继续执行对应的加载指令。 | Qwen3 支持图中的全部 311 个权重张量，涉及类型转换、矩阵向量乘、广播和行索引。 |
+| **整矩阵读取门控** `matrix` | 一个权重矩阵的全部 4 KiB 子请求完成后，放行对应的矩阵乘法。 | 第 10 层前馈网络的 gate、up、down 三个投影。 |
+| **只读权重发布** `publish` | CUDA 按 512 字节读取并组装权重，将完整矩阵写回原显存位置后，放行消费者。 | 相同的三个投影，可逐字节核对发布后的矩阵。 |
 
 ## 快速开始
 
-已验证的环境为 Windows x64、RTX 5070（SM120a）、带 CUPTI 的 CUDA Toolkit 13.0.2 和 Visual Studio 2022 C++ Build Tools。安装 VS 的 CMake 与 Ninja 工具、Git、PowerShell 7 和 Python 3.11 或更新版本。构建会获取固定版本的 llama.cpp，HBF-EventLab 的运行源码包含在项目内。
+已验证的配置为 Windows x64、RTX 5070 和 CUDA Toolkit 13.0.2。构建需要 CUPTI、Visual Studio 2022 C++ Build Tools（含 CMake 和 Ninja）、Git、PowerShell 7 及 Python 3.11 或更新版本。
 
 ```powershell
 git clone https://github.com/ZeePgm/GPU_RA.git
 cd GPU_RA
 ./scripts/build.ps1 -CudaRoot $env:CUDA_PATH
+
 $gpu = './build/install/gpu-ra.ps1'
-& $gpu capabilities
 & $gpu check-protocol ./runs/protocol
 & $gpu replay --trace ./runs/protocol
 ```
 
-协议自检只需 GPU。它在三个阶段各做两次 F16 转换，在线与回放应得到相同的六次页读取和最终介质时钟。每次记录使用新目录。
+这组命令只需 GPU 即可运行。自检在三个阶段各读取两个权重页，回放应复现全部六次读取及相同的最终介质时钟。准备好指定的 Qwen3-0.6B F16 GGUF 后，即可通过同一入口运行模型。[模型准备](docs/checkpoint.md) · [运行参数与示例](docs/usage.md)
 
-## 运行模型
+## 验证结果
 
-准备指定的 Qwen3-0.6B F16 GGUF，核对 SHA-256 后执行以下命令。仓库提供权重来源、转换命令和文件身份。[模型准备](docs/checkpoint.md)
-
-```powershell
-$model = './models/Qwen3-0.6B-F16.gguf'
-& $gpu run --model $model --prompt-file ./examples/prompt.txt --max-new-tokens 1 --media-config ./configs/ptx.json --output ./runs/ptx-result
-```
-
-一个输出 token 对应一次 prefill。将生成上限改为两个 token，若首个输出未结束生成，还会执行一步 decode。单请求最多接受 256 个输入 token，上下文长度为 512。在上述配置上，全模型 PTX 运行可能需要数十分钟。
-
-## 记录和回放
-
-```powershell
-& $gpu run --method matrix --model $model --prompt-file ./examples/prompt.txt --max-new-tokens 1 --media-config ./configs/matrix.ini --mode record --trace-scope media --trace-dir ./runs/matrix-trace
-& $gpu replay --trace ./runs/matrix-trace
-```
-
-三种方法都支持介质回放。选择 `publish` 时使用 `configs/publish.json`，选择 `ptx` 时使用 `configs/ptx.json`。回放读取轨迹头、介质配置和分块数据，使用匹配的适配器重新计算完成结果，无需加载模型。[运行参数、时钟与诊断](docs/usage.md)
-
-## 核验
-
-```powershell
-python -m unittest discover -s ptx -p 'test_*.py'
-./scripts/verify.ps1 -Output ./runs/verification -Model $model
-```
-
-在随附的 44-token 提示词上，三种方法都生成了 token `32`，全部 151,936 个 logits 与各自原生参考逐字节一致。PTX 服务了 291,152 次首次页读取，矩阵门控完成 4,608 个子请求，只读权重发布完成 36,864 次 warp 读取。核验脚本还重放介质轨迹，并比较 PTX 的完整序列化 KV 状态。[核验结果与条件](docs/validation.md)
-
-编译期改写位于 [ptx](ptx)。三个运行入口分别位于 [src/ptx](src/ptx)、[src/matrix](src/matrix) 和 [src/publish](src/publish)。介质配置位于 [configs](configs)，构建与运行脚本位于 [scripts](scripts)。上游版本和许可证见[第三方声明](THIRD_PARTY_NOTICES.md)。
+在随附的 44-token 提示词上，三种方法生成了相同的 token，全部 151,936 个输出 logits 均与各自的原生 CUDA 参考逐字节一致。默认 PTX 方法服务了 291,152 次首次页读取。独立进程从轨迹重新计算，复现了每次读取的完成结果和最终介质时钟，完整 KV 状态也与原生参考一致。[验证报告](docs/validation.md) · [上游版本与许可证](THIRD_PARTY_NOTICES.md)
