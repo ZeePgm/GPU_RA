@@ -2,7 +2,7 @@ param([Parameter(Mandatory)][string]$Destination,[Parameter(Mandatory)][string]$
       [string]$Ptx,[string]$PtxDetail,[string]$Matrix,[string]$Publish)
 $ErrorActionPreference='Stop'
 $cuda=(Resolve-Path -LiteralPath $CudaRoot).Path
-$runtime=@('bin','bin/x64','extras/CUPTI/lib64' | ForEach-Object { Join-Path $cuda $_ } | Where-Object {Test-Path -LiteralPath $_})
+$runtime=@('bin','bin/x64','lib','lib/x64','extras/CUPTI/lib64','extras/CUPTI/lib/x64' | ForEach-Object { Join-Path $cuda $_ } | Where-Object {Test-Path -LiteralPath $_})
 $env:PATH=($runtime -join ';')+';'+$env:PATH
 $entries=[ordered]@{}
 foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),@('publish',$Publish))){
