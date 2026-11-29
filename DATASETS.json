@@ -586,5 +586,26 @@
     }
   ],
   "payload_count": 104,
-  "payload_bytes": 231894923
+  "payload_bytes": 231894923,
+  "experiment_runs": [
+    {
+      "experiment_id": "v1-platform-matrix-001",
+      "run_id": "windows-001",
+      "code_commit": "2ea99885aa7a9df0ae442326479b429064b4e21c",
+      "manifest": {
+        "path": "evidence/v1-platform-matrix-001/windows-001/manifest.json",
+        "bytes": 3489,
+        "sha256": "f5db8d15d68c00d8acf7479be7ecbb7dd78468595e8b8a083d3855c7004c134e"
+      },
+      "report": {
+        "path": "reports/v1-platform-matrix-001/windows-001.json",
+        "bytes": 947,
+        "sha256": "682e85faea7bb499feb3bb6dff71dfc9524fee2c62359e734073a643180c96b3"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-matrix-001/windows-001"
+      }
+    }
+  ]
 }

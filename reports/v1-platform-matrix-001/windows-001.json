@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-matrix-001",
+  "run_id": "windows-001",
+  "version": "v1",
+  "code_commit": "2ea99885aa7a9df0ae442326479b429064b4e21c",
+  "code_tree": "358599c4845e51d48f6d981b02a79dc3fdd67a96",
+  "base_commit": "21568c83074a3edaf273ff798187ab5ba7c8ec0b",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "原生 CUPTI 计算表采集遭遇 Windows 访问异常 0xC0000005，未生成参考 logits。检查发现首次 cuptiActivityGetNextRecord 的前序记录指针未初始化。保留失败现场，修复后采用新构建和运行。",
+  "manifest": "evidence/v1-platform-matrix-001/windows-001/manifest.json",
+  "manifest_sha256": "f5db8d15d68c00d8acf7479be7ecbb7dd78468595e8b8a083d3855c7004c134e",
+  "created_utc": "2026-11-29T05:43:32.448079+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
