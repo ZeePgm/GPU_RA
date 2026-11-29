@@ -161,10 +161,17 @@ Json replay(const fs::path& trace) {
     return {{"status","passed"},{"drained",true},{"matrix_releases",parents},{"media",actual}};
 }
 }
-int main(int argc,char** argv) try {
+static int command_main(int argc,char** argv) try {
     require(argc>=2,"use capabilities, run or replay");std::string action=argv[1];Json result;
     if(action=="capabilities" && argc==2)result=adapter_info("matrix");
     else if(action=="replay" && argc==4 && std::string(argv[2])=="--trace")result=replay(fs::u8path(argv[3]));
     else {require(action=="run","unknown matrix command");auto o=arguments(argc,argv,"matrix");result=run(o);if(!o.output.empty())write_json(o.output/"result.json",result);}
     std::cout<<result.dump()<<'\n';return 0;
 }catch(const std::exception& e){std::cerr<<Json({{"status","failed"},{"method","matrix"},{"error",e.what()}}).dump()<<'\n';return 1;}
+
+int wmain(int argc,wchar_t** args) try {
+    return gpu_ra::windows_main(argc,args,command_main);
+} catch(const std::exception& e) {
+    std::cerr<<gpu_ra::Json({{"status","failed"},{"error",e.what()}}).dump()<<'\n';
+    return 1;
+}

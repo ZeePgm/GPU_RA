@@ -60,4 +60,22 @@ inline fs::path loaded_module(const wchar_t* name) {
     require(n && n<path.size(),"cannot resolve loaded module");
     return std::wstring(path.data(),n);
 }
+inline int windows_main(int argc,wchar_t** wide,int (*command)(int,char**)) {
+    std::vector<std::string> strings;
+    strings.reserve(argc);
+    for(int i=0;i<argc;++i) {
+        const int size=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,wide[i],-1,nullptr,0,nullptr,nullptr);
+        require(size>0,"invalid Windows command-line text");
+        std::string utf8(size,char(0));
+        require(WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,wide[i],-1,utf8.data(),size,nullptr,nullptr)==size,
+                "cannot encode command line as UTF-8");
+        utf8.pop_back();
+        strings.push_back(std::move(utf8));
+    }
+    std::vector<char*> argv;
+    for(auto& value:strings) argv.push_back(value.data());
+    argv.push_back(nullptr);
+    return command(argc,argv.data());
+}
+
 }
