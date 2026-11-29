@@ -26,7 +26,7 @@ void CUPTIAPI allocate(uint8_t** data,size_t* size,size_t* maximum) {
 }
 void CUPTIAPI collect(CUcontext ctx,uint32_t stream,uint8_t* buffer,size_t,size_t valid) {
     try{
-        std::lock_guard<std::mutex> lock(activity_mutex); CUpti_Activity* raw; CUptiResult code;
+        std::lock_guard<std::mutex> lock(activity_mutex); CUpti_Activity* raw=nullptr; CUptiResult code;
         while((code=cuptiActivityGetNextRecord(buffer,valid,&raw))==CUPTI_SUCCESS){
             if(!listening) continue;
             Interval span;
