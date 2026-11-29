@@ -119,10 +119,10 @@ Json run(const Arguments& o) {
         MatrixGraph graph{model,true,rows};
         native=model.generate(MatrixGraph::callback,&graph,[&](int i,bool b){graph.boundary(i,b);},o.native);
         require(std::any_of(rows.begin(),rows.end(),[](const Json& r){return r.at("duration_ps")!=0;}),"empty native GPU compute table");
-        if(!o.save_table.empty())write_json(o.save_table,{{"identity",identity},{"segments",rows}});
+        if(!o.save_table.empty())write_json(o.save_table,{{"identity",identity},{"segments_sha256",digest(rows.dump())},{"segments",rows}});
     }else{
         auto table=read_json(o.table);require(table.at("identity")==identity,"native table does not match this build, model, input, device or execution length");
-        rows=table.at("segments");
+        rows=table.at("segments");require(table.at("segments_sha256")==digest(rows.dump()),"native compute table content digest differs");
     }
     const double calibration_ms=elapsed(calibration); auto init=Clock::now();
     std::unique_ptr<S3Gate> gate; std::unique_ptr<MediaRecord> record;
