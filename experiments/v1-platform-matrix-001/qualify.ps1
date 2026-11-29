@@ -18,19 +18,20 @@ $manifestHash=(Get-FileHash -LiteralPath $Manifest).Hash
 $budget=$cfg.parameters.timeout_seconds
 $pwsh=(Get-Process -Id $PID).Path
 $prefix=(Resolve-Path -LiteralPath $ResourceRoot).Path.TrimEnd('\')+'\'
+$registry=Get-Content -Raw -Encoding utf8 -LiteralPath $Manifest | ConvertFrom-Json -AsHashtable
+$expectedBinary=(Resolve-Path -LiteralPath $registry.adapters[$method].binary).Path
 function Probe([int]$AdapterPid=0){
  $processes=@(Get-CimInstance Win32_Process)
- $skip=@($PID,$AdapterPid)
- $ancestor=$PID
- while($ancestor){$one=$processes | Where-Object ProcessId -eq $ancestor | Select-Object -First 1
-    if(!$one){break};$ancestor=$one.ParentProcessId;$skip+=$ancestor}
+ Assert (@($processes | Where-Object {$_.ProcessId -eq 4 -and $_.Name -eq 'System'}).Count -eq 1) 'Host process visibility missing'
+ $parent=($processes | Where-Object ProcessId -eq $PID).ParentProcessId
+ $skip=@($PID,$parent,$AdapterPid)
  if($AdapterPid){
-    $desc=@($AdapterPid)
-    do{$more=@($processes | Where-Object {$desc -contains $_.ParentProcessId -and $desc -notcontains $_.ProcessId} | ForEach-Object ProcessId)
-       $desc+=$more}while($more.Count)
-    $skip+=$desc
+    $owned=@($processes | Where-Object {$_.ParentProcessId -eq $AdapterPid -and $_.ExecutablePath -eq $expectedBinary})
+    Assert ($owned.Count -le 1) 'Multiple native adapter children'
+    $skip+=@($owned | ForEach-Object ProcessId)
  }
- $conflict=@($processes | Where-Object {$skip -notcontains $_.ProcessId -and ($_.Name -in @('nvcc.exe','cl.exe','ninja.exe','ptxas.exe','cmake.exe') -or ($_.ExecutablePath -and $_.ExecutablePath.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)))})
+ $names=@('nvcc.exe','cl.exe','ninja.exe','ptxas.exe','cmake.exe','realgpu_llama.exe','gpu_ffn.exe','f_candidate.exe','f_clock.exe')
+ $conflict=@($processes | Where-Object {$skip -notcontains $_.ProcessId -and ($_.Name -in $names -or ($_.ExecutablePath -and $_.ExecutablePath.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase) -and $_.Name.EndsWith('.exe',[StringComparison]::OrdinalIgnoreCase)))})
  Assert ($conflict.Count -eq 0) ("Concurrent scientific/build process: "+(($conflict | ForEach-Object {"$($_.Name)#$($_.ProcessId)"}) -join ','))
 }
 function Call-Adapter([string]$Label,[string[]]$Values,[bool]$ExpectPass=$true){
