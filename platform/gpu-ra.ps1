@@ -1,5 +1,6 @@
 # PowerShell 7. Use the native exit code and preserve each model argument.
 $ErrorActionPreference='Stop'
+$entryWatch=[Diagnostics.Stopwatch]::StartNew()
 try {
  $manifest=if($env:GPU_RA_ADAPTERS){$env:GPU_RA_ADAPTERS}else{Join-Path $PSScriptRoot 'adapters.local.json'}
  $registry=Get-Content -Raw -Encoding utf8 -LiteralPath $manifest | ConvertFrom-Json -AsHashtable
@@ -37,8 +38,20 @@ try {
  }
  $env:GGML_BACKEND_PATH=Split-Path $adapter.binary
  $env:PATH=($registry.runtime_path -join ';')+';'+$env:GGML_BACKEND_PATH+';'+$env:PATH
- & $adapter.binary @values
- exit $LASTEXITCODE
+ if($values[0] -ne 'run'){
+    & $adapter.binary @values
+    exit $LASTEXITCODE
+ }
+ $raw=& $adapter.binary @values
+ $nativeCode=$LASTEXITCODE
+ if($nativeCode){exit $nativeCode}
+ $result=($raw -join [Environment]::NewLine) | ConvertFrom-Json -AsHashtable -Depth 32
+ $result['entry_wall_ms']=$entryWatch.Elapsed.TotalMilliseconds
+ $summary=$result | ConvertTo-Json -Depth 32 -Compress
+ $out=Option '--output' ''
+ if($out){[IO.File]::WriteAllText((Join-Path $out 'result.json'),$summary+[Environment]::NewLine)}
+ [Console]::Out.WriteLine($summary)
+ exit 0
 }catch{
  [Console]::Error.WriteLine(([ordered]@{status='failed';error=$_.Exception.Message} | ConvertTo-Json -Compress))
  exit 1
