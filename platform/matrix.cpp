@@ -112,7 +112,9 @@ struct MatrixGraph {
 };
 Json run(const Arguments& o) {
     auto start=Clock::now(); Model model(o,"matrix"); auto settings=Json{{"regions",model.weights->layout},{"effective_ini",bytes(o.media)}};
-    Json identity=model.effective;identity.erase("mode");identity.erase("native_reference");identity.erase("media_sha256");
+    model.effective["media"]={{"backend","HBF-EventLab"},{"clock_unit","ps"},{"adapter","TensorAccessBridge"},
+        {"settings_ini",settings.at("effective_ini")}};
+    Json identity=model.effective;identity.erase("media");identity.erase("mode");identity.erase("native_reference");identity.erase("media_sha256");
     identity["windows"]="synchronized gap/node/tail; union of kernel, memcpy and memset intervals in ps";
     Json rows=Json::array(); Activity activity; auto calibration=Clock::now(); Json native;
     if(o.table.empty()){
