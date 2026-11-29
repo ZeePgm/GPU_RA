@@ -1,6 +1,6 @@
 param([Parameter(Mandatory)][string]$RunDir,[Parameter(Mandatory)][string]$ResourceRoot,
  [Parameter(Mandatory)][string]$Config,[Parameter(Mandatory)][string]$Manifest,
- [Parameter(Mandatory)][string]$Model,[Parameter(Mandatory)][string]$PromptFile)
+ [Parameter(Mandatory)][string]$Model,[Parameter(Mandatory)][string]$PromptFile,[switch]$FreshOnly)
 $ErrorActionPreference='Stop'
 function Assert([bool]$ok,[string]$why){if(!$ok){throw $why}}
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -59,9 +59,30 @@ function Call-Adapter([string]$Label,[string[]]$Values,[bool]$ExpectPass=$true){
  if($ExpectPass){return ($stdout | ConvertFrom-Json -AsHashtable)}
  return $stderr
 }
+if($FreshOnly){
+ $installed=Join-Path (Split-Path -Parent $Manifest) 'gpu-ra.ps1'
+ Assert ((Get-FileHash -LiteralPath $installed).Hash -eq (Get-FileHash -LiteralPath $entry).Hash) 'Installed dispatcher differs'
+ $entry=$installed
+}
 $cap=Call-Adapter 'capabilities' @('capabilities')
 Assert (@($cap.adapters | Where-Object method -eq $method).Count -gt 0) 'Installed adapter not visible'
 $common=@('run','--method',$method,'--model',$Model,'--prompt-file',$PromptFile,'--max-new-tokens','1','--media-config',$media)
+if($FreshOnly){
+ $modelResult=Call-Adapter 'fresh' $common
+ Assert ($modelResult.status -eq 'passed' -and $modelResult.drained -and
+         !$modelResult.effective.native_reference -and !$modelResult.record.enabled) 'Fresh matrix route'
+ Assert ($modelResult.prompt_tokens.Count -eq 44 -and $modelResult.tokens.Count -eq 1 -and
+         $modelResult.tokens[0] -eq 32 -and $modelResult.stop -eq 'max_new_tokens') 'Fresh matrix output'
+ Assert ($modelResult.compute_table_ms -gt 0 -and $modelResult.compute_table_sha256 -match '^[0-9a-f]{64}$' -and
+         $modelResult.compute_segments -gt 0 -and $modelResult.matrix_releases -eq 3 -and
+         $modelResult.media.requests -eq 4608 -and $modelResult.media.drained) 'Fresh table or matrix dependencies'
+ Assert ($modelResult.effective.adapter_sha256 -eq $registry.adapters.matrix.capabilities.adapter_sha256 -and
+         (Get-FileHash -LiteralPath $Manifest).Hash -eq $manifestHash) 'Installed identity changed'
+ Assert (@(Get-ChildItem -Directory -LiteralPath $RunDir).Count -eq 0) 'Unexpected output directories'
+ [ordered]@{status='passed';method='matrix';case='fresh native table';result=$modelResult;manifest_sha256=$manifestHash} |
+     ConvertTo-Json -Depth 18 | Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $RunDir 'acceptance.json')
+ return
+}
 $evidence=@{}
 $table=Join-Path $RunDir 'compute-table.json'
 foreach($arm in 'native','result','record'){

@@ -12,6 +12,7 @@
   "acceptance": {
     "reference": "Same-build native, complete 151936-word logits compared byte-for-byte, native KV, one FFN layer (10).",
     "online": "Exactly three original matrix consumers. Check drain and method-specific release, replay from raw inputs with the same initialized media backend.",
-    "performance": "One functional comparison, process end-to-end, initialization and generation recorded."
+    "performance": "One functional comparison, process end-to-end, initialization and generation recorded.",
+    "fresh_table": "Installed entry with no table, trace, output or witness arguments. Calibrate the native windows in memory, then complete all three matrix gates in the same invocation."
   }
 }
