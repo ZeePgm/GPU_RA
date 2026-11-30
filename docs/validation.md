@@ -32,6 +32,8 @@ The optional detailed build ran the same model and prompt through `--trace-scope
 
 The model-free protocol check served two pages per epoch for three epochs. Two conversions in each epoch returned the expected values. The second conversion reused the pages, and replay matched the six requests and the final media clock. The protocol check also exercised an empty epoch and a failed session. Replaying a copy with one altered completion or an incomplete footer returned an error.
 
+On November 30, a fresh Windows SM120a build of the cross-platform source passed the same model-free check on the RTX 5070. Independent replay drained all six reads in three epochs and matched the live final clock of 7,552,076 ps.
+
 ## Reproduce the checks
 
 ```powershell

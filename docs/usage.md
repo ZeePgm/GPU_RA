@@ -12,6 +12,10 @@ Run `scripts/build.ps1` from PowerShell 7. The script builds a PTX-instrumented 
 | `-WithAccessTrace` | Also build the PTX variant that records per-page and per-site observations. |
 | `-Python <exe>` | Select the Python 3.11+ interpreter used by the CUDA compiler launcher. |
 
+With a custom build root, pass `-Entry <build>/install/gpu-ra.ps1` to `scripts/verify.ps1` on either operating system.
+
+The published Linux checks cover the standard PTX, matrix and publish binaries, including media recording and replay. The Windows checks also cover the optional detailed PTX build and its access traces. [Verification by platform](validation.md)
+
 ## Run options
 
 `check-protocol <new-trace-dir>` runs a short GPU conversion and tests rejection of an empty epoch. The JSON fields `empty_epoch_rejected` and `erroneous_session_rejected` report those checks. The diagnostic messages for the rejected epoch go to stderr.
