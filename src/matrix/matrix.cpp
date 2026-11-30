@@ -30,9 +30,11 @@ void CUPTIAPI collect(CUcontext ctx,uint32_t stream,uint8_t* buffer,size_t,size_
         while((code=cuptiActivityGetNextRecord(buffer,valid,&raw))==CUPTI_SUCCESS){
             if(!listening) continue;
             Interval span;
-            if(raw->kind==CUPTI_ACTIVITY_KIND_CONCURRENT_KERNEL){auto* a=(CUpti_ActivityKernel10*)raw;span={a->start,a->end};}
-            else if(raw->kind==CUPTI_ACTIVITY_KIND_MEMCPY){auto* a=(CUpti_ActivityMemcpy6*)raw;span={a->start,a->end};}
-            else if(raw->kind==CUPTI_ACTIVITY_KIND_MEMSET){auto* a=(CUpti_ActivityMemset4*)raw;span={a->start,a->end};}
+            // CUPTI records are packed. Copy timestamps before constructing the pair.
+            auto times=[](const auto* a) -> Interval { return {uint64_t(a->start),uint64_t(a->end)}; };
+            if(raw->kind==CUPTI_ACTIVITY_KIND_CONCURRENT_KERNEL) span=times((CUpti_ActivityKernel10*)raw);
+            else if(raw->kind==CUPTI_ACTIVITY_KIND_MEMCPY) span=times((CUpti_ActivityMemcpy6*)raw);
+            else if(raw->kind==CUPTI_ACTIVITY_KIND_MEMSET) span=times((CUpti_ActivityMemset4*)raw);
             else continue;
             require(span.second>span.first,"invalid GPU activity interval"); ++activities;
             if(measure_intervals) intervals.push_back(span);

@@ -41,8 +41,9 @@ if ($IsLinux) {
  $launcher=Join-Path $target 'gpu-ra'
  $shell=(Get-Process -Id $PID).Path
  # A project-local PowerShell works even when pwsh is absent from the user's PATH.
- $source=[IO.File]::ReadAllText((Join-Path $target 'gpu-ra.ps1'))
- [IO.File]::WriteAllText($launcher,"#!$shell -NoProfile`n"+$source)
+ $quotedShell="'"+$shell.Replace("'","'\''")+"'"
+ $shim="#!/bin/sh`nexec $quotedShell -NoProfile -File "+'"$(dirname -- "$0")/gpu-ra.ps1" "$@"'+"`n"
+ [IO.File]::WriteAllText($launcher,$shim)
  & chmod +x -- $launcher
  if($LASTEXITCODE){throw 'Could not make the Linux entry point executable'}
 }
