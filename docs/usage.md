@@ -2,7 +2,7 @@
 
 ## Build and installation
 
-Run `scripts/build.ps1` from PowerShell 7. The script builds a PTX-instrumented CUDA backend and a separate native backend for the two graph adapters. It writes a local registry with the SHA-256 identities of each executable and its DLLs. The dispatcher checks those identities when running an adapter. Keep the build and its installation directory together.
+Run `scripts/build.ps1` from PowerShell 7. The script builds a PTX-instrumented CUDA backend and a separate native backend for the two graph adapters. It writes a local registry with the SHA-256 identities of each executable and its shared libraries. The dispatcher checks those identities when running an adapter. Keep the build and its installation directory together. On Linux SM89 the installed command is `build/install/gpu-ra`. Its launcher uses the same PowerShell executable that configured the installation.
 
 | Build option | Purpose |
 | --- | --- |
@@ -42,7 +42,7 @@ PTX registers every supported weight tensor before the first forward pass. The t
 
 ## Inspect a compiler rewrite
 
-The build saves the original PTX, rewritten PTX and site manifest beneath `build/result/platform-ptx/<unit>/`. The standalone pass processes the compiler-emitted input without running the model.
+The build saves the original PTX, rewritten PTX and site manifest beneath `build/result/platform-ptx/<unit>/` with Ninja or `build/result/llama/ggml/src/ggml-cuda/platform-ptx/<unit>/` with GNU Make. The standalone pass processes the compiler-emitted input without running the model.
 
 ```powershell
 python ./ptx/rewrite.py --input ./build/result/platform-ptx/convert/native.ptx --unit convert --variant result --output-dir ./runs/inspect-convert

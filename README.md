@@ -22,6 +22,23 @@ The default adapter rewrites the PTX of CUDA kernels at compile time. During inf
 
 ## Quick start
 
+### Linux x86_64 · RTX 6000 Ada
+
+The Linux build on this branch targets SM 8.9 and uses GCC, GNU Make, CMake, CUDA 13.2 with CUPTI, Git, Python 3.11+ and PowerShell 7. Run these commands from the repository root. A user-local PowerShell installation can be invoked by its full path.
+
+```bash
+pwsh -NoProfile -File scripts/build.ps1 -CudaRoot /usr/local/cuda -Jobs 8
+./build/install/gpu-ra capabilities
+./build/install/gpu-ra check-protocol ./runs/protocol
+./build/install/gpu-ra replay --trace ./runs/protocol
+./build/install/gpu-ra run --method matrix --model ./models/Qwen3-0.6B-F16.gguf \
+  --prompt-file ./examples/prompt.txt --max-new-tokens 1 --media-config ./configs/matrix.ini
+```
+
+For the default PTX method, omit `--method` and use `configs/ptx.json`. Run `pwsh -NoProfile -File scripts/verify.ps1 -Output ./runs/model-check -Model ./models/Qwen3-0.6B-F16.gguf` for the full model checks. Use fresh recording and verification directories. [Checkpoint identity and preparation](docs/checkpoint.md)
+
+### Windows x64 · RTX 5070
+
 The verified configuration uses Windows x64, an RTX 5070 and CUDA Toolkit 13.0.2. The build requires CUPTI, Visual Studio 2022 C++ Build Tools with CMake and Ninja, Git, PowerShell 7 and Python 3.11 or later.
 
 ```powershell

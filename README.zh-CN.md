@@ -22,6 +22,23 @@ HBF-EventLab 依据 OCP HBF 规范建立事务级离散事件模型，用于研�
 
 ## 快速开始
 
+### Linux x86_64 · RTX 6000 Ada
+
+在本分支上，Linux 构建面向 SM 8.9，使用 GCC、GNU Make、CMake、CUDA 13.2（含 CUPTI）、Git、Python 3.11+ 和 PowerShell 7。从仓库根目录执行。已安装在用户目录的 PowerShell 可以直接用绝对路径调用。
+
+```bash
+pwsh -NoProfile -File scripts/build.ps1 -CudaRoot /usr/local/cuda -Jobs 8
+./build/install/gpu-ra capabilities
+./build/install/gpu-ra check-protocol ./runs/protocol
+./build/install/gpu-ra replay --trace ./runs/protocol
+./build/install/gpu-ra run --method matrix --model ./models/Qwen3-0.6B-F16.gguf \
+  --prompt-file ./examples/prompt.txt --max-new-tokens 1 --media-config ./configs/matrix.ini
+```
+
+省略 `--method` 并使用 `configs/ptx.json` 可运行默认 PTX 路径。完整模型验证使用 `pwsh -NoProfile -File scripts/verify.ps1 -Output ./runs/model-check -Model ./models/Qwen3-0.6B-F16.gguf`。每次录制或验证都需使用新目录。[模型身份与准备](docs/checkpoint.md)
+
+### Windows x64 · RTX 5070
+
 已验证的配置为 Windows x64、RTX 5070 和 CUDA Toolkit 13.0.2。构建需要 CUPTI、Visual Studio 2022 C++ Build Tools（含 CMake 和 Ninja）、Git、PowerShell 7 及 Python 3.11 或更新版本。
 
 ```powershell

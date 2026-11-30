@@ -41,3 +41,23 @@ python -m unittest discover -s ptx -p 'test_*.py'
 ```
 
 Each invocation creates a fresh output directory containing per-command JSON, diagnostics, witnesses and the recorded traces. A successful run writes `verification.json`. Request counts in the table use the unit served by each adapter. Wall-clock time and the live ordering of requests can vary with scheduling. Replay checks the ordering and results of the particular trace it reads.
+
+## Linux x86_64 on RTX 6000 Ada
+
+The November 30, 2026 deployment used public revision `ce6c204` with the Linux changes through `6b7e510`. The host ran Ubuntu 24.04.5, driver 595.99.02, CUDA 13.2 (NVCC 13.2.86) with CUPTI, GCC 13.3, CMake 3.28.3, Python 3.12.3 and PowerShell 7.6.10. The checkpoint, patched llama.cpp tree, prompt and acceptance script match the inputs described above.
+
+NVCC emitted SM89 device code. An independent invocation of the pass reproduced the rewritten PTX and site lists for all four units. Conversion contained 649 sites, matrix-vector multiplication 7,920, broadcast 1,117 and row gathering 928. The GPU protocol check rejected both error cases and its independent replay reproduced six requests over three epochs at 7,441,541 ps.
+
+Each model run used the published 44-token prompt and generated token ID 32. The online output matched all 151,936 logits from the corresponding native reference. For PTX, the 5,047,504-byte serialized KV state also matched, with SHA-256 `a5d1cfcfcb0b77fae800b951f5b61f2eaa7e7048541eda519d87130c082d40da`. Publication verified 18,874,368 bytes across the three layer-10 matrices.
+
+| Adapter | Completed reads | SHA-256 of the native and online logit vectors |
+| --- | ---: | --- |
+| PTX | 291,152 | `6013ebd43db9ef6332e9f3db6ee28d41f06253771146a38bb85184709a27f229` |
+| Matrix | 4,608 | `ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307` |
+| Publish | 36,864 | `ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307` |
+
+All three independent media replays reproduced the live request counts and final media clocks and reached a drained state. The PTX trace contained 30,279,808 payload bytes in 285 chunks. Replay reproduced 20,474 batches and the final clock of 340,947,142,046 ps. The recorded PTX, matrix and publish runs took 1,382.691 s, 20.250 s and 10.537 s respectively at the installed entry point, one observation per method with validation readback enabled. [Original verification JSON](linux-sm89-verification.json)
+
+A separate call to `build/install/gpu-ra run` used the default method and mode with the same model and prompt. It returned token 32, served 291,152 pages and drained in 1,412.109 s of entry-point wall time. Optional observation allocation and download were both zero bytes. The requested output directory contained only the 1,738-byte `result.json`, which matched the JSON on stdout.
+
+The matrix result path also completed prefill and one decode step with `--max-new-tokens 2`. It returned `[32, 6366]` (`A computer` in this checkpoint), released six matrices and drained after 9,216 subrequests. Its single entry-point measurement was 37.584 s.
