@@ -35,7 +35,7 @@ if ($IsWindows) {
     $arch = '120a-real'
     $ext = '.exe'
 } elseif ($IsLinux) {
-    $cmake = (Get-Command cmake -CommandType Application).Source
+    $cmake = (Get-Command cmake -CommandType Application | Select-Object -First 1).Source
     $generator = @('-G','Unix Makefiles')
     $arch = '89-real'
     $ext = ''
