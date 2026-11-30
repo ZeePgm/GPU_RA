@@ -91,7 +91,7 @@ static Json capabilities() {
     const bool detail=std::string(GPU_RA_VARIANT)=="detail";
     return {{"method","ptx"},{"variant",GPU_RA_VARIANT},{"modes",detail ? Json({"record"}) : Json({"result","record"})},
         {"trace_scopes",detail ? Json({"access"}) : Json({"media"})},{"replay",detail ? Json::array() : Json({"media"})},{"model","Qwen3-0.6B F16"},
-        {"model_sha256",checkpoint},{"platform","Windows x64 / NVIDIA SM120a"},{"data","original VRAM"},{"kv","native F16"},
+        {"model_sha256",checkpoint},{"platform",GPU_RA_PLATFORM},{"data","original VRAM"},{"kv","native F16"},
         {"epoch","one prefill call or one decode call"},{"max_prefill_tokens",256},{"context",512},
         {"units",{"convert","mmvf","binbcast","getrows"}},{"access","registered immutable global loads in these compiled model units"},
         {"unsupported",{"registered stores/atomics/async copy","cross-page weight loads","other modules, layouts or GPU targets"}}};
@@ -170,7 +170,7 @@ static Json run_model(const Options& o) {
     require(model_hash==checkpoint,"PTX adapter supports the published Qwen3-0.6B F16 checkpoint");
     prepare_environment(o.native);
     cudaDeviceProp prop{}; cuda_ok(cudaGetDeviceProperties(&prop,0));
-    require(prop.major==12 && prop.minor==0,"PTX binary supports SM120a");
+    require(prop.major*10+prop.minor==GPU_RA_TARGET_CC,"this PTX build requires " GPU_RA_PLATFORM);
     size_t free_bytes,total_bytes; cuda_ok(cudaMemGetInfo(&free_bytes,&total_bytes));
     require(free_bytes>=2308702208ull && hbflab::platform::available_host_memory()>=1006632960ull,"insufficient device or host memory");
     new_directory(o.output); new_directory(o.witness); if(o.scope=="access") new_directory(o.trace);
@@ -200,11 +200,11 @@ static Json run_model(const Options& o) {
     std::unique_ptr<llama_batch_ext,decltype(&llama_batch_ext_free)> batch(llama_batch_ext_init(ctx.get()),llama_batch_ext_free);
     std::unique_ptr<llama_sampler,decltype(&llama_sampler_free)> sampler(llama_sampler_init_greedy(),llama_sampler_free);
     require(batch && sampler,"batch/sampler initialization failed");
-    auto exe=file_sha256(loaded_module(nullptr)), dll=file_sha256(loaded_module(L"ggml-cuda.dll"));
+    auto exe=file_sha256(loaded_module()), dll=file_sha256(loaded_module(Module::cuda));
     Json effective={{"method","ptx"},{"mode",o.mode},{"variant",GPU_RA_VARIANT},{"media",cfg},{"reference",o.native},
         {"model_sha256",model_hash},{"prompt_sha256",hbflab::sha256(o.prompt)},{"max_new_tokens",o.maximum},
         {"kv","native F16"},{"data","registered original CUDA0 allocations"},{"device",prop.name},{"gpu_ra_sha256",exe},
-        {"ggml_cuda_sha256",dll},{"llama_sha256",file_sha256(loaded_module(L"llama.dll"))}};
+        {"ggml_cuda_sha256",dll},{"llama_sha256",file_sha256(loaded_module(Module::llama))}};
     struct Session {
         bool open=false;
         ~Session(){ if(open) gpu_ra_abort_media(); }
@@ -307,10 +307,10 @@ static Json protocol_probe(const fs::path& trace_dir={},uint64_t budget=1000000)
     cuda_ok(cudaMemcpy(gpu.source,input.data(),words*sizeof(uint16_t),cudaMemcpyHostToDevice));
     const page_service::RangeSpec range{gpu.source,words*sizeof(uint16_t),0,0};
     const page_service::PlatformConfig cfg{4,65536,2000000000};
-    auto backend_hash=file_sha256(loaded_module(L"ggml-cuda.dll"));
+    auto backend_hash=file_sha256(loaded_module(Module::cuda));
     const std::string identity=Json({{"method","ptx"},{"mode","record"},{"model","CUDA convert F16 to F32"},
         {"input_sha256",hbflab::sha256(std::string_view(reinterpret_cast<const char*>(input.data()),input.size()*2))},
-        {"ggml_cuda_sha256",backend_hash},{"gpu_ra_sha256",file_sha256(loaded_module(nullptr))},{"region_names",{"test.weight"}}}).dump();
+        {"ggml_cuda_sha256",backend_hash},{"gpu_ra_sha256",file_sha256(loaded_module())},{"region_names",{"test.weight"}}}).dump();
     if(!trace_dir.empty()) require(!fs::exists(trace_dir),"trace directory already exists");
     const page_service::TraceOptions trace{trace_dir.c_str(),identity.c_str(),budget,2};
     cuda_ok(gpu_ra_media_begin(&range,1,cfg,trace_dir.empty()?nullptr:&trace));
@@ -347,7 +347,7 @@ static int command_main(int argc,char** argv) {
         }
         if(argc>=2 && std::string(argv[1])=="replay"){
             require(argc==4 && std::string(argv[2])=="--trace","replay --trace DIRECTORY");
-            std::cout<<gpu_ra::replay_trace(fs::u8path(argv[3]),file_sha256(loaded_module(L"ggml-cuda.dll")),file_sha256(loaded_module(nullptr)))<<std::endl;
+            std::cout<<gpu_ra::replay_trace(fs::u8path(argv[3]),file_sha256(loaded_module(Module::cuda)),file_sha256(loaded_module()))<<std::endl;
             return 0;
         }
         if(argc==2 && std::string(argv[1])=="capabilities"){std::cout<<capabilities().dump(2)<<'\n';return 0;}
@@ -361,9 +361,13 @@ static int command_main(int argc,char** argv) {
     }
 }
 
+#ifdef _WIN32
 int wmain(int argc,wchar_t** args) try {
     return gpu_ra::windows_main(argc,args,command_main);
 } catch(const std::exception& e) {
     std::cerr<<gpu_ra::Json({{"status","failed"},{"error",e.what()}}).dump()<<'\n';
     return 1;
 }
+#else
+int main(int argc,char** argv) { return command_main(argc,argv); }
+#endif

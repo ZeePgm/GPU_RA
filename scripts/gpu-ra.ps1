@@ -3,6 +3,7 @@ $ErrorActionPreference='Stop'
 $entryWatch=[Diagnostics.Stopwatch]::StartNew()
 $callerPath=$env:PATH
 $callerBackend=[Environment]::GetEnvironmentVariable('GGML_BACKEND_PATH')
+$callerLibraries=[Environment]::GetEnvironmentVariable('LD_LIBRARY_PATH')
 try {
  $manifest=if($env:GPU_RA_ADAPTERS){$env:GPU_RA_ADAPTERS}else{Join-Path $PSScriptRoot 'adapters.local.json'}
  $registry=Get-Content -Raw -Encoding utf8 -LiteralPath $manifest | ConvertFrom-Json -AsHashtable
@@ -20,7 +21,8 @@ try {
  }
  if($values.Count -eq 1 -and $values[0] -eq 'capabilities'){
     $caps=foreach($key in $registry.adapters.Keys){$registry.adapters[$key].capabilities}
-    [ordered]@{platform='Windows x64';default_method='ptx';default_mode='result';adapters=@($caps)} | ConvertTo-Json -Depth 10
+    $platform=if($IsLinux){'Linux x86_64'}else{'Windows x64'}
+    [ordered]@{platform=$platform;default_method='ptx';default_mode='result';adapters=@($caps)} | ConvertTo-Json -Depth 10
     exit 0
  }
  if($values.Count -eq 0){throw 'Use gpu-ra capabilities, check-protocol, run or replay'}
@@ -41,7 +43,12 @@ try {
     if((Get-FileHash -Algorithm SHA256 -LiteralPath $item.path).Hash -ne $item.sha256){throw "Installed product changed: $($item.path)"}
  }
  $env:GGML_BACKEND_PATH=Split-Path $adapter.binary
- $env:PATH=($registry.runtime_path -join ';')+';'+$env:GGML_BACKEND_PATH+';'+$env:PATH
+ $env:PATH=(@($registry.runtime_path)+$env:GGML_BACKEND_PATH+$env:PATH) -join [IO.Path]::PathSeparator
+ if($IsLinux){
+    $libs=@($env:GGML_BACKEND_PATH)+@($registry.runtime_path)
+    if($callerLibraries){$libs+=$callerLibraries}
+    $env:LD_LIBRARY_PATH=$libs -join [IO.Path]::PathSeparator
+ }
  if($values[0] -ne 'run'){
     & $adapter.binary @values
     exit $LASTEXITCODE
@@ -65,4 +72,5 @@ try {
 }finally{
  $env:PATH=$callerPath
  [Environment]::SetEnvironmentVariable('GGML_BACKEND_PATH',$callerBackend)
+ if($IsLinux){[Environment]::SetEnvironmentVariable('LD_LIBRARY_PATH',$callerLibraries)}
 }

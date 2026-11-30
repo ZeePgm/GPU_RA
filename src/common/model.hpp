@@ -1,5 +1,7 @@
 #pragma once
 #include "platform_support.hpp"
+#include "hbflab/platform.hpp"
+#include <hash/hash.h>
 #include "llama.h"
 #include "ggml-backend.h"
 #include <cuda_runtime_api.h>
@@ -27,17 +29,7 @@ inline std::string bytes(const fs::path& path) {
     return data.str();
 }
 inline std::string digest(std::string_view input) {
-    BCRYPT_ALG_HANDLE algorithm{}; BCRYPT_HASH_HANDLE hash{}; std::array<unsigned char,32> result{};
-    require(BCryptOpenAlgorithmProvider(&algorithm,BCRYPT_SHA256_ALGORITHM,nullptr,0)>=0,"SHA provider");
-    auto status=BCryptCreateHash(algorithm,&hash,nullptr,0,nullptr,0,0);
-    if(status>=0) status=BCryptHashData(hash,(PUCHAR)input.data(),ULONG(input.size()),0);
-    if(status>=0) status=BCryptFinishHash(hash,result.data(),ULONG(result.size()),0);
-    if(hash) BCryptDestroyHash(hash);
-    BCryptCloseAlgorithmProvider(algorithm,0);
-    require(status>=0,"SHA failure");
-    const char* hex="0123456789abcdef"; std::string out;
-    for(auto c:result){out+=hex[c>>4];out+=hex[c&15];}
-    return out;
+    return hash_sha256_hex(input.data(), input.size());
 }
 inline constexpr const char* qwen_sha="74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2";
 struct Arguments {
@@ -116,10 +108,12 @@ struct Model {
     double load_ms=0;
     Model(const Arguments& options,const std::string& method):o(options) {
         require(file_sha256(o.model)==qwen_sha,"supported checkpoint is Qwen3-0.6B F16 with the published SHA-256");
-        _putenv_s("GGML_CUDA_DISABLE_FUSION","1"); _putenv_s("GGML_CUDA_DISABLE_GRAPHS","1");
-        _putenv_s("GGML_CUDA_CUBLAS_COMPUTE_TYPE","f32"); _putenv_s("NVIDIA_TF32_OVERRIDE","0");
+        hbflab::platform::set_environment("GGML_CUDA_DISABLE_FUSION","1");
+        hbflab::platform::set_environment("GGML_CUDA_DISABLE_GRAPHS","1");
+        hbflab::platform::set_environment("GGML_CUDA_CUBLAS_COMPUTE_TYPE","f32");
+        hbflab::platform::set_environment("NVIDIA_TF32_OVERRIDE","0");
         cuda_check(cudaSetDevice(0)); cudaDeviceProp prop{}; cuda_check(cudaGetDeviceProperties(&prop,0));
-        require(prop.major==12 && prop.minor==0,"this adapter build supports NVIDIA SM120a");
+        require(prop.major*10+prop.minor==GPU_RA_TARGET_CC,"this adapter build requires " GPU_RA_PLATFORM);
         int driver=0,runtime=0; cuda_check(cudaDriverGetVersion(&driver)); cuda_check(cudaRuntimeGetVersion(&runtime));
         llama_backend_init(); auto start=Clock::now();
         auto mp=llama_model_default_params(); mp.n_gpu_layers=999; mp.split_mode=LLAMA_SPLIT_MODE_NONE; mp.main_gpu=0;
@@ -130,8 +124,8 @@ struct Model {
         ids.resize(n); require(llama_tokenize(vocab,o.prompt.data(),int(o.prompt.size()),ids.data(),n,true,true)==n,"tokenization failed");
         effective={{"method",method},{"mode",o.mode},{"native_reference",o.native},{"model_sha256",qwen_sha},
             {"prompt_sha256",digest(o.prompt)},{"media_sha256",file_sha256(o.media)},{"max_new_tokens",o.maximum},
-            {"adapter_sha256",file_sha256(loaded_module(nullptr))},{"llama_sha256",file_sha256(loaded_module(L"llama.dll"))},
-            {"ggml_cuda_sha256",file_sha256(loaded_module(L"ggml-cuda.dll"))},{"device",prop.name},
+            {"adapter_sha256",file_sha256(loaded_module())},{"llama_sha256",file_sha256(loaded_module(Module::llama))},
+            {"ggml_cuda_sha256",file_sha256(loaded_module(Module::cuda))},{"device",prop.name},
             {"driver_api",driver},{"runtime",runtime},{"kv","native F16"},{"data","layer 10 full FFN gate/up/down, original CUDA0 allocations"}};
         new_directory(o.output); new_directory(o.verify);
     }
@@ -170,7 +164,7 @@ struct Model {
     }
 };
 inline Json adapter_info(const char* name) {
-    return {{"method",name},{"platform","Windows x64 / NVIDIA SM120a"},{"model_sha256",qwen_sha},
+    return {{"method",name},{"platform",GPU_RA_PLATFORM},{"model_sha256",qwen_sha},
         {"model","Qwen3-0.6B F16"},{"layers",{10}},{"matrices",{"gate","up","down"}},{"kv","native F16"},
         {"modes",{"result","record"}},{"trace_scopes",{"media"}},{"replay",{"media"}},{"max_prefill_tokens",256},{"context",512}};
 }

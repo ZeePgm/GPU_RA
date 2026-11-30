@@ -148,7 +148,7 @@ Json run(const Arguments& o) {
     return result;
 }
 Json replay(const fs::path& trace) {
-    auto h=replay_header(trace,"matrix");require(h.at("identity").at("adapter_sha256")==file_sha256(loaded_module(nullptr)),"replay adapter differs");
+    auto h=replay_header(trace,"matrix");require(h.at("identity").at("adapter_sha256")==file_sha256(loaded_module()),"replay adapter differs");
     auto settings=h.at("settings");MatrixGate gate({},settings,[](){return uint64_t{0};},false);gate.initialize();gate.request_begin();
     uint64_t parents=0;
     auto saved=read_chunks(trace,h,[&](const Json& input,const Json& expected){
@@ -171,9 +171,13 @@ static int command_main(int argc,char** argv) try {
     std::cout<<result.dump()<<'\n';return 0;
 }catch(const std::exception& e){std::cerr<<Json({{"status","failed"},{"method","matrix"},{"error",e.what()}}).dump()<<'\n';return 1;}
 
+#ifdef _WIN32
 int wmain(int argc,wchar_t** args) try {
     return gpu_ra::windows_main(argc,args,command_main);
 } catch(const std::exception& e) {
     std::cerr<<gpu_ra::Json({{"status","failed"},{"error",e.what()}}).dump()<<'\n';
     return 1;
 }
+#else
+int main(int argc,char** argv) { return command_main(argc,argv); }
+#endif

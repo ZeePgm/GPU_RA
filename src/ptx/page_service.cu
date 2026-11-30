@@ -382,7 +382,7 @@ struct Session {
         }
         media_file.close(); audit_file.close(); mask_file.close(); repeat_file.close(); site_file.close();
     }
-    void end_step(const wchar_t* path, unsigned step, const wchar_t* verify = nullptr) {
+    void end_step(const page_service::PathChar* path, unsigned step, const page_service::PathChar* verify = nullptr) {
         need((!detailed || path) && step == steps && worker.joinable(), "weight page service step order");
         const auto gpu = cudaDeviceSynchronize();
         join();
@@ -498,7 +498,7 @@ extern "C" int gpu_ra_media_finish(page_service::TraceResult* output) {
     const auto cleanup=session->cleanup();session.reset();
     return status==cudaSuccess?cleanup:status;
 }
-extern "C" int gpu_ra_media_end(unsigned step, const wchar_t* detail_dir, const wchar_t* verify_dir,
+extern "C" int gpu_ra_media_end(unsigned step, const page_service::PathChar* detail_dir, const page_service::PathChar* verify_dir,
                                 page_service::PhaseResult* result) {
     if (!session || !result) return cudaErrorInvalidValue;
     return call([&]{session->end_step(detail_dir, step, verify_dir); *result=session->phase;});

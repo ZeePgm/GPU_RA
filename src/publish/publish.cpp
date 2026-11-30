@@ -137,7 +137,7 @@ Json run(const Arguments& o){
        {"record",p.record?p.record->finish(terminal):no_trace()}});return result;
 }
 Json replay(const fs::path& path){
-    auto h=replay_header(path,"publish");require(h.at("identity").at("adapter_sha256")==file_sha256(loaded_module(nullptr)),"publish replay adapter differs");
+    auto h=replay_header(path,"publish");require(h.at("identity").at("adapter_sha256")==file_sha256(loaded_module()),"publish replay adapter differs");
     TimingBackend b(backend_options(h.at("media")));auto layout=h.at("layout");
     require(layout.size()==3,"publish trace layout");
     for(auto& r:layout){uint64_t base=r.at("global_base");require(b.reserve_at(base,r.at("valid_bytes"))==base,"publish mapping changed");}
@@ -175,9 +175,13 @@ static int command_main(int argc,char** argv)try{
     std::cout<<result.dump()<<'\n';return 0;
 }catch(const std::exception& e){std::cerr<<Json({{"status","failed"},{"method","publish"},{"error",e.what()}}).dump()<<'\n';return 1;}
 
+#ifdef _WIN32
 int wmain(int argc,wchar_t** args) try {
     return gpu_ra::windows_main(argc,args,command_main);
 } catch(const std::exception& e) {
     std::cerr<<gpu_ra::Json({{"status","failed"},{"error",e.what()}}).dump()<<'\n';
     return 1;
 }
+#else
+int main(int argc,char** argv) { return command_main(argc,argv); }
+#endif

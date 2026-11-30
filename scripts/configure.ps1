@@ -2,8 +2,9 @@ param([Parameter(Mandatory)][string]$Destination,[Parameter(Mandatory)][string]$
       [string]$Ptx,[string]$PtxDetail,[string]$Matrix,[string]$Publish)
 $ErrorActionPreference='Stop'
 $cuda=(Resolve-Path -LiteralPath $CudaRoot).Path
-$runtime=@('bin','bin/x64','lib','lib/x64','extras/CUPTI/lib64','extras/CUPTI/lib/x64' | ForEach-Object { Join-Path $cuda $_ } | Where-Object {Test-Path -LiteralPath $_})
-$env:PATH=($runtime -join ';')+';'+$env:PATH
+$runtime=@('bin','bin/x64','lib','lib64','lib/x64','targets/x86_64-linux/lib','extras/CUPTI/lib64','extras/CUPTI/lib/x64' | ForEach-Object { Join-Path $cuda $_ } | Where-Object {Test-Path -LiteralPath $_})
+$env:PATH=(@($runtime)+$env:PATH) -join [IO.Path]::PathSeparator
+$libraryFilter=if($IsWindows){'*.dll'}else{'lib*.so*'}
 $entries=[ordered]@{}
 foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),@('publish',$Publish))){
  $slot,$file=$pair
@@ -18,7 +19,7 @@ foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),
  if($cap.method -ne $expected){throw "Wrong adapter for $slot"}
  if($slot -eq 'ptx' -and $cap.variant -ne 'result'){throw 'PTX default requires the result device variant'}
  if($slot -eq 'ptx-access' -and $cap.variant -ne 'detail'){throw 'PTX access requires a detailed device variant'}
- $products=foreach($product in @((Get-Item -LiteralPath $binary)) + @(Get-ChildItem -File -LiteralPath $bin -Filter '*.dll')){
+ $products=foreach($product in @((Get-Item -LiteralPath $binary)) + @(Get-ChildItem -File -LiteralPath $bin -Filter $libraryFilter)){
     [ordered]@{path=$product.FullName;sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $product.FullName).Hash.ToLowerInvariant()}
  }
  $cap['adapter_sha256']=$products[0].sha256
@@ -36,3 +37,12 @@ if([IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'gpu-ra.ps1')) -ne (Join-Path
  Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'gpu-ra.ps1') -Destination (Join-Path $target 'gpu-ra.ps1')
 }
 Write-Output (Join-Path $target 'gpu-ra.ps1')
+if ($IsLinux) {
+ $launcher=Join-Path $target 'gpu-ra'
+ $shell=(Get-Process -Id $PID).Path
+ # A project-local PowerShell works even when pwsh is absent from the user's PATH.
+ $source=[IO.File]::ReadAllText((Join-Path $target 'gpu-ra.ps1'))
+ [IO.File]::WriteAllText($launcher,"#!$shell -NoProfile`n"+$source)
+ & chmod +x -- $launcher
+ if($LASTEXITCODE){throw 'Could not make the Linux entry point executable'}
+}
