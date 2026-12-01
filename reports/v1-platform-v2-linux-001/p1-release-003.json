@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p1-release-003",
+  "version": "v1",
+  "code_commit": "87185e01471a0751a5247717eb9b5e24a29e0172",
+  "code_tree": "0261c85f572b0f82ac04efed5da1f2207c8b49c1",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "All four P1 cases passed on the release CUDA libraries, including the complete live M0 two-step footprint, full logits and KV, nine reviewed hooks, and a before-launch selected-data rejection.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p1-release-003/manifest.json",
+  "manifest_sha256": "196670b0480539f6fd1035903618ea3e6a82a5a608501f1d7752fad6d0e959c5",
+  "created_utc": "2026-12-01T18:05:18.537054+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
