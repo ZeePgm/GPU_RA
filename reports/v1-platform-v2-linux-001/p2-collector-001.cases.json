@@ -1,0 +1,78 @@
+[
+  {
+    "case_id": "PLAT-P2-COLLECTOR",
+    "stage": "PLAT-P2",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "9c729444b61d48c6575f602f0bd34a3b29c9f495",
+    "dependency_fingerprint": "c9fdb29e29104c12aefc89ca75a2beeefe3d92658ec27899c111af68c4e1a4a7",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "cd4b22b29e4470786f2d80b9ae223001f2295612ea5ec271173aeea50a1b6c75"
+    },
+    "state": "executed",
+    "verdict": "passed",
+    "result": {
+      "status": "passed",
+      "header_runtime_api": 130202,
+      "cupti_path": "/usr/local/cuda-13.2/lib64/libcupti.so.2026.1.2",
+      "cupti_sha256": "df23b4e21d11bfb2c86b3159def62cbd2e6e660c70a9bf75bd4612a17bd40043",
+      "cpu_union_ps": "25000",
+      "warmup_collector_enabled": false,
+      "known_records": "1",
+      "known_union_ps": "1312000",
+      "empty_records": "0",
+      "empty_union_ps": "0",
+      "dropped": "0",
+      "negative_cases": {
+        "cupti_header_library_mismatch": "CUPTI_API_MISMATCH",
+        "dropped_activity_record": "PROFILE_ACTIVITY_DROPPED",
+        "foreign_context_or_device_activity": "PROFILE_ACTIVITY_CONTEXT_MISMATCH",
+        "overlapping_collection_windows": "PROFILE_WINDOW_OVERLAP"
+      },
+      "calibration": {
+        "first_use_table_sha256": "86084004b7fe86e482112ef6c04ef80883fc4fd23b43d10cfd47c77e72cc2784",
+        "explicit": {
+          "entry": "explicit_calibrate",
+          "engine": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+          "schema": "gpu_ra.frozen_compute.v1",
+          "rows": 2259,
+          "profile_identity": "cded10aed7ba28bc36bf15e85429765ff31c43689880499df3846622776abd3c",
+          "samples": 3,
+          "warmup_collector_enabled": false,
+          "reference": {
+            "kv_bytes": "5047504",
+            "kv_sha256": "2387e080dbff414953cc73c83a853ccb6c7e5af6dbbf775d4e27915cec0f1023",
+            "logits_sha256": [
+              "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+            ],
+            "tokens": [
+              "32"
+            ]
+          },
+          "rows_sha256": "5944503219bba8cd53be17c6cd2d6ff3d2cd5077bbcf6793db2ec7efd14194ed"
+        },
+        "explicit_table_sha256": "a632c0f5d02e12d0fe6df3ce86cd9d78e5edd7bd1e3a67b62a3a9b1fe3870ae2",
+        "first_use": {
+          "entry": "first_use",
+          "engine": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+          "schema": "gpu_ra.frozen_compute.v1",
+          "rows": 2259,
+          "profile_identity": "cded10aed7ba28bc36bf15e85429765ff31c43689880499df3846622776abd3c",
+          "samples": 3,
+          "warmup_collector_enabled": false,
+          "reference": {
+            "kv_bytes": "5047504",
+            "kv_sha256": "2387e080dbff414953cc73c83a853ccb6c7e5af6dbbf775d4e27915cec0f1023",
+            "logits_sha256": [
+              "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+            ],
+            "tokens": [
+              "32"
+            ]
+          },
+          "rows_sha256": "8a7f6a4577544f332c328d20aea0a45d97120bedb0ac8c0b904fcacbbe382d53"
+        }
+      }
+    }
+  }
+]

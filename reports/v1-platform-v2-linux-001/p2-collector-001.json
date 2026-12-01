@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p2-collector-001",
+  "version": "v1",
+  "code_commit": "9c729444b61d48c6575f602f0bd34a3b29c9f495",
+  "code_tree": "4b432347fa308f2e8ca7f902bc0ee7cd25751bc5",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Linux PLAT-P2-COLLECTOR passed the 25000 ps union, real nonempty then empty activity windows, four precise rejection cases and the independent shared-library dependency inspection. Existing first-use and explicit native calibration both ran the migrated matrix engine on M0 with matching numerical witnesses and verified local CUPTI provenance.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p2-collector-001/manifest.json",
+  "manifest_sha256": "d4064c963dcf1549891044999fd56fb41b3fc9a559e18a4f8ff2120bfb0f8f3a",
+  "created_utc": "2026-12-01T16:22:45.489738+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
