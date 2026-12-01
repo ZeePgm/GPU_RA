@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p3-stable-002",
+  "version": "v1",
+  "code_commit": "3487c8e9f401399586782a10c014d4e4c2b86e8a",
+  "code_tree": "b227a2481994e1a18c4e7c7d2402fdaa95aa6561",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "All five P3 cases passed on the target Linux GPU and independent host. The M0 embedding target matched in result, recorded execution and CPU EventLab replay at 18173877104 ps, with 13286 semantic events and complete hashes. ABI, live page and region replay, and all corruption negatives passed.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p3-stable-002/manifest.json",
+  "manifest_sha256": "dc413275c803a14bfda7fa2e4d18aca6d2ee839c07f9860ef70c60a4e7c11fa2",
+  "created_utc": "2026-12-01T17:46:05.424831+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

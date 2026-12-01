@@ -910,6 +910,25 @@
         "relative_to": "data_root.parent",
         "path": "runs/v1-platform-v2-linux-001/p3-records-001"
       }
+    },
+    {
+      "experiment_id": "v1-platform-v2-linux-001",
+      "run_id": "p3-stable-002",
+      "code_commit": "3487c8e9f401399586782a10c014d4e4c2b86e8a",
+      "manifest": {
+        "path": "evidence/v1-platform-v2-linux-001/p3-stable-002/manifest.json",
+        "bytes": 65748,
+        "sha256": "dc413275c803a14bfda7fa2e4d18aca6d2ee839c07f9860ef70c60a4e7c11fa2"
+      },
+      "report": {
+        "path": "reports/v1-platform-v2-linux-001/p3-stable-002.json",
+        "bytes": 1019,
+        "sha256": "3a173be8792b153456e33d525b03f8e5eca7263cef13be70ada1e52a0c17f2f3"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-v2-linux-001/p3-stable-002"
+      }
     }
   ]
 }
