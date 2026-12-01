@@ -4,12 +4,18 @@
 #include <cupti.h>
 #include <iostream>
 #include <mutex>
+#ifdef GPU_RA_MATRIX_PROFILE
+#include "activity.hpp"
+#include "calibration.hpp"
+#include <cuda.h>
+#endif
 using namespace gpu_ra;
 using json=Json;
 namespace fs=std::filesystem;
 #include "gate.hpp"
 
 namespace {
+#ifndef GPU_RA_MATRIX_PROFILE
 using Interval=std::pair<uint64_t,uint64_t>;
 std::mutex activity_mutex;
 std::vector<Interval> intervals;
@@ -56,6 +62,7 @@ struct Activity {
         return {activities,ns*1000};
     }
 };
+#endif
 Json output_of(const Json& row) {
     return {{"access_id",row.at("access_id")},{"offered_ps",row.at("offered_ps")},{"completed_ps",row.at("completed_ps")},
             {"registered",row.at("registered_globals")},{"finished",row.at("finished_globals")},{"success",row.at("success")}};
@@ -78,8 +85,27 @@ struct MatrixGraph {
     uint64_t node=0,cursor=0,parents=0;
     std::set<size_t> seen;
     std::string active_node;
+#ifdef GPU_RA_MATRIX_PROFILE
+    profiling::Collector* collector=nullptr;
+    core::Json* measured=nullptr;
+    void open_window(){if(collector) collector->begin();}
+#else
+    void open_window(){Activity::begin(capture);}
+#endif
     void segment(const char* kind,uint64_t id,const std::string& operation) {
+#ifdef GPU_RA_MATRIX_PROFILE
+        cuda_check(cudaDeviceSynchronize());
+        const auto w=collector?collector->end_after_framework_sync():profiling::ActivityWindow{};
+        auto count=w.count,duration=w.union_ps;
+        const std::string boundary=std::to_string(step)+"/"+kind+"/"+std::to_string(id);
+        if(measured) {
+            measured->push_back({{"boundary",boundary},{"path",operation},{"records",std::to_string(count)},
+                                 {"duration_ps",std::to_string(duration)}});
+            return;
+        }
+#else
         auto [count,duration]=Activity::end();
+#endif
         Json key={step,kind,id,operation};
         if(capture){rows.push_back({{"key",key},{"duration_ps",duration}});return;}
         require(cursor<rows.size(),"compute table exhausted"); const auto& row=rows.at(cursor++);
@@ -91,8 +117,13 @@ struct MatrixGraph {
         }
     }
     void boundary(int i,bool begin){
-        if(begin){cuda_check(cudaDeviceSynchronize());cupti(cuptiActivityFlushAll(0));step=i;seen.clear();Activity::begin(capture);}
-        else {segment("tail",node,"");require(seen.size()==3,"expected three actual FFN consumers");if(gate)gate->check_clock();step=-1;}
+        if(begin){
+            cuda_check(cudaDeviceSynchronize());
+#ifndef GPU_RA_MATRIX_PROFILE
+            cupti(cuptiActivityFlushAll(0));
+#endif
+            step=i;seen.clear();open_window();
+        }else {segment("tail",node,"");require(seen.size()==m.weights->tensors.size(),"selected matrix consumer missing");if(gate)gate->check_clock();step=-1;}
     }
     static bool callback(ggml_tensor* t,bool ask,void* user){
         auto& g=*static_cast<MatrixGraph*>(user);
@@ -109,16 +140,64 @@ struct MatrixGraph {
                 }
             }
         }else{g.segment("node",g.node,g.active_node);}
-        Activity::begin(g.capture); return true;
+        g.open_window(); return true;
     }
 };
-Json run(const Arguments& o) {
+Json run(const Arguments& o,bool explicit_calibration=false) {
     auto start=Clock::now(); Model model(o,"matrix"); auto settings=Json{{"regions",model.weights->layout},{"effective_ini",bytes(o.media)}};
     model.effective["media"]={{"backend","HBF-EventLab"},{"clock_unit","ps"},{"adapter","TensorAccessBridge"},
         {"settings_ini",settings.at("effective_ini")}};
     Json identity=model.effective;identity.erase("media");identity.erase("mode");identity.erase("native_reference");identity.erase("media_sha256");
     identity["windows"]="synchronized gap/node/tail; union of kernel, memcpy and memset intervals in ps";
-    Json rows=Json::array(); Activity activity; auto calibration=Clock::now(); Json native;
+    Json rows=Json::array(); auto calibration=Clock::now(); Json native;
+#ifdef GPU_RA_MATRIX_PROFILE
+    const auto* configured=std::getenv("GPU_RA_CUPTI_LIBRARY");
+    const auto lib=fs::canonical(configured?fs::u8path(configured):fs::path(GPU_RA_DEFAULT_CUPTI));
+    const auto cupti_hash=file_sha256(lib);CUcontext ctx=nullptr;
+    require(cuCtxGetCurrent(&ctx)==CUDA_SUCCESS && ctx,"CUDA context unavailable for matrix calibration");
+    cudaDeviceProp dp{};cuda_check(cudaGetDeviceProperties(&dp,0));
+    const char hex[]="0123456789abcdef";std::string uuid;
+    for(unsigned char x:dp.uuid.bytes) {uuid+=hex[x/16];uuid+=hex[x%16];}
+#ifdef _WIN32
+    const auto collector_module=loaded_module().parent_path()/"gpu-ra-activity.dll";
+#else
+    const auto collector_module=loaded_module().parent_path()/"libgpu-ra-activity.so";
+#endif
+    core::Json ident={{"matrix_build_identity",digest(identity.dump())},{"model_sha256",model.effective.at("model_sha256").get<std::string>()},
+        {"prompt_sha256",digest(o.prompt)},{"input_token_schedule",Json(model.ids).dump()},{"device_uuid",uuid},
+        {"sm",std::to_string(dp.major*10+dp.minor)},{"tf32_override","0"},{"pdl",false},{"flash_attention",false},
+        {"collector_api",std::to_string(profiling::header_api())},{"cupti_sha256",cupti_hash},{"collector_sha256",file_sha256(collector_module)},
+        {"segmentation","synchronized_gap_node_tail_v1"},{"sampling","one_uninstrumented_warmup_then_three_median"}};
+    std::unique_ptr<profiling::Collector> collector;
+    auto open_collector=[&] {
+        if(!collector) collector=std::make_unique<profiling::Collector>(lib,cupti_hash,profiling::header_api(),0,ctx);
+    };
+    const auto profile=profiling::acquire_profile(ident,o.table,o.save_table,[&](bool collect,unsigned) {
+        core::Json sample_rows=core::Json::array();
+        MatrixGraph sample{model,true,rows};
+        if(collect) {open_collector();sample.collector=collector.get();}
+        sample.measured=&sample_rows;
+        auto actual=model.generate(MatrixGraph::callback,&sample,[&](int i,bool b){sample.boundary(i,b);},!collect && o.native);
+        if(!collect) native=actual;
+        return core::Json{{"rows",sample_rows},{"witness",actual.at("witness")},{"collector_enabled",collect}};
+    });
+    for(const auto& r:profile.at("rows")) {
+        const auto b=r.at("boundary").get<std::string>();
+        const auto first=b.find('/'),second=b.find('/',first+1);
+        require(first!=std::string::npos && second!=std::string::npos,"Invalid frozen boundary");
+        rows.push_back({{"key",{std::stoi(b.substr(0,first)),b.substr(first+1,second-first-1),std::stoull(b.substr(second+1)),r.at("path")}},
+                        {"duration_ps",core::number(r.at("duration_ps"))}});
+    }
+    Json adoption={{"entry",explicit_calibration?"explicit_calibrate":(o.table.empty()?"first_use":"frozen_table")},
+        {"engine",profile.at("engine_origin_commit_full_sha")},{"schema",profile.at("schema")},{"rows",rows.size()},
+        {"profile_identity",profile.at("identity_sha256")},{"samples",profile.at("samples").size()},{"warmup_collector_enabled",profile.at("warmup").at("collector_enabled")},
+        {"reference",profile.at("warmup").at("witness")},{"rows_sha256",profile.at("rows_sha256")}};
+    if(explicit_calibration) {
+        require(!o.save_table.empty() && o.table.empty(),"calibrate requires a new output table");
+        return {{"status","passed"},{"calibration",adoption}};
+    }
+#else
+    Activity activity;
     if(o.table.empty()){
         MatrixGraph graph{model,true,rows};
         native=model.generate(MatrixGraph::callback,&graph,[&](int i,bool b){graph.boundary(i,b);},o.native);
@@ -128,6 +207,7 @@ Json run(const Arguments& o) {
         auto table=read_json(o.table);require(table.at("identity")==identity,"native table does not match this build, model, input, device or execution length");
         rows=table.at("segments");require(table.at("segments_sha256")==digest(rows.dump()),"native compute table content digest differs");
     }
+#endif
     const double calibration_ms=elapsed(calibration); auto init=Clock::now();
     std::unique_ptr<MatrixGate> gate; std::unique_ptr<MediaRecord> record;
     if(!o.native){
@@ -137,6 +217,9 @@ Json run(const Arguments& o) {
             {"settings",settings},{"initial","in-order initialize registered matrices then request_begin"},{"level","ordered matrix gates and compute segments"}});
     }
     double media_init_ms=elapsed(init); auto generation=Clock::now(); MatrixGraph graph{model,false,rows,gate.get(),record.get()};
+#ifdef GPU_RA_MATRIX_PROFILE
+    if(!o.native || native.is_null()) {open_collector();graph.collector=collector.get();}
+#endif
     auto result=o.native && !native.is_null()?native:model.generate(MatrixGraph::callback,&graph,[&](int i,bool b){graph.boundary(i,b);},true);
     if(!o.native || native.is_null())require(graph.cursor==rows.size(),"unused native compute segments");
     double generation_ms=o.native && !native.is_null() ? calibration_ms : elapsed(generation); Json end=nullptr;
@@ -147,6 +230,10 @@ Json run(const Arguments& o) {
         {"record",record?record->finish(end):no_trace()}});
     result["modeled_inference_ms"]=gate ? Json((end["compute_ps"].get<double>()+end["wait_ps"].get<double>())/1e9):Json(nullptr);
     result["modeled_inference_reason"]="serialized measured native GPU activity plus online matrix waits in the same model clock";
+#ifdef GPU_RA_MATRIX_PROFILE
+    result["calibration"]=adoption;
+    if(core::Json(result.at("witness"))!=profile.at("warmup").at("witness")) core::fail("NATIVE_BASELINE_UNSTABLE",7);
+#endif
     return result;
 }
 Json replay(const fs::path& trace) {
@@ -169,7 +256,14 @@ static int command_main(int argc,char** argv) try {
     require(argc>=2,"use capabilities, run or replay");std::string action=argv[1];Json result;
     if(action=="capabilities" && argc==2)result=adapter_info("matrix");
     else if(action=="replay" && argc==4 && std::string(argv[2])=="--trace")result=replay(fs::u8path(argv[3]));
-    else {require(action=="run","unknown matrix command");auto o=arguments(argc,argv,"matrix");result=run(o);if(!o.output.empty())write_json(o.output/"result.json",result);}
+    else {
+#ifdef GPU_RA_MATRIX_PROFILE
+        require(action=="run" || action=="calibrate","unknown matrix command");
+#else
+        require(action=="run","unknown matrix command");
+#endif
+        auto o=arguments(argc,argv,"matrix");result=run(o,action=="calibrate");if(!o.output.empty())write_json(o.output/"result.json",result);
+    }
     std::cout<<result.dump()<<'\n';return 0;
 }catch(const std::exception& e){std::cerr<<Json({{"status","failed"},{"method","matrix"},{"error",e.what()}}).dump()<<'\n';return 1;}
 

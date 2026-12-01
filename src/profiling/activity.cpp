@@ -143,7 +143,11 @@ Collector::Collector(const std::filesystem::path& p,const std::string& sha,unsig
 Collector::~Collector()=default;
 std::uint32_t Collector::context_id() const {return impl_->context;}
 void Collector::begin() {
-    auto& s=*impl_;std::lock_guard<std::mutex> guard(s.mutex);if(s.listening) error("PROFILE_WINDOW_OVERLAP");
+    auto& s=*impl_;
+    {std::lock_guard<std::mutex> guard(s.mutex);if(s.listening) error("PROFILE_WINDOW_OVERLAP");}
+    // Account for records generated between two framework windows while the listener is closed.
+    ok(s.flush(0));
+    std::lock_guard<std::mutex> guard(s.mutex);if(s.listening) error("PROFILE_WINDOW_OVERLAP");
     if(!s.failure.empty()) throw ActivityError(s.failure);
     s.spans.clear();ok(s.timestamp(&s.begin_timestamp));s.listening=true;
 }

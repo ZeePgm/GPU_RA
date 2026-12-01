@@ -166,9 +166,12 @@ def environment(man,out,platform_hooks=False):
         products[slot]={"binary":str(binary),"sha256":sha(binary),"loaded":{str(p):declared[str(p)] for p in loaded}}
     check(set(products)>={"ptx","matrix","publish"},"missing required adapters")
     llama=build/"dependencies/llama.cpp"
-    run(sys.executable,ROOT/"scripts/prepare.py",llama,*(["--platform-v2"] if platform_hooks else []))
+    tiles = platform_hooks and man.get("platform_tiles", False)
+    run(sys.executable,ROOT/"scripts/prepare.py",llama,*(["--platform-tiles" if tiles else "--platform-v2"] if platform_hooks else []))
     check(git("rev-parse","HEAD",cwd=llama)=="b3fa69955ea81c3b60e77e3c1e2224c4a826ffb9","llama upstream")
     required_tree=load(ROOT/"patches/platform-v2.identity.json")["tree"] if platform_hooks else "9f8c77f2096bc1a6fcddf23fde521faadd6025c9"
+    if tiles:
+        required_tree=load(ROOT/"patches/platform-tile.identity.json")["tree"]
     check(git("write-tree",cwd=llama)==required_tree,"compiled llama tree")
     models={}
     for k in ["M0","M1"]:

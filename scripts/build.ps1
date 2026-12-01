@@ -7,6 +7,7 @@ param(
     [string]$LlamaRepository,
     [switch]$WithAccessTrace,
     [switch]$PlatformV2,
+    [switch]$PlatformTiles,
     [ValidateRange(1, 128)][int]$Jobs = 6
 )
 $ErrorActionPreference = 'Stop'
@@ -17,6 +18,7 @@ $cuda = (Resolve-Path -LiteralPath $CudaRoot).Path
 $pythonExe = (Get-Command $Python -CommandType Application).Source | Select-Object -First 1
 $llama = Join-Path $build 'dependencies/llama.cpp'
 $prepare = @((Join-Path $PSScriptRoot 'prepare.py'), $llama)
+if ($PlatformTiles) { $PlatformV2 = $true; $prepare += '--platform-tiles' }
 if ($PlatformV2) { $prepare += '--platform-v2' }
 if ($LlamaRepository) {
     if (Test-Path -LiteralPath $LlamaRepository) { $LlamaRepository = (Resolve-Path -LiteralPath $LlamaRepository).Path }
@@ -53,7 +55,7 @@ foreach ($variant in $variants) {
     & $cmake -S $root -B $dir @generator '-DCMAKE_BUILD_TYPE=Release' `
         "-DLLAMA_SOURCE=$llama" "-DPython3_EXECUTABLE=$pythonExe" "-DCUDAToolkit_ROOT=$cuda" `
         "-DCMAKE_CUDA_COMPILER=$cuda/bin/nvcc$ext" "-DCMAKE_CUDA_ARCHITECTURES=$arch" "-DGPU_RA_VARIANT=$variant" `
-        "-DGPU_RA_PLATFORM_V2=$([int][bool]$PlatformV2)" '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON'
+        "-DGPU_RA_PLATFORM_V2=$([int][bool]$PlatformV2)" "-DGPU_RA_PLATFORM_TILES=$([int][bool]$PlatformTiles)" '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON'
     if ($LASTEXITCODE) { throw "CMake configuration failed for $variant." }
     & $cmake --build $dir --target adapters --parallel $Jobs
     if ($LASTEXITCODE) { throw "Build failed for $variant." }

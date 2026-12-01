@@ -19,7 +19,7 @@ def git(directory, *args, capture=False, env=None):
     ).stdout
 
 
-def verify(directory, platform_v2=False):
+def verify(directory, platform_v2=False, tiles=False):
     if git(directory, "rev-parse", "HEAD", capture=True).strip() != COMMIT:
         raise ValueError("Unexpected llama.cpp commit")
     with tempfile.TemporaryDirectory() as tmp:
@@ -36,6 +36,15 @@ def verify(directory, platform_v2=False):
         expected = git(directory, "write-tree", capture=True, env=index).strip()
         if platform_v2 and expected != identity["tree"]:
             raise ValueError("Unexpected integrated llama.cpp tree")
+        if tiles:
+            overlay = PATCH.with_name("platform-tile.patch")
+            tile = json.loads(PATCH.with_name("platform-tile.identity.json").read_bytes())
+            if not platform_v2 or expected != tile["base_tree"] or hashlib.sha256(overlay.read_bytes()).hexdigest() != tile["patch_sha256"]:
+                raise ValueError("Unexpected serial getrows overlay or prerequisite tree")
+            git(directory, "apply", "--cached", "--whitespace=nowarn", str(overlay), env=index)
+            expected = git(directory, "write-tree", capture=True, env=index).strip()
+            if expected != tile["tree"]:
+                raise ValueError("Unexpected serial getrows source identity")
     if git(directory, "write-tree", capture=True).strip() != expected:
         raise ValueError("The dependency differs from the current project patch. Use a fresh build directory.")
     git(directory, "diff", "--quiet")
@@ -43,9 +52,9 @@ def verify(directory, platform_v2=False):
         raise ValueError("Unexpected files in the dependency checkout")
 
 
-def prepare(destination, repository, platform_v2=False):
+def prepare(destination, repository, platform_v2=False, tiles=False):
     if destination.exists():
-        verify(destination, platform_v2)
+        verify(destination, platform_v2, tiles)
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
@@ -57,7 +66,9 @@ def prepare(destination, repository, platform_v2=False):
         git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH))
         if platform_v2:
             git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH.with_name("platform-v2.patch")))
-        verify(tree, platform_v2)
+        if tiles:
+            git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH.with_name("platform-tile.patch")))
+        verify(tree, platform_v2, tiles)
         os.rename(tree, destination)
 
 
@@ -66,5 +77,6 @@ if __name__ == "__main__":
     parser.add_argument("destination", type=Path)
     parser.add_argument("--repository", default=UPSTREAM, help="Optional local Git mirror containing the pinned commit")
     parser.add_argument("--platform-v2", action="store_true")
+    parser.add_argument("--platform-tiles", action="store_true")
     args = parser.parse_args()
-    prepare(args.destination.resolve(), args.repository, args.platform_v2)
+    prepare(args.destination.resolve(), args.repository, args.platform_v2 or args.platform_tiles, args.platform_tiles)

@@ -140,6 +140,9 @@ struct Model {
         std::unique_ptr<llama_batch_ext,decltype(&llama_batch_ext_free)> batch(llama_batch_ext_init(ctx.get()),llama_batch_ext_free);
         require(bool(batch),"batch creation failed");
         auto input=ids; Json tokens=Json::array(), epochs=Json::array(); int position=0; std::string stop="max_new_tokens";
+#ifdef GPU_RA_MATRIX_PROFILE
+        Json logits_hashes=Json::array();
+#endif
         for(unsigned i=0;i<o.maximum;++i) {
             llama_batch_ext_clear(batch.get());
             for(auto t:input){auto row=llama_batch_ext_add_token(batch.get(),0,t);require(row>=0 && llama_batch_ext_set_pos(batch.get(),row,&position),"invalid position");++position;}
@@ -149,6 +152,9 @@ struct Model {
             llama_synchronize(ctx.get()); boundary(i,false); double wall=elapsed(start);
             auto* l=llama_get_logits_ith(ctx.get(),-1); const int n=llama_vocab_n_tokens(vocab);
             require(l && std::all_of(l,l+n,[](float f){return std::isfinite(f);}),"missing or non-finite logits");
+#ifdef GPU_RA_MATRIX_PROFILE
+            logits_hashes.push_back(digest(std::string_view(reinterpret_cast<const char*>(l),size_t(n)*sizeof(float))));
+#endif
             if(witness && !o.verify.empty()) {
                 std::ofstream f(o.verify/("logits-"+std::to_string(i)+".f32"),std::ios::binary);
                 f.exceptions(std::ios::failbit|std::ios::badbit); f.write((const char*)l,n*sizeof(float)); f.close();
@@ -159,8 +165,23 @@ struct Model {
             epochs.push_back({{"epoch",i},{"input_count",input.size()},{"model_call_and_sync_ms",wall}});
             if(llama_vocab_is_eog(vocab,token)){stop="eos";break;} input={token};
         }
-        require(llama_memory_seq_rm(llama_get_memory(ctx.get()),0,0,-1),"KV release failed");
-        return {{"vocab_size",llama_vocab_n_tokens(vocab)},{"prompt_tokens",ids},{"tokens",tokens},{"stop",stop},{"epochs",epochs}};
+        Json result={{"vocab_size",llama_vocab_n_tokens(vocab)},{"prompt_tokens",ids},{"tokens",tokens},{"stop",stop},{"epochs",epochs}};
+#ifdef GPU_RA_MATRIX_PROFILE
+        const auto size=llama_state_seq_get_size(ctx.get(),0);
+        require(size && size<=128ull*1024*1024,"Invalid KV witness size");
+        std::vector<uint8_t> kv(size);
+        require(llama_state_seq_get_data(ctx.get(),kv.data(),size,0)==size,"Incomplete KV witness");
+        Json token_strings=Json::array();for(const auto& t:tokens) token_strings.push_back(std::to_string(t.get<int>()));
+        result["witness"]={{"logits_sha256",logits_hashes},{"tokens",token_strings},
+            {"kv_bytes",std::to_string(size)},{"kv_sha256",digest(std::string_view(reinterpret_cast<const char*>(kv.data()),size))}};
+        if(witness && !o.verify.empty()) {
+            std::ofstream f; f.exceptions(std::ios::badbit|std::ios::failbit);
+            f.open(o.verify/"kv.bin",std::ios::binary);f.write(reinterpret_cast<const char*>(kv.data()),size);f.close();
+        }
+#endif
+        require(llama_memory_seq_rm(llama_get_memory(ctx.get()),0,0,-1) &&
+            llama_memory_seq_pos_min(llama_get_memory(ctx.get()),0)<0 && llama_memory_seq_pos_max(llama_get_memory(ctx.get()),0)<0,"KV release failed");
+        return result;
     }
 };
 inline Json adapter_info(const char* name) {

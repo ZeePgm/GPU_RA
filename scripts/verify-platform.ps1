@@ -186,6 +186,17 @@ foreach ($item in $cases) {
                     Invoke-Recorded 'dependencies' 'ldd' @($collectorPath)
                     $libs=Get-Content -Raw -LiteralPath (Join-Path $caseDir 'dependencies.stdout')
                     Assert-That ($libs -notmatch 'lib(cudart|torch|llama)' -and $current.result.negative_cases.Count -eq 4) 'Collector dependencies or refusal coverage differ'
+                    $calibrationArgs=@('--method','matrix','--model',$local.m0,'--prompt-file','examples/prompt.txt','--max-new-tokens','1','--media-config','configs/platform-v1/region.ini','--native-reference')
+                    $auto=Invoke-Entry 'first-use' (@('run')+$calibrationArgs+@('--save-compute-table',(Join-Path $caseDir 'first-use.json')))
+                    $named=Invoke-Entry 'explicit' (@('calibrate')+$calibrationArgs+@('--save-compute-table',(Join-Path $caseDir 'explicit.json')))
+                    $left=$auto.calibration
+                    $right=$named.calibration
+                    Assert-That ($left.entry -ceq 'first_use' -and $right.entry -ceq 'explicit_calibrate' -and
+                        $left.engine -ceq '082e41bfc3926e6d0085b4c37ed01ca15c4359a4' -and $left.engine -ceq $right.engine -and
+                        $left.profile_identity -ceq $right.profile_identity -and $left.rows -gt 0 -and $left.rows -eq $right.rows -and
+                        $left.samples -eq 3 -and $right.samples -eq 3 -and -not $left.warmup_collector_enabled -and -not $right.warmup_collector_enabled -and
+                        ($left.reference|ConvertTo-Json -Depth 8 -Compress) -ceq ($right.reference|ConvertTo-Json -Depth 8 -Compress)) 'Matrix first-use and explicit calibration contracts diverged'
+                    $current.result.calibration=@{first_use=$left;explicit=$right;first_use_table_sha256=Hash (Join-Path $caseDir 'first-use.json');explicit_table_sha256=Hash (Join-Path $caseDir 'explicit.json')}
                 }
                 default { $current.state='not_run';$current.reason='No implemented route for the requested case in this candidate' }
             }

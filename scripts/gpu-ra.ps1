@@ -30,6 +30,8 @@ try {
     $slot='ptx-native'
  }elseif($values[0] -in @('check-protocol','contract-test','plan','run-plan')){
     $slot='ptx'
+ }elseif($values[0] -eq 'calibrate' -and (Option '--method' '') -eq 'matrix'){
+    $slot='matrix'
  }elseif($values[0] -eq 'run'){
     $method=Option '--method' 'ptx'
     $slot=if($method -eq 'ptx' -and (Option '--trace-scope' '') -eq 'access'){'ptx-access'}else{$method}
