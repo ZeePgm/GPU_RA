@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p0-sm89-001",
+  "version": "v1",
+  "code_commit": "32bca922684f30388add9d540194565f3714b205",
+  "code_tree": "715c2c4e239dbd809a28d05813eabd8abac7e0e8",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "launch_failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "Registration rejected the pwsh symlink before any scientific command launched. The trace and configuration are preserved. The next run registers the resolved executable path.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p0-sm89-001/manifest.json",
+  "manifest_sha256": "614792cf9401b8f9b15c2779ffddd119b3525ee458f09dca396cbb73ee42f976",
+  "created_utc": "2026-12-01T15:20:31.794110+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

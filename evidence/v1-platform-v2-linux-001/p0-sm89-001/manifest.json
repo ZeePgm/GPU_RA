@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p0-sm89-001",
+  "version": "v1",
+  "code_commit": "32bca922684f30388add9d540194565f3714b205",
+  "code_tree": "715c2c4e239dbd809a28d05813eabd8abac7e0e8",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/v1-platform-v2-linux-001/p0-sm89-001"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 1079,
+      "sha256": "39985b62a638dfbcf8625da4681f117a922e2db891bd0e0b1117f725d469e822"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 830,
+      "sha256": "27fdbacaafe389bd03dc9957bd3ead12a0eb94f36808e1afc474643a2b80afe7"
+    },
+    {
+      "path": "run.json",
+      "bytes": 4240,
+      "sha256": "fb10c74ff60133e9c6846ca1f8e25368ffa819ca05bc538701da886531b6b5b2"
+    }
+  ],
+  "file_count": 3,
+  "total_bytes": 6149,
+  "input_objects": [
+    {
+      "storage_path": "inputs/c9e62723c7e49166d75e81b48ab9f9573aeca9df13bf0205c57531eb175b4231",
+      "bytes": 381,
+      "sha256": "c9e62723c7e49166d75e81b48ab9f9573aeca9df13bf0205c57531eb175b4231"
+    },
+    {
+      "storage_path": "inputs/5218cb3d8928d17fbb2ac85b0e4857e4feaf91718822a2bea3c442077ecb5a2c",
+      "bytes": 2868,
+      "sha256": "5218cb3d8928d17fbb2ac85b0e4857e4feaf91718822a2bea3c442077ecb5a2c"
+    },
+    {
+      "storage_path": "inputs/23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1",
+      "bytes": 323687,
+      "sha256": "23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1"
+    },
+    {
+      "storage_path": "inputs/ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74",
+      "bytes": 249,
+      "sha256": "ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74"
+    },
+    {
+      "storage_path": "inputs/74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+      "bytes": 1509347712,
+      "sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2"
+    },
+    {
+      "storage_path": "inputs/f116fb8bb3237b7ee6acb2ea5058f4459ec6eb83f9bdbc890035935d45086a72",
+      "bytes": 4069679200,
+      "sha256": "f116fb8bb3237b7ee6acb2ea5058f4459ec6eb83f9bdbc890035935d45086a72"
+    }
+  ]
+}
