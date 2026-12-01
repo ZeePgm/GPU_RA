@@ -1,0 +1,238 @@
+[
+  {
+    "case_id": "PLAT-P2-PTX-L",
+    "stage": "PLAT-P2",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "0a7da76cc9dad8729f6c9277fc425a5f7d624572",
+    "dependency_fingerprint": "1deabf9a37076eb8a026499e16a7b31980ddad0a45a133a83e5683f37a1b9aff",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "febefbdb7979923f1324746a9f5e5635024ae1bb18dd0004fb0635dfc0cf66db",
+      "PLAT-P0-IDENTITY": {
+        "original_verdict": "failed",
+        "decision_sha256": "febefbdb7979923f1324746a9f5e5635024ae1bb18dd0004fb0635dfc0cf66db",
+        "replacement": "same-build TF32=0 reference checked in this case"
+      },
+      "PLAT-P1-HOOK-REVIEW": "f19420a093b1de1967249b02344e274bed6fc8227eb4105421318820d4237c0c",
+      "PLAT-P1-ADMISSION": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+    },
+    "state": "failed",
+    "verdict": "failed",
+    "reason": "calibrate exited 1, expected 0. See calibrate.stderr"
+  },
+  {
+    "case_id": "PLAT-P2-REGION-L",
+    "stage": "PLAT-P2",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "0a7da76cc9dad8729f6c9277fc425a5f7d624572",
+    "dependency_fingerprint": "942017f5c8c179597255f4382aee78234525a82e6fedb828263b31860985fbe6",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "febefbdb7979923f1324746a9f5e5635024ae1bb18dd0004fb0635dfc0cf66db",
+      "PLAT-P0-IDENTITY": {
+        "original_verdict": "failed",
+        "decision_sha256": "febefbdb7979923f1324746a9f5e5635024ae1bb18dd0004fb0635dfc0cf66db",
+        "replacement": "same-build TF32=0 reference checked in this case"
+      },
+      "PLAT-P1-HOOK-REVIEW": "f19420a093b1de1967249b02344e274bed6fc8227eb4105421318820d4237c0c",
+      "PLAT-P1-ADMISSION": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+    },
+    "state": "executed",
+    "verdict": "passed",
+    "result": {
+      "calibration": {
+        "compatibility": "8d3451a9eba055c5fa6f3339d22d13d194b619cacf382ec381f98a4caac99786",
+        "rows": "4506",
+        "samples": "3",
+        "status": "passed",
+        "table_sha256": "9716ea1b7eb7ae4dd48bc9a2ace85d18ae009ad7b8865c27a0a7ed9d2cde31c5"
+      },
+      "variants": {
+        "base": {
+          "clock_mode": "serialized_target_v1",
+          "dispatch_signatures": [
+            "74c034006ccc325111ee034aab7a459a26f994160842194f39090a33ea49725b",
+            "e3c0e8782896b9fd4f65a5482f625ebe66f220ca7c1799aba4a3e5124867260f"
+          ],
+          "epochs": [
+            {
+              "epoch": 0,
+              "input_count": 44,
+              "model_call_and_sync_ms": 5584.006104,
+              "model_phase_wall_ns": "5584006084"
+            },
+            {
+              "epoch": 1,
+              "input_count": 1,
+              "model_call_and_sync_ms": 5453.744937,
+              "model_phase_wall_ns": "5453744916"
+            }
+          ],
+          "execution": {
+            "compute_ps": "16555336000",
+            "elapsed_ps": "16883302604",
+            "end_ps": "17525590639",
+            "exposed_media_wait_ps": "327966604",
+            "finish_ns": "14549",
+            "holds": [],
+            "initialization": [
+              {
+                "completed_ps": "642288035",
+                "globals": "1536",
+                "offered_ps": "0",
+                "storage": "6fa25c7a4c1bb3e9ef806cc91238b36eb434409ac4621499ff21ee88a94f40b8"
+              }
+            ],
+            "initialization_ns": "65485180",
+            "origin_ps": "642288035",
+            "parent_reads_completed": "2",
+            "pending": "0",
+            "read_globals": "3072",
+            "ready_reuses": "0",
+            "semantic_sha256": "6e007dd7b3da8f2b642c57e4b49a1beb81904aa4d5691b7df95021c0d93d5cab",
+            "target_gpu_media_time_ps": "16883302604",
+            "target_media_effect_ps": "327966604",
+            "target_native_reference_ps": "16555336000",
+            "terminal_tick_ps": "17525590639",
+            "valid": true
+          },
+          "mode": "result",
+          "profile_cursor": "4506",
+          "required_exercised": "ALL_REQUIRED",
+          "scope_status": "COMPLETE_FOR_EXECUTED_SCOPE",
+          "status": "passed",
+          "table_sha256": "9716ea1b7eb7ae4dd48bc9a2ace85d18ae009ad7b8865c27a0a7ed9d2cde31c5",
+          "target_valid": true,
+          "witness": {
+            "kv_bytes": "5162204",
+            "kv_sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37",
+            "logits_sha256": [
+              "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307",
+              "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+            ],
+            "tokens": [
+              "32",
+              "6366"
+            ]
+          }
+        },
+        "held": {
+          "clock_mode": "serialized_target_v1",
+          "dispatch_signatures": [
+            "74c034006ccc325111ee034aab7a459a26f994160842194f39090a33ea49725b",
+            "e3c0e8782896b9fd4f65a5482f625ebe66f220ca7c1799aba4a3e5124867260f"
+          ],
+          "epochs": [
+            {
+              "epoch": 0,
+              "input_count": 44,
+              "model_call_and_sync_ms": 5594.893411,
+              "model_phase_wall_ns": "5594893387"
+            },
+            {
+              "epoch": 1,
+              "input_count": 1,
+              "model_call_and_sync_ms": 5457.455031,
+              "model_phase_wall_ns": "5457455009"
+            }
+          ],
+          "execution": {
+            "compute_ps": "16555336000",
+            "elapsed_ps": "16883302604",
+            "end_ps": "17525590639",
+            "exposed_media_wait_ps": "327966604",
+            "finish_ns": "15702",
+            "holds": [
+              {
+                "epoch": "1",
+                "observed_ns": "20127910",
+                "requested_ns": "20000000",
+                "storage": "6fa25c7a4c1bb3e9ef806cc91238b36eb434409ac4621499ff21ee88a94f40b8"
+              },
+              {
+                "epoch": "2",
+                "observed_ns": "20142513",
+                "requested_ns": "20000000",
+                "storage": "6fa25c7a4c1bb3e9ef806cc91238b36eb434409ac4621499ff21ee88a94f40b8"
+              }
+            ],
+            "initialization": [
+              {
+                "completed_ps": "642288035",
+                "globals": "1536",
+                "offered_ps": "0",
+                "storage": "6fa25c7a4c1bb3e9ef806cc91238b36eb434409ac4621499ff21ee88a94f40b8"
+              }
+            ],
+            "initialization_ns": "65480009",
+            "origin_ps": "642288035",
+            "parent_reads_completed": "2",
+            "pending": "0",
+            "read_globals": "3072",
+            "ready_reuses": "0",
+            "semantic_sha256": "6e007dd7b3da8f2b642c57e4b49a1beb81904aa4d5691b7df95021c0d93d5cab",
+            "target_gpu_media_time_ps": "16883302604",
+            "target_media_effect_ps": "327966604",
+            "target_native_reference_ps": "16555336000",
+            "terminal_tick_ps": "17525590639",
+            "valid": true
+          },
+          "mode": "result",
+          "profile_cursor": "4506",
+          "required_exercised": "ALL_REQUIRED",
+          "scope_status": "COMPLETE_FOR_EXECUTED_SCOPE",
+          "status": "passed",
+          "table_sha256": "9716ea1b7eb7ae4dd48bc9a2ace85d18ae009ad7b8865c27a0a7ed9d2cde31c5",
+          "target_valid": true,
+          "witness": {
+            "kv_bytes": "5162204",
+            "kv_sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37",
+            "logits_sha256": [
+              "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307",
+              "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+            ],
+            "tokens": [
+              "32",
+              "6366"
+            ]
+          }
+        }
+      },
+      "plan": {
+        "compatibility": "8d3451a9eba055c5fa6f3339d22d13d194b619cacf382ec381f98a4caac99786",
+        "plan_sha256": "6e526565954d97d7ea0103217a4e1aa212766f134a34ae5f4cc17d56e2176c24",
+        "status": "READY"
+      },
+      "audit": {
+        "audit_sha256": "85e3bb677ea32116aa5584425a4b614cf296a415e77b7ededff6722aab545123",
+        "epochs": [
+          {
+            "epoch": 0,
+            "input_count": 44,
+            "model_call_and_sync_ms": 90.801059,
+            "model_phase_wall_ns": "90801039"
+          },
+          {
+            "epoch": 1,
+            "input_count": 1,
+            "model_call_and_sync_ms": 13.861896,
+            "model_phase_wall_ns": "13861875"
+          }
+        ],
+        "status": "passed",
+        "witness": {
+          "kv_bytes": "5162204",
+          "kv_sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37",
+          "logits_sha256": [
+            "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307",
+            "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+          ],
+          "tokens": [
+            "32",
+            "6366"
+          ]
+        }
+      }
+    }
+  }
+]
