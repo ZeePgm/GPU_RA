@@ -237,7 +237,8 @@ Json ptx_parent_contract(const std::filesystem::path& cat,const std::filesystem:
             else if(id=="missing_cost_row") check_profile("p","p",{},{"A0"});
             else if(id=="native_unstable") {
                 profiling::acquire_profile(Json::object(),{},{},[](bool collect,unsigned i) {
-                    return Json{{"rows",Json::array()},{"witness",collect && i==2?"different":"constant"}};
+                    return Json{{"collector_enabled",collect},{"rows",Json::array()},
+                                {"witness",collect && i==2?"different":"constant"}};
                 });
             }else if(id=="closed_admission_floor") {
                 try {hbflab::target_feedback_admission(false,false);}

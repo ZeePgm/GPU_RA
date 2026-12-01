@@ -1,0 +1,22 @@
+{
+  "run": "p3-records-001",
+  "boundary": "1/node/3",
+  "graph_operation": "MUL/attn_norm-0",
+  "failure_code": "PROFILE_BOUNDARY_MISMATCH",
+  "native_profile_file_sha256": "015bb9e561fc0992c96d3b3a73d5ca2113b3976d020d012c21540e3c419df2b4",
+  "scientific_stderr_sha256": "c301dbdf68862e77a4850f9fd5f0e9c32c9ee5de2e98dc612c24644635d7cb43",
+  "dev_observation": {
+    "native": {
+      "kernel": "kernel/_Z11k_bin_bcastIXadL_ZN42_INTERNAL_8cc6d125_11_binbcast_cu_6840010b6op_mulEffEEfffJPKfEEvPKT0_PKT1_PT2_jjj5uint3SB_SB_SB_SB_jjjjjjjjjjjDpT3_",
+      "path_sha256": "399fec8a2f166c38af33100d9b037e4b4db155be0f0628563337d19ed6e7edb8",
+      "development_observer_log_sha256": "824869160229b986757f5ddefecfb2b5b8a13882a3bd00fd778aa35466a99256"
+    },
+    "timed": {
+      "kernel": "kernel/_Z11k_bin_bcastIXadL_ZN42_INTERNAL_8cc6d125_11_binbcast_cu_9db9473b6op_mulEffEEfffJPKfEEvPKT0_PKT1_PT2_jjj5uint3SB_SB_SB_SB_jjjjjjjjjjjDpT3_",
+      "path_sha256": "519855a7aa759dc5188a9e8177df778ca40741c1553b436bdafa2b06f9a1782c",
+      "development_observer_log_sha256": "9563bd94937097c1e4a9bb9cbb3d82ffdd516144afd3bff29eca38d6c790698e"
+    }
+  },
+  "diagnostic_observer_source_sha256": "705e8242ccf5507e145f37c92b42f69f20c960e8c2a03587f852c0d57fd3a2df",
+  "replacement_source_tree": "181956749bc85c8d6df20382f0983ddda2b11362"
+}
