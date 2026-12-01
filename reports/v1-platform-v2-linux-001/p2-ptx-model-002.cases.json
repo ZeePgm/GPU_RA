@@ -1,0 +1,23 @@
+[
+  {
+    "case_id": "PLAT-P2-PTX-L",
+    "stage": "PLAT-P2",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "a4dcd20d329403acd93e4ab247867e51b0bea295",
+    "dependency_fingerprint": "1fbc777a6e522a7cf47d22ef59b69fdfe69079de2f9ba942b0545c553ef564d0",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "20c62e9a7ad454ed74f49fbb0b773a15b49d1800f3566fddcdaffa306bf19a52",
+      "PLAT-P0-IDENTITY": {
+        "original_verdict": "failed",
+        "decision_sha256": "20c62e9a7ad454ed74f49fbb0b773a15b49d1800f3566fddcdaffa306bf19a52",
+        "replacement": "same-build TF32=0 reference checked in this case"
+      },
+      "PLAT-P1-HOOK-REVIEW": "466a4e6ceaacc68e4da635b52446abbd78f614951f0209239dd1cb25c89b8d24",
+      "PLAT-P1-ADMISSION": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+    },
+    "state": "failed",
+    "verdict": "failed",
+    "reason": "calibrate exited 1, expected 0. See calibrate.stderr"
+  }
+]
