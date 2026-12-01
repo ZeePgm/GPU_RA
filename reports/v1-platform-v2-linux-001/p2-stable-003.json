@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p2-stable-003",
+  "version": "v1",
+  "code_commit": "1b360d955ce7a99b9dfecc67fef4c64ed3762a2a",
+  "code_tree": "02379d0e15f00a3c3fe888dc779451e167315f70",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "Both M0 target models including delayed publication, the region clock suite and the CUPTI collector passed. The PTX CPU negative fixture supplied a malformed native sample without collector_enabled, so the expected NATIVE_BASELINE_UNSTABLE rejection was not tested and the short probe prerequisite was blocked. Preserve this attempt.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p2-stable-003/manifest.json",
+  "manifest_sha256": "adfdb630f3026d8aa4e09ea7a407a792008ea8666b738ea8349b5ad0c8d74b65",
+  "created_utc": "2026-12-01T17:57:17.063236+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
