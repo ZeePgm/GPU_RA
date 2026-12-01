@@ -1,6 +1,25 @@
 {
   "schema": 1,
   "experiment_id": "v1-platform-v2-linux-001",
-  "parameters": {},
-  "acceptance": {}
+  "parameters": {
+    "catalog": "tests/platform/cases-v2.json",
+    "plan": "docs/platform-v2/GPU_RA_Dual_Platform_Plan_v2.md",
+    "endpoint": "linux-sm89",
+    "public_product_anchor": "dff80177c565776295d861619a51c9fb5e3633c4",
+    "integration_merge": "66fe0f393f392d40ad7ca252cfad3328f7b13914",
+    "profiles": ["configs/platform-v1/ptx.json", "configs/platform-v1/region.ini"],
+    "native_precision_gate": "p0_ptx_numeric_reference_v1",
+    "steps": ["prefill", "decode"],
+    "device_ordinal": 0
+  },
+  "acceptance": {
+    "required_linux_cases": 26,
+    "protocol_epochs": 3,
+    "protocol_parents": 6,
+    "require_own_exact_replay": true,
+    "numerical": "complete finite native logits, argmax and serialized sequence KV byte equality",
+    "rules": "execute the pinned lookup and compilation suites",
+    "target_timing": "requires validated target-clock cases and matched native costs on this endpoint",
+    "stage_completion": "each applicable case must pass or carry valid matching evidence"
+  }
 }
