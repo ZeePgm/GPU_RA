@@ -19,6 +19,7 @@ struct BackendOptions {
     bool coalesce_capacity_feedback = false; // Skip capacity-only handoffs with no unregistered suffix.
     bool direct_device_transactions = false; // Stable active pointers; identical ID traversal order.
 };
+hbf_eventlab::ResolvedSimulationConfiguration resolve_backend_options(const BackendOptions&);
 struct ReadResult {
     Status status = Status::BackendError;
     std::uint64_t begin_ps = 0, end_ps = 0;

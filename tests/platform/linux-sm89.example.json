@@ -1,0 +1,9 @@
+{
+  "endpoint": "linux-sm89",
+  "build_root": "build/platform-v2",
+  "m0": "/absolute/path/to/pinned-M0.gguf",
+  "m1": "/absolute/path/to/pinned-M1.gguf",
+  "cuda_root": "/usr/local/cuda-13.2",
+  "governance_git": "local/lineage.git",
+  "cli_binding": "local/experiment-cli-binding.json"
+}

@@ -1,3 +1,14 @@
 * text=auto eol=lf
 *.patch -text -whitespace
 examples/prompt.txt -text
+AGENTS.md -text
+DATASETS.json -text
+VERSION_MAP.md -text
+reproduction/** -text
+experiments/** -text
+reports/** -text
+evidence/** -text
+provenance/** -text
+docs/history/** -text
+docs/platform-v2/** -text
+tests/platform/cases-v2.json -text

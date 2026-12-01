@@ -1,0 +1,257 @@
+[
+  {
+    "feature": "weight_inventory_registration",
+    "public": {
+      "path": "src/ptx/model.cpp",
+      "bytes": 22707,
+      "sha256": "54ef2ae02b2bdaf3626da856168a6bbb34b3cc985b59e96866f2c11c8834da99",
+      "blob": "20a07a32e8e134b19908d9c8b6a6697795d9efcf"
+    },
+    "versions": {
+      "v1": {
+        "path": "adapters/llama_cpp/integrated_weights.cu",
+        "bytes": 18246,
+        "sha256": "12489afb51fff7e076edafe02341ffba186a57d35c3b9b609c3563c92d7ae278",
+        "blob": "63db34b8a3848208d9a0a7dbb2b4dcb7455e79ca"
+      },
+      "v2": {
+        "path": "adapters/llama_cpp/integrated_weights.cu",
+        "bytes": 18651,
+        "sha256": "a516f057d3279afd1b122eb6a30fa2e5d1fa651e3a1d9ffa7ba05dc94574167d",
+        "blob": "f45ae9490f11f01bed12b4fca48391ba11c27e0d"
+      },
+      "v3": {
+        "path": "joint/source/adapters/llama_cpp/joint_weights.cu",
+        "bytes": 14739,
+        "sha256": "b6093308bf0641942143e2dfdf6e984d8debefe800497f671b69301b862d655c",
+        "blob": "76801cc8566568cdeae0fbda1c7b32f8f42af728"
+      }
+    },
+    "candidate": {
+      "path": "src/ptx/model.cpp",
+      "sha256": "9fdff9448cf758d2ad920e29ed3861800f687881d8d82c241b2fec52e1318da7"
+    },
+    "change_kind": "retain_or_port",
+    "compatibility_reason": "The public loader registers original CUDA allocations."
+  },
+  {
+    "feature": "ptx_pass",
+    "public": {
+      "path": "ptx/rewrite_ptx.py",
+      "bytes": 13383,
+      "sha256": "ee596f044087549293adf070b58476d5e0cb236781c65cc518ee5e3667a5e4a0",
+      "blob": "e79c32fed1b2386cdea32324ecbdc3fab476c5f5"
+    },
+    "versions": {
+      "v1": {
+        "path": "src/ptx.cpp",
+        "bytes": 18254,
+        "sha256": "55399228303d2a9f1cbaa408cbd488d93e36a8641ffbb4401eb02b4ec0b68246",
+        "blob": "27d4cdd0dd108a589fcb76c00dca5721772f94a8"
+      },
+      "v2": {
+        "path": "src/ptx.cpp",
+        "bytes": 18254,
+        "sha256": "55399228303d2a9f1cbaa408cbd488d93e36a8641ffbb4401eb02b4ec0b68246",
+        "blob": "27d4cdd0dd108a589fcb76c00dca5721772f94a8"
+      },
+      "v3": {
+        "path": "joint/source/ptx/rewrite_ptx.py",
+        "bytes": 13387,
+        "sha256": "3002ed189e8069da63344f3b738a1e531c6769dad1c411e6594b11487ea97eba",
+        "blob": "077a59e5e43bc7e85400ce1eb26b5c33a7152f23"
+      }
+    },
+    "candidate": {
+      "path": "ptx/rewrite_ptx.py",
+      "sha256": "ee596f044087549293adf070b58476d5e0cb236781c65cc518ee5e3667a5e4a0"
+    },
+    "change_kind": "retain_or_port",
+    "compatibility_reason": "Use the public build-time PTX pass."
+  },
+  {
+    "feature": "page_service",
+    "public": {
+      "path": "src/ptx/page_service.cu",
+      "bytes": 26352,
+      "sha256": "7d3768d287838cc32d5a7fd177675631288050d9dd90f748949f88b63d27aa57",
+      "blob": "3bd9cbe183edf6c9ea5a7505e20d9a68662a8b84"
+    },
+    "versions": {
+      "v1": null,
+      "v2": null,
+      "v3": {
+        "path": "joint/source/adapters/llama_cpp/weight_page_service.cu",
+        "bytes": 29233,
+        "sha256": "37dc30f4cdde5af780ca619925783235b0e8ff12725bd1620694d1f8176b01a1",
+        "blob": "db49a845d45f3e9479b4a5356cbe5d8701280a50"
+      }
+    },
+    "candidate": {
+      "path": "src/ptx/page_service.cu",
+      "sha256": "7d3768d287838cc32d5a7fd177675631288050d9dd90f748949f88b63d27aa57"
+    },
+    "change_kind": "retain_or_port",
+    "compatibility_reason": "The public runtime owns the page protocol."
+  },
+  {
+    "feature": "matrix_profile",
+    "public": {
+      "path": "src/matrix/matrix.cpp",
+      "bytes": 11956,
+      "sha256": "db5667102a623cc3e026181c06d57bf98068d4181dc75977577552e6a41a9d10",
+      "blob": "c999578ee34a971b8cd7804931abcf6709b1a988"
+    },
+    "versions": {
+      "v1": {
+        "path": "platform/matrix.cpp",
+        "bytes": 11741,
+        "sha256": "45d61633a622ae83fd484099bc4fcb2deb46f023fefac0f662051abb9e6ff643",
+        "blob": "fdcd07ff1ba3788e6d5a55c291fe8215f8457658"
+      },
+      "v2": null,
+      "v3": null
+    },
+    "candidate": {
+      "path": "src/matrix/matrix.cpp",
+      "sha256": "db5667102a623cc3e026181c06d57bf98068d4181dc75977577552e6a41a9d10"
+    },
+    "change_kind": "retain_or_port",
+    "compatibility_reason": "Retain synchronized gap/node/tail calibration and table identity."
+  },
+  {
+    "feature": "cupti_collector",
+    "public": {
+      "path": "src/matrix/matrix.cpp",
+      "bytes": 11956,
+      "sha256": "db5667102a623cc3e026181c06d57bf98068d4181dc75977577552e6a41a9d10",
+      "blob": "c999578ee34a971b8cd7804931abcf6709b1a988"
+    },
+    "versions": {
+      "v1": {
+        "path": "platform/matrix.cpp",
+        "bytes": 11741,
+        "sha256": "45d61633a622ae83fd484099bc4fcb2deb46f023fefac0f662051abb9e6ff643",
+        "blob": "fdcd07ff1ba3788e6d5a55c291fe8215f8457658"
+      },
+      "v2": null,
+      "v3": null
+    },
+    "candidate": {
+      "path": "src/matrix/matrix.cpp",
+      "sha256": "db5667102a623cc3e026181c06d57bf98068d4181dc75977577552e6a41a9d10"
+    },
+    "change_kind": "retain_or_port",
+    "compatibility_reason": "The public port copies packed timestamps. New decoder/window contracts belong to P2."
+  },
+  {
+    "feature": "framework_admission",
+    "public": {
+      "path": "src/ptx/model.cpp",
+      "bytes": 22707,
+      "sha256": "54ef2ae02b2bdaf3626da856168a6bbb34b3cc985b59e96866f2c11c8834da99",
+      "blob": "20a07a32e8e134b19908d9c8b6a6697795d9efcf"
+    },
+    "versions": {
+      "v1": {
+        "path": "adapters/llama_cpp/integrated_runner.cpp",
+        "bytes": 13964,
+        "sha256": "c063c5493de4e89809b6ea330341a325aca6b951a027afc5fcbee156b3d69262",
+        "blob": "ab3eb795cd5482a6e8c54e399a251c4509c1f43d"
+      },
+      "v2": {
+        "path": "adapters/llama_cpp/integrated_runner.cpp",
+        "bytes": 13964,
+        "sha256": "c063c5493de4e89809b6ea330341a325aca6b951a027afc5fcbee156b3d69262",
+        "blob": "ab3eb795cd5482a6e8c54e399a251c4509c1f43d"
+      },
+      "v3": {
+        "path": "joint/source/adapters/llama_cpp/integrated_runner.cpp",
+        "bytes": 23489,
+        "sha256": "1efc459ec03fe886333637da085a8e976f5627934ac7dee5185f2899b5b710a5",
+        "blob": "6a24d708e3f02ceb00e8591773a696810e170e69"
+      }
+    },
+    "candidate": {
+      "path": "src/ptx/model.cpp",
+      "sha256": "9fdff9448cf758d2ad920e29ed3861800f687881d8d82c241b2fec52e1318da7"
+    },
+    "change_kind": "retain_or_port",
+    "compatibility_reason": "Existing graph observations are the source of the later prelaunch admission work."
+  },
+  {
+    "feature": "experiment_manager",
+    "public": null,
+    "versions": {
+      "v1": {
+        "path": "reproduction/experiment.py",
+        "bytes": 38143,
+        "sha256": "f13249241b84ccb3505f9bd4be756858cc7033d604ceb8a6b98ac388e1cf4e63",
+        "blob": "f4bc06198a72b01627d7ac1a19d291cd38bb99aa"
+      },
+      "v2": {
+        "path": "reproduction/experiment.py",
+        "bytes": 38359,
+        "sha256": "cc274431730c97d0a36a606d4ab3b6a29ee27c7ed6edfd2c74ff1c157f9fbc54",
+        "blob": "943528f8ff76b2ee60ac9fc83dd61ec73cfeb949"
+      },
+      "v3": {
+        "path": "reproduction/experiment.py",
+        "bytes": 38143,
+        "sha256": "f13249241b84ccb3505f9bd4be756858cc7033d604ceb8a6b98ac388e1cf4e63",
+        "blob": "f4bc06198a72b01627d7ac1a19d291cd38bb99aa"
+      }
+    },
+    "candidate": {
+      "path": "reproduction/experiment.py",
+      "sha256": "cc274431730c97d0a36a606d4ab3b6a29ee27c7ed6edfd2c74ff1c157f9fbc54"
+    },
+    "change_kind": "retain_or_port",
+    "compatibility_reason": "Retain v1 management and the already qualified v2 Linux launcher."
+  },
+  {
+    "feature": "applicable_AGENTS",
+    "public": null,
+    "versions": {
+      "v1": {
+        "path": "AGENTS.md",
+        "bytes": 5532,
+        "sha256": "b54d3c734101cdf606906ee7db1c2ab54d3f4612913bfd1429a08b9104a17fbf",
+        "blob": "83e985ade629f7b25a42042921c6ad29d72199d4"
+      },
+      "v2": {
+        "path": "AGENTS.md",
+        "bytes": 5532,
+        "sha256": "b54d3c734101cdf606906ee7db1c2ab54d3f4612913bfd1429a08b9104a17fbf",
+        "blob": "83e985ade629f7b25a42042921c6ad29d72199d4"
+      },
+      "v3": {
+        "path": "AGENTS.md",
+        "bytes": 5532,
+        "sha256": "b54d3c734101cdf606906ee7db1c2ab54d3f4612913bfd1429a08b9104a17fbf",
+        "blob": "83e985ade629f7b25a42042921c6ad29d72199d4"
+      }
+    },
+    "candidate": {
+      "path": "AGENTS.md",
+      "sha256": "b54d3c734101cdf606906ee7db1c2ab54d3f4612913bfd1429a08b9104a17fbf"
+    },
+    "change_kind": "retain_or_port",
+    "compatibility_reason": "Preserve the registered baseline rules and the outer workspace instructions."
+  },
+  {
+    "feature": "current_roadmap",
+    "public": null,
+    "versions": {
+      "v1": null,
+      "v2": null,
+      "v3": null
+    },
+    "candidate": {
+      "path": "docs/platform-v2/roadmap-at-registration.md",
+      "sha256": "32c7d3982e055b74163a6c021299dc21bce7d7bef5cdbb43bfda2cbc7772907c"
+    },
+    "change_kind": "retain_or_port",
+    "compatibility_reason": "The source of the current ledger is the managing workspace, outside the three development refs."
+  }
+]

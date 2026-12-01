@@ -1,0 +1,47 @@
+{
+  "experiment_id": "v1-platform-v2-linux-001",
+  "version_refs": {
+    "v1": "main",
+    "v2": "codex/v2-readonly",
+    "v3": "codex/v3-joint"
+  },
+  "version_commits": {
+    "v1": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+    "v2": "cc7bbfbf9b621b31273091a99cb5bb2e2337818a",
+    "v3": "4874114a2c88df7b50276cfff67adcbe74742e8e"
+  },
+  "public": "dff80177c565776295d861619a51c9fb5e3633c4",
+  "common_ancestor_v1_public": "21568c83074a3edaf273ff798187ab5ba7c8ec0b",
+  "public_is_ancestor_exit_codes_before_integration": {
+    "v1": 1,
+    "v2": 1,
+    "v3": 1
+  },
+  "integration": "66fe0f393f392d40ad7ca252cfad3328f7b13914",
+  "parents": [
+    "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+    "dff80177c565776295d861619a51c9fb5e3633c4"
+  ],
+  "tree": "fcdde994aa60cb396c3c84e49361b9b1b3111431",
+  "conflicts": {
+    "DATASETS.json": "Preserved the v1 run index byte-for-byte.",
+    "src/matrix/gate.hpp": "Public MatrixGate uses the local embedded effective_ini and optional output contracts with Linux paths."
+  },
+  "management_paths": [
+    "AGENTS.md",
+    "DATASETS.json",
+    "VERSION_MAP.md",
+    "reproduction",
+    "reports",
+    "evidence",
+    "provenance"
+  ],
+  "workspace_agents_sha256": "385e8b26ab7c78fadea4baf9917861dfb752f1f9ecaf28ee776ac8e169c82dd9",
+  "ledger_sha256": "32c7d3982e055b74163a6c021299dc21bce7d7bef5cdbb43bfda2cbc7772907c",
+  "legacy_report": "reports/v1-platform-matrix-001/fresh-table-001.json",
+  "comparison_baselines": {
+    "management": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+    "product": "dff80177c565776295d861619a51c9fb5e3633c4",
+    "numerical": "same candidate, same endpoint, matching native witness"
+  }
+}

@@ -11,7 +11,8 @@ void require(bool okay, const char *why) {
   if (!okay)
     throw std::runtime_error(why);
 }
-ResolvedSimulationConfiguration configuration(const BackendOptions &o) {
+} // namespace
+ResolvedSimulationConfiguration resolve_backend_options(const BackendOptions &o) {
   if (o.geometry.host_channels != 1 || o.resident_fragments < 64 ||
       !o.max_events_per_batch)
     throw std::invalid_argument("one channel, at least 64 resident fragments "
@@ -30,7 +31,6 @@ ResolvedSimulationConfiguration configuration(const BackendOptions &o) {
   c.run.events = {o.max_events_per_batch, 100000, 100000};
   return resolve_configuration(c);
 }
-} // namespace
 // Producer parent aggregation and logical snapshot ordering. The single Session
 // owns Host/Device, command splitting, admission, retries and physical replay.
 struct TimingBackend::Impl {
@@ -72,7 +72,7 @@ struct TimingBackend::Impl {
       : options(o),
         profile_path(std::getenv("HBFLAB_BACKEND_PROFILE") ? std::getenv("HBFLAB_BACKEND_PROFILE") : ""),
         profile(profile_path.empty() ? nullptr : std::make_unique<RuntimeProfile>()),
-        session(std::make_unique<SimulationSession>(configuration(o),nullptr,profile.get(),o.direct_device_transactions)),
+        session(std::make_unique<SimulationSession>(resolve_backend_options(o),nullptr,profile.get(),o.direct_device_transactions)),
         layout(o.geometry) {
     if (o.fail_program || o.fail_program_after != UINT64_MAX)
       session->set_program_outcome([this](const auto &) {

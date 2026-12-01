@@ -1,0 +1,7 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object","required":["schema","experiment_id","run_id","stage","endpoint","candidate_commit","cases"],
+  "properties":{"schema":{"const":"gpu_ra.stage_receipt.v2"},"stage":{"enum":["PLAT-P0","PLAT-P1","PLAT-P2","PLAT-P3","PLAT-P4"]},
+  "cases":{"type":"array","items":{"type":"object","required":["case_id","state","dependency_fingerprint"],
+  "properties":{"state":{"enum":["executed","reused","failed","blocked","not_run"]}}}}}
+}

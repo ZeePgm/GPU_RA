@@ -1,6 +1,7 @@
 #include "platform_support.hpp"
 #include "media_trace.hpp"
 #include "page_service.hpp"
+#include "media_backend.hpp"
 #include "projection.hpp"
 #include "ggml-backend.h"
 #include "gguf.h"
@@ -12,6 +13,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -34,10 +36,11 @@ struct Options {
     int maximum=0;
     uint64_t trace_budget=512ull*1024*1024;
     unsigned chunk_records=1024;
-    bool native=false;
+    bool native=false, reference_two_step=false;
 };
 static Options parse_run(int argc, char** argv) {
     Options o;
+    const bool contract=std::string(argv[1])=="contract-test";
     bool prompt_set=false;
     std::set<std::string> seen;
     for(int i=2;i<argc;++i) {
@@ -46,7 +49,11 @@ static Options parse_run(int argc, char** argv) {
         if(name=="--native-reference") { o.native=true; continue; }
         require(i+1<argc,"missing value for "+name);
         const std::string value=argv[++i];
-        if(name=="--model") o.model=fs::u8path(value);
+        if(contract && name=="--suite") {
+            require(value=="p0_ptx_numeric_reference_v1","unknown PTX contract suite");
+            o.reference_two_step=true;
+        }
+        else if(name=="--model") o.model=fs::u8path(value);
         else if(name=="--method") o.method=value;
         else if(name=="--mode") o.mode=value;
         else if(name=="--media-config") o.config=fs::u8path(value);
@@ -76,6 +83,8 @@ static Options parse_run(int argc, char** argv) {
         } else throw std::invalid_argument("unknown run option "+name);
     }
     require(o.method=="ptx","adapter unavailable in this build: "+o.method);
+    if(contract) require(o.reference_two_step && o.native && o.maximum==2 && !o.witness.empty() && o.mode=="result",
+                         "P0 numerical reference requires native, two steps and a witness directory");
     require(!o.model.empty() && !o.config.empty() && prompt_set && o.maximum,"model, prompt, media-config and max-new-tokens required");
     require(o.mode=="result" || o.mode=="record","unsupported PTX mode "+o.mode);
     if(o.mode=="result") require(o.trace.empty() && o.scope.empty(),"trace options require record mode");
@@ -157,15 +166,18 @@ static void prepare_environment(bool native) {
         {"GPU_RA_TILE_PROJECTIONS",native?"native":"timed"}})
         hbflab::platform::set_environment(kv.first,kv.second);
 }
-static Json run_model(const Options& o) {
-    auto started=Clock::now();
-    const auto cfg=read_json(o.config);
+static page_service::PlatformConfig media_config(const Json& cfg) {
     require(cfg.size()==4 && cfg.at("backend")=="eventlab" && cfg.at("pages_per_block")==4 &&
         cfg.at("blocks_per_bank").is_number_unsigned() && cfg.at("max_events_per_batch").is_number_unsigned(),"invalid media configuration");
     unsigned banks=cfg.at("blocks_per_bank").get<unsigned>();
     uint64_t events=cfg.at("max_events_per_batch").get<uint64_t>();
     require(banks>=65536 && banks<=262144 && events>0,"invalid medium capacity or event budget");
-    page_service::PlatformConfig media{4,banks,events};
+    return {4,banks,events};
+}
+static Json run_model(const Options& o, const Json& tf32_at_entry) {
+    auto started=Clock::now();
+    const auto cfg=read_json(o.config);
+    const auto media=media_config(cfg);
     auto model_hash=file_sha256(o.model);
     require(model_hash==checkpoint,"PTX adapter supports the published Qwen3-0.6B F16 checkpoint");
     prepare_environment(o.native);
@@ -223,6 +235,12 @@ static Json run_model(const Options& o) {
         service.open=true;
     }
     if(!o.witness.empty()) write_json(o.witness/"layout.json",ranges.layout);
+    if(o.reference_two_step) {
+        effective["profile"]="p0_ptx_numeric_reference_v1";
+        effective["tf32_before_cuda"]=tf32_at_entry;
+        effective["cublas_compute_type"]="f32";
+        effective["eventlab_enabled"]=service.open;
+    }
     std::vector<llama_token> input=tokens, generated;
     Json steps=Json::array();
     llama_pos position=0;
@@ -270,7 +288,7 @@ static Json run_model(const Options& o) {
             {"medium_init_ms",stats.medium_init_ms},{"model_call_and_sync_ms",compute_ms},{"host_service_ms",stats.host_service_ms},
             {"stage_close_ms",close_ms},{"model_begin_ps",stats.model_begin_ps},{"model_end_ps",stats.model_end_ps},
             {"observation_device_bytes",stats.observed_device_bytes},{"observation_d2h_bytes",stats.observed_d2h_bytes}});
-        if(llama_vocab_is_eog(vocab,token)){stop="eos";break;}
+        if(llama_vocab_is_eog(vocab,token) && !o.reference_two_step){stop="eos";break;}
         input.assign(1,token);
     }
     const double generation_ms=ms(generation);
@@ -340,6 +358,28 @@ static Json protocol_probe(const fs::path& trace_dir={},uint64_t budget=1000000)
 static int command_main(int argc,char** argv) {
     try {
         const auto begin=Clock::now();
+        const char* tf32=std::getenv("NVIDIA_TF32_OVERRIDE");
+        const Json tf32_at_entry=tf32 ? Json(tf32) : Json(nullptr);
+        if(argc==5 && std::string(argv[1])=="contract-test" && std::string(argv[2])=="resolve-media") {
+            const std::string kind=argv[3];
+            const auto path=fs::u8path(argv[4]);
+            auto resolved=[&]() {
+                if(kind=="ptx") return hbflab::resolve_backend_options(backend_options(media_config(read_json(path))));
+                require(kind=="region","unknown media adapter");
+                std::ifstream input(path);
+                require(input.is_open(),"missing region configuration");
+                return hbf_eventlab::resolve_configuration(hbf_eventlab::read_configuration(input,path.u8string()));
+            }();
+            const auto& geometry=resolved.values().device.geometry;
+            std::ostringstream ini;
+            hbf_eventlab::write_effective_configuration(ini,resolved);
+            std::cout<<Json({{"effective_ini",ini.str()},{"effective_sha256",hbflab::sha256(ini.str())},
+                {"host_channels",geometry.host_channels},{"dies_per_channel",geometry.dies_per_channel},
+                {"banks_per_die",geometry.banks_per_die},{"pages_per_block",geometry.pages_per_block},
+                {"blocks_per_bank",geometry.blocks_per_bank},{"block_group_bytes",geometry.block_group_dlus()*4096},
+                {"logical_capacity_bytes",geometry.channel_bytes()*geometry.host_channels}}).dump()<<'\n';
+            return 0;
+        }
         if(argc>=2 && std::string(argv[1])=="check-protocol"){
             require(argc==2 || argc==3 || argc==4,"check-protocol [new-trace-dir [payload-budget]]");
             std::cout<<protocol_probe(argc>2?fs::u8path(argv[2]):fs::path(),argc>3?std::stoull(argv[3]):1000000).dump()<<std::endl;
@@ -351,8 +391,8 @@ static int command_main(int argc,char** argv) {
             return 0;
         }
         if(argc==2 && std::string(argv[1])=="capabilities"){std::cout<<capabilities().dump(2)<<'\n';return 0;}
-        require(argc>=2 && std::string(argv[1])=="run","usage: gpu-ra capabilities | run --model PATH (--prompt TEXT | --prompt-file PATH) --max-new-tokens N --media-config PATH");
-        auto options=parse_run(argc,argv); auto result=run_model(options);
+        require(argc>=2 && (std::string(argv[1])=="run" || std::string(argv[1])=="contract-test"),"expected run or contract-test");
+        auto options=parse_run(argc,argv); auto result=run_model(options,tf32_at_entry);
         result["wall_ms"]=ms(begin);
         if(!options.output.empty()) write_json(options.output/"result.json",result);
         std::cout<<result.dump()<<'\n'; return 0;

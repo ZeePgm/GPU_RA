@@ -250,6 +250,9 @@ def ps_string(value):
 
 
 def launcher(root, record, run_dir, bundles):
+    if sys.platform == 'linux':
+        from linux_launcher import generate
+        return generate(root, record, run_dir, bundles)
     values = {
         'PYTHON': ps_string(sys.executable), 'SCRIPT': ps_string(root / 'reproduction/experiment.py'),
         'ID': ps_string(record['experiment_id']), 'RUN': ps_string(record['run_id']),
@@ -332,8 +335,9 @@ def start(args):
         command.pop(0)
     if not command:
         raise ValueError('start requires -- COMMAND ARGUMENTS')
-    if not (root / 'reproduction/run_job.cs').is_file():
-        raise ValueError('The selected code commit lacks the Windows execution adapter')
+    adapter = 'run_job_linux.c' if sys.platform == 'linux' else 'run_job.cs'
+    if not (root / 'reproduction' / adapter).is_file():
+        raise ValueError('The selected code commit lacks its execution adapter: ' + adapter)
     bundles, home = data_home(root, args.data_root)
     run_dir = external(root, home / 'runs' / args.id / args.run)
     if (home / 'seals' / args.id / args.run).exists():
