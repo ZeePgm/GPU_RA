@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p0-sm89-002",
+  "version": "v1",
+  "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+  "code_tree": "2c76c937ed593b1ebc387ff2fed6a60aaa437cd4",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "Linux passed BASELINE, ENV, RULES and PROTOCOL. Six parents drained over three epochs and replay ended at 7441541 ps. P0-IDENTITY failed exact equality. Both arms generated [32,6366], but 151928/151936 prefill logits, 151918/151936 decode logits and 1878841/5162204 serialized KV bytes differed between TF32 absent and zero. Full witnesses preserved.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p0-sm89-002/manifest.json",
+  "manifest_sha256": "c15155e5e6afd2e9f47ebe064c84ae3a1dc05ceed93cbea8a53219b935d95531",
+  "created_utc": "2026-12-01T15:25:57.955420+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

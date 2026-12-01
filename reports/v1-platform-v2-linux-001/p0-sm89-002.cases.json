@@ -1,0 +1,426 @@
+{
+  "schema": "gpu_ra.stage_receipt.v2",
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p0-sm89-002",
+  "stage": "PLAT-P0",
+  "endpoint": "linux-sm89",
+  "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+  "catalog_sha256": "23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1",
+  "manifest_sha256": "c9e62723c7e49166d75e81b48ab9f9573aeca9df13bf0205c57531eb175b4231",
+  "cases": [
+    {
+      "case_id": "PLAT-P0-BASELINE",
+      "stage": "PLAT-P0",
+      "endpoint": "linux-sm89",
+      "experiment_id": "v1-platform-v2-linux-001",
+      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "dependency_fingerprint": "83c4fa0e2c9ed564c9229f739e6a9d5d49458912fb28ac87a7223f69b2d6c4a7",
+      "dependencies": {},
+      "state": "executed",
+      "verdict": "passed",
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "/home/zyzeng/GPU_RA_platform/tests/platform/inspect_platform.py",
+            "baseline",
+            "--manifest",
+            "/home/zyzeng/GPU_RA-local-data/inputs/c9e62723c7e49166d75e81b48ab9f9573aeca9df13bf0205c57531eb175b4231"
+          ],
+          "started_utc": "2026-12-01T15:20:40.4613781+00:00",
+          "elapsed_ms": 474.1045,
+          "exit_code": 0,
+          "stdout_sha256": "498afb270d0113ca121f4ee456adab8b3d965e3f2b9e6ebb5b863457e0b76224",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "result": {
+        "management": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+        "public": "dff80177c565776295d861619a51c9fb5e3633c4",
+        "integration": "66fe0f393f392d40ad7ca252cfad3328f7b13914",
+        "integration_tree": "fcdde994aa60cb396c3c84e49361b9b1b3111431",
+        "candidate": "2c4f832bd9f242970175fa322c944e776a9735d6",
+        "versions": {
+          "v1": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+          "v2": "cc7bbfbf9b621b31273091a99cb5bb2e2337818a",
+          "v3": "4874114a2c88df7b50276cfff67adcbe74742e8e"
+        },
+        "cli_binding_sha256": "5218cb3d8928d17fbb2ac85b0e4857e4feaf91718822a2bea3c442077ecb5a2c",
+        "source_map_sha256": "eadeaae79813ac52a58ce93e5c0df88d5738c388b41f39e297e42bfa86bf9e5b",
+        "calibration_adoption_sha256": "850ee0f0687f359f5c20d7675b9bdaeaca2bee5715c83de1c9402bbd0d20da9a",
+        "native_reference_policy": "same candidate, same endpoint, matching native witness"
+      }
+    },
+    {
+      "case_id": "PLAT-P0-ENV",
+      "stage": "PLAT-P0",
+      "endpoint": "linux-sm89",
+      "experiment_id": "v1-platform-v2-linux-001",
+      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "dependency_fingerprint": "c5eb7a893e7a1a93c3300d3193e59ee5c3a5591aa5a06900be52da47ca393317",
+      "dependencies": {
+        "PLAT-P0-BASELINE": "83c4fa0e2c9ed564c9229f739e6a9d5d49458912fb28ac87a7223f69b2d6c4a7"
+      },
+      "state": "executed",
+      "verdict": "passed",
+      "commands": [
+        {
+          "argv": [
+            "/home/zyzeng/GPU_RA-local-data/tools/powershell-7.6.10/opt/microsoft/powershell/7/pwsh",
+            "-NoProfile",
+            "-File",
+            "/home/zyzeng/GPU_RA_platform/build/platform-v2/install/gpu-ra.ps1",
+            "capabilities"
+          ],
+          "started_utc": "2026-12-01T15:20:40.9574704+00:00",
+          "elapsed_ms": 285.3845,
+          "exit_code": 0,
+          "stdout_sha256": "d8cd877905636613eabe4b75a00c3bc8ffde6d0f5d019884c91ac9fc5b686776",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/home/zyzeng/GPU_RA-local-data/tools/powershell-7.6.10/opt/microsoft/powershell/7/pwsh",
+            "-NoProfile",
+            "-File",
+            "/home/zyzeng/GPU_RA_platform/build/platform-v2/install/gpu-ra.ps1",
+            "contract-test",
+            "resolve-media",
+            "ptx",
+            "configs/platform-v1/ptx.json"
+          ],
+          "started_utc": "2026-12-01T15:20:41.2452272+00:00",
+          "elapsed_ms": 390.7256,
+          "exit_code": 0,
+          "stdout_sha256": "ff1547e5c92ebb3e9a857dae14e1a2361910862a690642cae94d3a34b3f36da8",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/home/zyzeng/GPU_RA-local-data/tools/powershell-7.6.10/opt/microsoft/powershell/7/pwsh",
+            "-NoProfile",
+            "-File",
+            "/home/zyzeng/GPU_RA_platform/build/platform-v2/install/gpu-ra.ps1",
+            "contract-test",
+            "resolve-media",
+            "region",
+            "configs/platform-v1/region.ini"
+          ],
+          "started_utc": "2026-12-01T15:20:41.6377425+00:00",
+          "elapsed_ms": 384.6283,
+          "exit_code": 0,
+          "stdout_sha256": "4a7ff037f73a42bb5dc44c736ba1e026263d5344c169ac2e318c049aabd50bd7",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "/home/zyzeng/GPU_RA_platform/tests/platform/inspect_platform.py",
+            "env",
+            "--manifest",
+            "/home/zyzeng/GPU_RA-local-data/inputs/c9e62723c7e49166d75e81b48ab9f9573aeca9df13bf0205c57531eb175b4231",
+            "--output",
+            "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001/p0-sm89-002/data/PLAT-P0-ENV"
+          ],
+          "started_utc": "2026-12-01T15:20:42.0240077+00:00",
+          "elapsed_ms": 2072.2538,
+          "exit_code": 0,
+          "stdout_sha256": "7635a0cbebf5f3e80706b2152ab965814addec1e76fdb1a28703f29b51698deb",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "result": {
+        "gpu": "0, NVIDIA RTX 6000 Ada Generation, GPU-f0178d24-8c2c-1c82-3bad-49eafda3ab8a, 8.9, 595.99.02, 49140",
+        "os_release": {
+          "NAME": "Ubuntu",
+          "ID": "ubuntu",
+          "PRETTY_NAME": "Ubuntu 24.04.5 LTS",
+          "VERSION_ID": "24.04",
+          "VERSION": "24.04.5 LTS (Noble Numbat)",
+          "VERSION_CODENAME": "noble",
+          "ID_LIKE": "debian",
+          "HOME_URL": "https://www.ubuntu.com/",
+          "SUPPORT_URL": "https://help.ubuntu.com/",
+          "BUG_REPORT_URL": "https://bugs.launchpad.net/ubuntu/",
+          "PRIVACY_POLICY_URL": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy",
+          "UBUNTU_CODENAME": "noble",
+          "LOGO": "ubuntu-logo"
+        },
+        "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "powershell": "7.6.10",
+        "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Fri_May_08_10:53:34_AM_PDT_2026\nCuda compilation tools, release 13.2, V13.2.86\nBuild cuda_13.2.r13.2/compiler.37953736_0",
+        "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "cuda_root": "/usr/local/cuda-13.2",
+        "entry_sha256": "33a23540d43b29939aa48f956897121fd27c6ed6f50ca4e5dc89846659cf9ed4",
+        "cmake_cache_sha256": {
+          "result": "f8076e3c829d18cc813e2b01c5e0746b128b69a70955882628341643e04e266e",
+          "native": "966a56b06c5caba642f69b2937a5d6347817ff0154e0626e20c4d601ec209c36"
+        },
+        "products": {
+          "ptx": {
+            "binary": "/home/zyzeng/GPU_RA_platform/build/platform-v2/result/bin/gpu-ra-ptx",
+            "sha256": "5c39af043b9a4ec84a24d0401ae51a45f18c9f6595bddf2947f54e34e9aab8b0",
+            "loaded": {
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/result/bin/libggml-base.so.0.27.0": "ed0ab55ade90d9a7219acde0bc8202d8aa4c96276c3f894d700e8808f17524ab",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/result/bin/libggml-cpu.so.0.27.0": "1ec9f260c9f1cee28fe1317e5c31dd86c2c0687f5398ca42db038cfdf751d306",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/result/bin/libggml-cuda.so.0.27.0": "5766ff817f2a0011e775cba6f9212ff2c12e49bc37bba447a293e0fb04924cd9",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/result/bin/libggml.so.0.27.0": "ac6e6621eeecde57c4f2f0d7e512cf894b6957655f915b51c4de6fab1ab2118d",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/result/bin/libllama.so.0.7.0": "9728c3d9020044ef2f2cd25b1144cf99a87cf0fdd4fb966c95ae42360ff9c0a0"
+            }
+          },
+          "matrix": {
+            "binary": "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/gpu-ra-matrix",
+            "sha256": "696e5692b1b40b896e398e30425436064c2fe03a8ab8845ccd2b7ca86503c674",
+            "loaded": {
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/libggml-base.so.0.27.0": "ed0ab55ade90d9a7219acde0bc8202d8aa4c96276c3f894d700e8808f17524ab",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/libggml-cuda.so.0.27.0": "3a2b46c7f7deab7d1f99df64c30a9825f2fe8f88aa67bec6d64f0c7f7e1a96a8",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/libggml-cpu.so.0.27.0": "165acfbc31de2498b629f83f3bf4926932aa430b27b075a2915539d38af03d32",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/libggml.so.0.27.0": "73a26ffe1ff821a5510e1f9bf81691792d32627c9b40e3cddb75e281bdcad613",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/libllama.so.0.7.0": "7d354117fb34baf98a1ae821b4fe06a95d4469ef8e10721c6e3311c76cdc6d1a"
+            }
+          },
+          "publish": {
+            "binary": "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/gpu-ra-publish",
+            "sha256": "e45e5b3532412335afc8aa416ecf10594af9ac309e46108c8fdb911d2a4c87d2",
+            "loaded": {
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/libggml-base.so.0.27.0": "ed0ab55ade90d9a7219acde0bc8202d8aa4c96276c3f894d700e8808f17524ab",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/libggml-cuda.so.0.27.0": "3a2b46c7f7deab7d1f99df64c30a9825f2fe8f88aa67bec6d64f0c7f7e1a96a8",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/libggml-cpu.so.0.27.0": "165acfbc31de2498b629f83f3bf4926932aa430b27b075a2915539d38af03d32",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/libggml.so.0.27.0": "73a26ffe1ff821a5510e1f9bf81691792d32627c9b40e3cddb75e281bdcad613",
+              "/home/zyzeng/GPU_RA_platform/build/platform-v2/native/bin/libllama.so.0.7.0": "7d354117fb34baf98a1ae821b4fe06a95d4469ef8e10721c6e3311c76cdc6d1a"
+            }
+          }
+        },
+        "models": {
+          "M0": {
+            "available": true,
+            "bytes": 1509347712,
+            "actual_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+            "required_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2"
+          },
+          "M1": {
+            "available": true,
+            "bytes": 4069679200,
+            "actual_sha256": "f116fb8bb3237b7ee6acb2ea5058f4459ec6eb83f9bdbc890035935d45086a72",
+            "required_sha256": "f116fb8bb3237b7ee6acb2ea5058f4459ec6eb83f9bdbc890035935d45086a72"
+          }
+        },
+        "prompt_sha256": "ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74",
+        "fixtures": {
+          "ptx": {
+            "effective_sha256": "eda727d72ec666434417f7ba2b469395c1ddedac06263274830100d2ca88683f",
+            "host_channels": 1,
+            "dies_per_channel": 1,
+            "banks_per_die": 2,
+            "pages_per_block": 4,
+            "blocks_per_bank": 262144,
+            "block_group_bytes": 32768,
+            "logical_capacity_bytes": 8589934592
+          },
+          "region": {
+            "effective_sha256": "352919ffee243f5b41d7d69ec566e42f2024ca4c30b56920958308f19dd5004b",
+            "host_channels": 1,
+            "dies_per_channel": 1,
+            "banks_per_die": 2,
+            "pages_per_block": 4,
+            "blocks_per_bank": 262144,
+            "block_group_bytes": 32768,
+            "logical_capacity_bytes": 8589934592
+          }
+        },
+        "llama_upstream": "b3fa69955ea81c3b60e77e3c1e2224c4a826ffb9",
+        "llama_tree": "9f8c77f2096bc1a6fcddf23fde521faadd6025c9",
+        "patch_sha256": "0d9dd825155a8ef2a770372c567b3b88754a491c3dc3216f7460af694f49b835",
+        "eventlab_subtree": "f155d2d9e66a49fe3d2988a57dc73cb8e0268c7f",
+        "pdl_policy": "P0 release guard on SM89; whole-build disable is a P1 build identity",
+        "historical_reference": {
+          "json": "docs/linux-sm89-verification.json",
+          "sha256": "bee30f523da132d06c10daa19d593c864e6697b0bcc4753ae72596e0dceeb17d",
+          "status": "historical_reference"
+        }
+      }
+    },
+    {
+      "case_id": "PLAT-P0-RULES",
+      "stage": "PLAT-P0",
+      "endpoint": "linux-sm89",
+      "experiment_id": "v1-platform-v2-linux-001",
+      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "dependency_fingerprint": "c010f5bad94a7a69a54af456a2a4f0a93ad58ca1cdea54c2ba308867fcbfac8f",
+      "dependencies": {
+        "PLAT-P0-BASELINE": "83c4fa0e2c9ed564c9229f739e6a9d5d49458912fb28ac87a7223f69b2d6c4a7"
+      },
+      "state": "executed",
+      "verdict": "passed",
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "ptx",
+            "-p",
+            "test_*.py",
+            "-v"
+          ],
+          "started_utc": "2026-12-01T15:20:44.0999061+00:00",
+          "elapsed_ms": 110.9996,
+          "exit_code": 0,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "55b3088985c40aec90f268736ac19bf614262a3c95bb5233fff5890ba9f0ff78"
+        }
+      ],
+      "result": {
+        "tests": 4,
+        "compiler_fixtures": {
+          "binbcast": "10fdf3706ed117b6572941f794eba9eb09fa4e7b0140875e76c2ba2be584157b",
+          "mmvf": "b9e9ef21666d128c8fa5e77c42689edbe4e27ef79b86593418748fb4eb1da31c",
+          "getrows": "335f939327729cf5d2807c05e0786682d9139e811858b111ff772c0d96cbf423",
+          "convert": "dd4987154a3cabcb9e5df73aba07e7da5eb9f0d084e52509724148fb22b9ecdb"
+        }
+      }
+    },
+    {
+      "case_id": "PLAT-P0-PROTOCOL",
+      "stage": "PLAT-P0",
+      "endpoint": "linux-sm89",
+      "experiment_id": "v1-platform-v2-linux-001",
+      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "dependency_fingerprint": "5d33bea17b848e8e2108785a76833dfe2ab18ceddcf05e7ccc50881e3fac9061",
+      "dependencies": {
+        "PLAT-P0-BASELINE": "83c4fa0e2c9ed564c9229f739e6a9d5d49458912fb28ac87a7223f69b2d6c4a7"
+      },
+      "state": "executed",
+      "verdict": "passed",
+      "commands": [
+        {
+          "argv": [
+            "/home/zyzeng/GPU_RA-local-data/tools/powershell-7.6.10/opt/microsoft/powershell/7/pwsh",
+            "-NoProfile",
+            "-File",
+            "/home/zyzeng/GPU_RA_platform/build/platform-v2/install/gpu-ra.ps1",
+            "check-protocol",
+            "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001/p0-sm89-002/data/PLAT-P0-PROTOCOL/trace"
+          ],
+          "started_utc": "2026-12-01T15:20:44.3828800+00:00",
+          "elapsed_ms": 817.9494,
+          "exit_code": 0,
+          "stdout_sha256": "302e3b807493beb2d4ff354f044badd2685ded4cd69d635ca6ba46748e9d415d",
+          "stderr_sha256": "8642aea762ce36699e98dab0c1bdbc6de3ffe25d002ebc6fd94c311e4b37f546"
+        },
+        {
+          "argv": [
+            "/home/zyzeng/GPU_RA-local-data/tools/powershell-7.6.10/opt/microsoft/powershell/7/pwsh",
+            "-NoProfile",
+            "-File",
+            "/home/zyzeng/GPU_RA_platform/build/platform-v2/install/gpu-ra.ps1",
+            "replay",
+            "--trace",
+            "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001/p0-sm89-002/data/PLAT-P0-PROTOCOL/trace"
+          ],
+          "started_utc": "2026-12-01T15:20:45.2020027+00:00",
+          "elapsed_ms": 496.928,
+          "exit_code": 0,
+          "stdout_sha256": "c6e672a9b9e181de135ab4e47e372728ebe731220e8105ee13757d74e3fc5176",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "result": {
+        "empty_epoch_rejected": true,
+        "replay_end_ps": 7441541,
+        "erroneous_session_rejected": true,
+        "live_end_ps": 7441541,
+        "epochs": 3,
+        "parents": 6
+      }
+    },
+    {
+      "case_id": "PLAT-P0-IDENTITY",
+      "stage": "PLAT-P0",
+      "endpoint": "linux-sm89",
+      "experiment_id": "v1-platform-v2-linux-001",
+      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "dependency_fingerprint": "ca97b8b4b9861e95e4709451f4847ef8893d9cda4ae590cb742b2bb471c5c3e5",
+      "dependencies": {
+        "PLAT-P0-BASELINE": "83c4fa0e2c9ed564c9229f739e6a9d5d49458912fb28ac87a7223f69b2d6c4a7",
+        "PLAT-P0-ENV": "c5eb7a893e7a1a93c3300d3193e59ee5c3a5591aa5a06900be52da47ca393317",
+        "PLAT-P0-PROTOCOL": "5d33bea17b848e8e2108785a76833dfe2ab18ceddcf05e7ccc50881e3fac9061"
+      },
+      "state": "failed",
+      "verdict": "failed",
+      "commands": [
+        {
+          "argv": [
+            "/home/zyzeng/GPU_RA-local-data/tools/powershell-7.6.10/opt/microsoft/powershell/7/pwsh",
+            "-NoProfile",
+            "-File",
+            "/home/zyzeng/GPU_RA_platform/build/platform-v2/install/gpu-ra.ps1",
+            "contract-test",
+            "--suite",
+            "p0_ptx_numeric_reference_v1",
+            "--native-reference",
+            "--model",
+            "/home/zyzeng/GPU_RA-local-data/models/Qwen3-0.6B-F16.gguf",
+            "--prompt-file",
+            "examples/prompt.txt",
+            "--max-new-tokens",
+            "2",
+            "--media-config",
+            "configs/platform-v1/ptx.json",
+            "--verify-dir",
+            "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001/p0-sm89-002/data/PLAT-P0-IDENTITY/tf32-unset"
+          ],
+          "started_utc": "2026-12-01T15:20:45.7086978+00:00",
+          "elapsed_ms": 4262.3141,
+          "exit_code": 0,
+          "stdout_sha256": "11e2471e7ce6fa818727a8edac8370dd0efb24ec65e869a64c24bfd44b2123b5",
+          "stderr_sha256": "0e6558eca128b6509d222b5ef337cfc5d08c25da1796608fe59689fb836800eb"
+        },
+        {
+          "argv": [
+            "/home/zyzeng/GPU_RA-local-data/tools/powershell-7.6.10/opt/microsoft/powershell/7/pwsh",
+            "-NoProfile",
+            "-File",
+            "/home/zyzeng/GPU_RA_platform/build/platform-v2/install/gpu-ra.ps1",
+            "contract-test",
+            "--suite",
+            "p0_ptx_numeric_reference_v1",
+            "--native-reference",
+            "--model",
+            "/home/zyzeng/GPU_RA-local-data/models/Qwen3-0.6B-F16.gguf",
+            "--prompt-file",
+            "examples/prompt.txt",
+            "--max-new-tokens",
+            "2",
+            "--media-config",
+            "configs/platform-v1/ptx.json",
+            "--verify-dir",
+            "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001/p0-sm89-002/data/PLAT-P0-IDENTITY/tf32-zero"
+          ],
+          "started_utc": "2026-12-01T15:20:49.9724681+00:00",
+          "elapsed_ms": 4200.6389,
+          "exit_code": 0,
+          "stdout_sha256": "fe8b03dde0998879286361f6dd95b7f1762142d56b83d0fc518d54b2281d6750",
+          "stderr_sha256": "d875ff15edf80c6502d540fe4b0a0311b3bd797776dc0d5f659b651f8eb1b684"
+        },
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "/home/zyzeng/GPU_RA_platform/tests/platform/inspect_platform.py",
+            "numeric",
+            "--output",
+            "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001/p0-sm89-002/data/PLAT-P0-IDENTITY"
+          ],
+          "started_utc": "2026-12-01T15:20:54.1750266+00:00",
+          "elapsed_ms": 101.0523,
+          "exit_code": 1,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "cc01e9685ac418b87eb5d835b70f5e50df3951f380bd9c30554013e1370a6bd7"
+        }
+      ],
+      "reason": "numerical-check exited 1. See numerical-check.stderr"
+    }
+  ]
+}

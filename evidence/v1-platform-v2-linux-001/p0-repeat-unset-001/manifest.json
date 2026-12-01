@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p0-repeat-unset-001",
+  "version": "v1",
+  "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+  "code_tree": "2c76c937ed593b1ebc387ff2fed6a60aaa437cd4",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/v1-platform-v2-linux-001/p0-repeat-unset-001"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 1079,
+      "sha256": "39985b62a638dfbcf8625da4681f117a922e2db891bd0e0b1117f725d469e822"
+    },
+    {
+      "path": "data/kv.bin",
+      "bytes": 5162204,
+      "sha256": "7da427eab4f5bf289383886b370a3fe26ddc85b7abfa252175cf70696580f52b"
+    },
+    {
+      "path": "data/layout.json",
+      "bytes": 46030,
+      "sha256": "a7947ed47b56cc9a1b1da65eca54a9c85fbb4ccde4b808d36fab0598993cce3e"
+    },
+    {
+      "path": "data/logits-0.f32",
+      "bytes": 607744,
+      "sha256": "6013ebd43db9ef6332e9f3db6ee28d41f06253771146a38bb85184709a27f229"
+    },
+    {
+      "path": "data/logits-1.f32",
+      "bytes": 607744,
+      "sha256": "29bf8fff21ed22149fb356715b60471ee149f069981c8478f340a789ffdf384d"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 456,
+      "sha256": "ed477a3a892861e517a196d017947846746c3df7c699500a0700d350e2b4a0f2"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 830,
+      "sha256": "27fdbacaafe389bd03dc9957bd3ead12a0eb94f36808e1afc474643a2b80afe7"
+    },
+    {
+      "path": "job.json",
+      "bytes": 143,
+      "sha256": "95170a723b42842add6961f2e117ff37739b09f4db8a2f2a3600283d050b5809"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "7c65c35a5e1c6736c72508616509a918b644839dae85aadf6bab1d2ef4ef6880"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 3719,
+      "sha256": "53db0eda1ed89a68a36243e488f6b43ec5327b5b952cf7688d1bd9759f6a995f"
+    },
+    {
+      "path": "run-job-linux",
+      "bytes": 16984,
+      "sha256": "34d8c4fc20f19b53c57fea21e9958efe1c7cfe4cfff910f0f3ab79009ab9ddff"
+    },
+    {
+      "path": "run.json",
+      "bytes": 4563,
+      "sha256": "534ed4f034cd4a966c95eb224b570f5648d304d337f9643f2ac2415b05ff72c5"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 198456,
+      "sha256": "d875ff15edf80c6502d540fe4b0a0311b3bd797776dc0d5f659b651f8eb1b684"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 2016,
+      "sha256": "57e994f247eb4b54cb766b24c600901246b06d680d7cdb38a52f9f45885b36ad"
+    }
+  ],
+  "file_count": 14,
+  "total_bytes": 6652071,
+  "input_objects": [
+    {
+      "storage_path": "inputs/74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+      "bytes": 1509347712,
+      "sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2"
+    },
+    {
+      "storage_path": "inputs/ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74",
+      "bytes": 249,
+      "sha256": "ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74"
+    },
+    {
+      "storage_path": "inputs/f2e84d3ad577a7e1aa064928d7a0cd28170c1142f32c0259e4b342638ca5cf30",
+      "bytes": 119,
+      "sha256": "f2e84d3ad577a7e1aa064928d7a0cd28170c1142f32c0259e4b342638ca5cf30"
+    }
+  ]
+}

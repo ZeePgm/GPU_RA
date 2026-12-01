@@ -1,0 +1,184 @@
+{
+  "schema": "gpu_ra.linux_p0_comparison.v1",
+  "experiment_id": "v1-platform-v2-linux-001",
+  "candidate": "2c4f832bd9f242970175fa322c944e776a9735d6",
+  "endpoint": "linux-sm89",
+  "whole_stage_verdict": "failed",
+  "failed_gate": "PLAT-P0-IDENTITY",
+  "error": "NUMERICAL_IDENTITY_MISMATCH",
+  "case_verdicts": {
+    "PLAT-P0-BASELINE": "passed",
+    "PLAT-P0-ENV": "passed",
+    "PLAT-P0-RULES": "passed",
+    "PLAT-P0-PROTOCOL": "passed",
+    "PLAT-P0-IDENTITY": "failed",
+    "PLAT-P1-SCOPE": "not_run",
+    "PLAT-P1-HOOK-REVIEW": "not_run",
+    "PLAT-P1-ADMISSION": "not_run",
+    "PLAT-P1-M0-L": "not_run",
+    "PLAT-P2-CLOCK": "not_run",
+    "PLAT-P2-COLLECTOR": "not_run",
+    "PLAT-P2-PTX-CLOCK": "not_run",
+    "PLAT-P2-PTX-PROFILE": "not_run",
+    "PLAT-P2-PTX-L": "not_run",
+    "PLAT-P2-REGION-L": "not_run",
+    "PLAT-P3-ABI": "not_run",
+    "PLAT-P3-PTX-RECORD": "not_run",
+    "PLAT-P3-PTX-TARGET-RECORD": "not_run",
+    "PLAT-P3-REGION-RECORD": "not_run",
+    "PLAT-P3-EVIDENCE": "not_run",
+    "PLAT-P4-M1-PTX": "not_run",
+    "PLAT-P4-M1-PTX-TARGET": "not_run",
+    "PLAT-P4-M1-REGION": "not_run",
+    "PLAT-P4-TORCH-B1": "not_run",
+    "PLAT-P4-TORCH-B8": "not_run",
+    "PLAT-P4-TORCH-GUARD": "not_run"
+  },
+  "original_order": [
+    "unset",
+    "zero"
+  ],
+  "repeat_order": [
+    "zero",
+    "unset"
+  ],
+  "samples": {
+    "unset": {
+      "repeat_run": "p0-repeat-unset-001",
+      "tokens": [
+        32,
+        6366
+      ],
+      "prompt_tokens": 44,
+      "effective_before_cuda": null,
+      "decode_input_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "files": {
+        "logits-0.f32": {
+          "bytes": 607744,
+          "sha256": "6013ebd43db9ef6332e9f3db6ee28d41f06253771146a38bb85184709a27f229",
+          "repeat_sha256": "6013ebd43db9ef6332e9f3db6ee28d41f06253771146a38bb85184709a27f229"
+        },
+        "logits-1.f32": {
+          "bytes": 607744,
+          "sha256": "29bf8fff21ed22149fb356715b60471ee149f069981c8478f340a789ffdf384d",
+          "repeat_sha256": "29bf8fff21ed22149fb356715b60471ee149f069981c8478f340a789ffdf384d"
+        },
+        "kv.bin": {
+          "bytes": 5162204,
+          "sha256": "7da427eab4f5bf289383886b370a3fe26ddc85b7abfa252175cf70696580f52b",
+          "repeat_sha256": "7da427eab4f5bf289383886b370a3fe26ddc85b7abfa252175cf70696580f52b"
+        }
+      },
+      "primary_generation_ms": 157.531999,
+      "repeat_generation_ms": 141.228373,
+      "modules": {
+        "gpu_ra_sha256": "5c39af043b9a4ec84a24d0401ae51a45f18c9f6595bddf2947f54e34e9aab8b0",
+        "llama_sha256": "9728c3d9020044ef2f2cd25b1144cf99a87cf0fdd4fb966c95ae42360ff9c0a0",
+        "ggml_cuda_sha256": "5766ff817f2a0011e775cba6f9212ff2c12e49bc37bba447a293e0fb04924cd9"
+      },
+      "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+      "prompt_sha256": "ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74"
+    },
+    "zero": {
+      "repeat_run": "p0-repeat-zero-001",
+      "tokens": [
+        32,
+        6366
+      ],
+      "prompt_tokens": 44,
+      "effective_before_cuda": "0",
+      "decode_input_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "files": {
+        "logits-0.f32": {
+          "bytes": 607744,
+          "sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307",
+          "repeat_sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+        },
+        "logits-1.f32": {
+          "bytes": 607744,
+          "sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa",
+          "repeat_sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+        },
+        "kv.bin": {
+          "bytes": 5162204,
+          "sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37",
+          "repeat_sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+        }
+      },
+      "primary_generation_ms": 146.807843,
+      "repeat_generation_ms": 145.274409,
+      "modules": {
+        "gpu_ra_sha256": "5c39af043b9a4ec84a24d0401ae51a45f18c9f6595bddf2947f54e34e9aab8b0",
+        "llama_sha256": "9728c3d9020044ef2f2cd25b1144cf99a87cf0fdd4fb966c95ae42360ff9c0a0",
+        "ggml_cuda_sha256": "5766ff817f2a0011e775cba6f9212ff2c12e49bc37bba447a293e0fb04924cd9"
+      },
+      "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+      "prompt_sha256": "ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74"
+    }
+  },
+  "between_settings": {
+    "logits-0.f32": {
+      "bytes": 607744,
+      "changed_bytes": 323778,
+      "first_changed_byte": 0,
+      "elements": 151936,
+      "changed_elements": 151928,
+      "max_abs": 0.013953208923339844,
+      "unset_argmax": 32,
+      "zero_argmax": 32
+    },
+    "logits-1.f32": {
+      "bytes": 607744,
+      "changed_bytes": 316532,
+      "first_changed_byte": 0,
+      "elements": 151936,
+      "changed_elements": 151918,
+      "max_abs": 0.011363506317138672,
+      "unset_argmax": 6366,
+      "zero_argmax": 6366
+    },
+    "kv.bin": {
+      "bytes": 5162204,
+      "changed_bytes": 1878841,
+      "first_changed_byte": 586
+    }
+  },
+  "environment": {
+    "gpu": "0, NVIDIA RTX 6000 Ada Generation, GPU-f0178d24-8c2c-1c82-3bad-49eafda3ab8a, 8.9, 595.99.02, 49140",
+    "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Fri_May_08_10:53:34_AM_PDT_2026\nCuda compilation tools, release 13.2, V13.2.86\nBuild cuda_13.2.r13.2/compiler.37953736_0",
+    "models": {
+      "M0": {
+        "available": true,
+        "bytes": 1509347712,
+        "actual_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+        "required_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2"
+      },
+      "M1": {
+        "available": true,
+        "bytes": 4069679200,
+        "actual_sha256": "f116fb8bb3237b7ee6acb2ea5058f4459ec6eb83f9bdbc890035935d45086a72",
+        "required_sha256": "f116fb8bb3237b7ee6acb2ea5058f4459ec6eb83f9bdbc890035935d45086a72"
+      }
+    }
+  },
+  "source_evidence": {
+    "common.cuh": {
+      "sha256": "71e86c21026e619afac86c58c464a0c983947969a921fbe503a8826ef15d2010",
+      "matching_lines": [
+        1534
+      ],
+      "text": "CUBLAS_TF32_TENSOR_OP_MATH"
+    },
+    "ggml-cuda.cu": {
+      "sha256": "e635a6e8f216c9fde07ba267cd727d0d40fcc8a4a8097bb6d43a3d9eee8a8424",
+      "matching_lines": [
+        1715
+      ],
+      "text": "getenv(\"GGML_CUDA_CUBLAS_COMPUTE_TYPE\")"
+    }
+  },
+  "stage_receipt_sha256": "698618a19f90380b1d769e9dd53baa98079cf845744853b3f1e490c18d171fc0",
+  "data_root": "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001",
+  "approved_cleanup": false
+}

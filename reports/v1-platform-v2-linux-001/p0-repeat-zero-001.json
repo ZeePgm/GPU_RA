@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p0-repeat-zero-001",
+  "version": "v1",
+  "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+  "code_tree": "2c76c937ed593b1ebc387ff2fed6a60aaa437cd4",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "The TF32=0 repeat on the same candidate reproduced the primary zero arm byte-for-byte for complete prefill logits, decode logits and serialized KV. This repeat checks within-setting reproducibility only.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p0-repeat-zero-001/manifest.json",
+  "manifest_sha256": "d4e31f1cc37bf2fa12b91f22b7c9c65d314c31b3c10c21428b1f7190355a1d1d",
+  "created_utc": "2026-12-01T15:25:58.418198+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

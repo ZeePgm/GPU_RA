@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p0-repeat-unset-001",
+  "version": "v1",
+  "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+  "code_tree": "2c76c937ed593b1ebc387ff2fed6a60aaa437cd4",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "The TF32-absent repeat on the same candidate reproduced the primary absent arm byte-for-byte for complete prefill logits, decode logits and serialized KV. The reversed execution order preserved the cross-setting numerical mismatch.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p0-repeat-unset-001/manifest.json",
+  "manifest_sha256": "5de2c72a671bb6d370e9dff6669a43e6bad900401c9cd123225a373a79974aef",
+  "created_utc": "2026-12-01T15:25:58.876321+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
