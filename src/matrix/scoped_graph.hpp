@@ -69,11 +69,15 @@ struct ScopedGraph {
             if(!frozen || cursor>=frozen->size()) core::fail("PROFILE_BOUNDARY_MISMATCH",8);
             const auto& r=frozen->at(cursor++);
             if(r.at("boundary")!=id || r.at("path")!=path || r.at("activity_present")!=(activity.count!=0)) core::fail("PROFILE_BOUNDARY_MISMATCH",8);
+            if(r.at("gpu_path_sha256")!=activity.path_sha256) core::fail("PROFILE_BOUNDARY_MISMATCH",8);
             if(region) region->compute(id);
 #ifdef GPU_RA_TILES_GATED
             if(target) target->compute(id);
 #endif
-        }else rows.push_back({{"boundary",id},{"path",path},{"records",std::to_string(activity.count)},{"duration_ps",std::to_string(activity.union_ps)}});
+        }else {
+            rows.push_back({{"boundary",id},{"path",path},{"records",std::to_string(activity.count)},{"duration_ps",std::to_string(activity.union_ps)}});
+            if(collector) rows.back()["gpu_path_sha256"]=activity.path_sha256;
+        }
     }
     void phase(int i,bool begin) {
         if(begin) {

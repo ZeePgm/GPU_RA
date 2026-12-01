@@ -81,10 +81,39 @@ def abi(directory, build, cases):
     s.call('before_consumer',*payload({'epoch':'1','path':'cpu.fixture','occurrence':'read','readiness_kind':'REGION_READY','storage_ids':['fixture']}),C.byref(ticket))
     s.call('after_consumer',ticket,*payload({'synchronized':True,'epoch':'1'}));s.call('end_epoch',1);s.call('finish')
     result=s.snapshot();assert result==s.snapshot() and result['parent_reads_completed']=='1';s.close()
+    tile_cpu=directory/'tile-coordinator-reference'
+    media=ROOT/'configs/platform-v1/ptx.json'
+    tool=build/'host/bin/gpu-ra-host-cli'
+    direct=cli(tool,['tile-evidence-fixture',media,tile_cpu])
+    h=read(tile_cpu/'header.json')
+    tile_plan={'schema':'gpu_ra.host_plan.v1','source_site':h['source_site'],'clock':h['clock'],'epochs':'2','tile_plan':h['tile_plan'],
+            'selected':[{'storage_id':h['storage'],'logical':h['logical'],'valid_bytes':h['valid'],'generation':'1'}],
+            'allowed_paths':{'fixture.getrows':[h['storage']]},
+            'rows':[{'boundary':r['boundary'],'duration_ps':r['cost_ps'],'tile':True,'activity_present':True,'path':'fixture.getrows'} for r in h['costs']]}
+    tile_plan['plan_sha256']=digest(tile_plan)
+    s.open(dict(cfg,clock=h['clock'],access_semantics='page_first_touch_per_epoch_v1',media_config=str(media)))
+    s.call('load_plan',*payload(tile_plan));binding=Binding(1,80,1,1,b'embedding',9,0,1,0x20000,8192,1,0)
+    s.call('bind_storage',C.byref(binding));s.call('initialize',C.byref(origin))
+    for phase in h['tile_plan']:
+        e=phase['epoch'];s.call('begin_epoch',*payload({'epoch':e}));parent=U()
+        s.call('before_consumer',*payload({'epoch':e,'path':'fixture.getrows','occurrence':'getrows/'+e,'storage_ids':['embedding'],'readiness_kind':'PAGE_GATE_ARMED'}),C.byref(parent))
+        ready=set()
+        for t in phase['tiles']:
+            ticket=U();s.call('before_tile',parent,*payload(dict(t,storage='embedding')),C.byref(ticket))
+            common={'epoch':e,'page':t['page'],'generation':t['generation'],'source_site':h['source_site']}
+            if t['page'] not in ready:
+                s.call('observe_tile',ticket,*payload(dict(common,event='device_trigger',device_request_observed=True)))
+                s.call('observe_tile',ticket,*payload(dict(common,event='ready_published',system_release_performed=True)));ready.add(t['page'])
+            else:
+                s.call('observe_tile',ticket,*payload(dict(common,event='host_launch_returned',success=True)))
+            s.call('after_tile',ticket,*payload({'synchronized':True,'fault':'0','actual_source_loads':t['n']}))
+        s.call('after_consumer',parent,*payload({'epoch':e,'synchronized':True}));s.call('end_epoch',int(e))
+    s.call('finish');tile_result=s.snapshot();s.close()
+    assert tile_result['hashes']==direct['hashes'] and tile_result['target_gpu_media_time_ps']==direct['target']['elapsed_ps']
     expected_symbols=len(s.api)
     assert len(products[lib.name]['c_exports'])>=expected_symbols and len(products[collector.name]['c_exports'])==6
     return {'status':'passed','size':80,'offsets':[24,56],'utf8_path':str(config),'products':products,
-            'negatives':errors,'origin_ps':str(origin.value),'coordinator_result':result,'buffer_too_small':100}
+            'negatives':errors,'coordinator_result':result,'cpu_tile_transport_fixture':tile_result,'buffer_too_small':100}
 
 
 def mutate(source, destination, variant):

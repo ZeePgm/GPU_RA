@@ -87,6 +87,10 @@ extern "C" int gpu_ra_load_plan_v1(void* raw,const char* data,U64 bytes) {
         state(h,{State::Created});auto p=doc(data,bytes);schema(p,"gpu_ra.host_plan.v1");
         auto copy=p;const auto digest=copy.at("plan_sha256");copy.erase("plan_sha256");if(hash(copy)!=digest) fail("PLAN_IDENTITY_MISMATCH",5);
         if(p.at("clock")!=h.config.at("clock")) fail("UNSUPPORTED_CLOCK_COMBINATION",3);
+        if(p.contains("profile_file")) {
+            auto profile=gpu_ra::profiling::acquire_profile(p.at("compute_identity"),absolute_path(p.at("profile_file")),{},{});
+            if(profile.at("rows")!=p.at("rows") || profile.at("rows_sha256")!=p.at("rows_sha256")) fail("PROFILE_IDENTITY_MISMATCH",5);
+        }
         std::set<std::string> boundaries;
         for(const auto& r:p.at("rows")) {
             if(!boundaries.insert(r.at("boundary")).second || r.at("path").get<std::string>().empty()) fail("PROFILE_BOUNDARY_MISMATCH",8);

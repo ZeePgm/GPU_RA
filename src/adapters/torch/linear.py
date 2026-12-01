@@ -80,6 +80,15 @@ class Linear:
         self.cli=args.build/'host/bin/gpu-ra-host-cli';self.cupti=args.cupti.resolve(strict=True);self.cupti_sha=sha(self.cupti)
         self.env=json.loads(args.environment.read_text())
         check(self.env['torch']==torch.__version__ and self.env['cuda']==torch.version.cuda,'Torch wheel identity')
+        loaded={}
+        for line in Path('/proc/self/maps').read_text().splitlines():
+            fields=line.split(maxsplit=5)
+            if len(fields)!=6 or not fields[-1].startswith('/'):continue
+            path=Path(fields[-1]).resolve()
+            if path.name.startswith(('libcudart.so','libtorch_cuda.so','libcublas.so','libcublasLt.so')) and str(path) not in loaded:
+                loaded[str(path)]=sha(path)
+        check(sum(Path(k).name.startswith('libcudart.so') for k in loaded)==1,'Unexpected number of loaded CUDA runtime libraries')
+        check(not torch.compiler.is_compiling() and not torch.cuda.is_current_stream_capturing(),'Unexpected compiled or captured graph')
         self.ident={'torch':str(torch.__version__),'torch_cuda':torch.version.cuda,'python':sys.version,'wheel_manifest_sha256':sha(args.environment),
             'device':str(torch.cuda.get_device_name(0)),'uuid':str(torch.cuda.get_device_properties(0).uuid),
             'driver':subprocess.check_output(['nvidia-smi','--query-gpu=driver_version','--format=csv,noheader'],text=True).strip(),
@@ -87,7 +96,7 @@ class Linear:
             'shape':[str(i) for i in self.w.shape],'strides':[str(i) for i in self.w.stride()],'batch':str(args.batch),'input_sha256':self.input_hash,
             'dtype':'f16','tf32':'0','autocast':False,'bias':False,'execution_profile':'torch_eager_linear_f16_v1','collector_sha256':sha(self.activity),
             'cupti_path':str(self.cupti),'cupti_sha256':self.cupti_sha,'cupti_api':'130202','adapter_sha256':sha(Path(__file__)),
-            'segmentation':'gap_linear_tail_v1','epochs':str(self.epochs)}
+            'segmentation':'gap_linear_tail_v1','epochs':str(self.epochs),'loaded_libraries':loaded,'host_library_sha256':sha(self.host)}
         self.reference=None;self.activeref=None
 
     def collect(self):
@@ -123,9 +132,10 @@ class Linear:
                     paths.append(win.path.decode())
                     observations.append({'boundary':boundary,'kernels':str(win.kernels),'memcpy':str(win.copies),'memset':str(win.sets),'path_sha256':win.path.decode()})
                 rows.append({'boundary':boundary,'path':path,'records':str(n),'duration_ps':str(win.duration if win else 0)})
+                if win:rows[-1]['gpu_path_sha256']=win.path.decode()
                 if session:
                     f=table[len(rows)-1]
-                    check(f['boundary']==boundary and f['path']==path and f['activity_present']==bool(n),'Frozen boundary differs')
+                    check(f['boundary']==boundary and f['path']==path and f['activity_present']==bool(n) and f['gpu_path_sha256']==win.path.decode(),'Frozen boundary differs')
                     session.call('consume_compute',*payload({'boundary':boundary,'path':path,'activity_present':bool(n)}))
                     if segment=='linear':session.call('after_consumer',ticket,*payload({'epoch':str(e),'synchronized':True}))
             phase_walls.append(str(time.perf_counter_ns()-start))
@@ -154,7 +164,8 @@ class Linear:
         storage=self.meta['selected'];plan={'schema':'gpu_ra.host_plan.v1','clock':'serialized_target_v1','epochs':str(self.epochs),
             'selected':[{'storage_id':storage['storage_id'],'logical':storage['logical_base'],'generation':'1','valid_bytes':storage['valid_bytes']}],
             'rows':profile['rows'],'allowed_paths':{'torch.nn.functional.linear':[storage['storage_id']]},
-            'profile_sha256':sha(profile_file),'logical_inventory_hash':self.meta['logical_inventory_hash'],'native_witness':self.reference}
+            'profile_sha256':sha(profile_file),'profile_file':str(profile_file.resolve()),'compute_identity':self.ident,'rows_sha256':profile['rows_sha256'],
+            'logical_inventory_hash':self.meta['logical_inventory_hash'],'native_witness':self.reference}
         plan['plan_sha256']=digest(plan);save(self.out/'plan.json',plan);variants={}
         for leg in (['base','held','held-record'] if self.epochs==2 else ['base']):
             cfg={'schema':'gpu_ra.session_config.v1','abi_version':'1','clock':'serialized_target_v1','access_semantics':'region_ready_per_epoch_v1',

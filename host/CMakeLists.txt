@@ -20,6 +20,8 @@ add_library(host-core STATIC "${root}/src/core/storage.cpp" "${root}/src/core/ta
 target_include_directories(host-core PUBLIC "${root}/src/core" "${root}/src/common" "${root}/src/ptx" "${root}/src/ptx/include"
     "${root}/src/profiling" "${LLAMA_VENDOR}" "${root}/include")
 target_link_libraries(host-core PUBLIC host-sha HBFEventLab::tensor_bridge)
+include("${root}/cmake/EvidenceIdentity.cmake")
+gpu_ra_evidence_identity(host-core "${root}")
 add_library(gpu-ra-host SHARED "${root}/src/ffi/platform_c.cpp")
 target_link_libraries(gpu-ra-host PRIVATE host-core)
 target_compile_definitions(gpu-ra-host PRIVATE GPU_RA_BUILDING_PLATFORM)

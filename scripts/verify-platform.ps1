@@ -267,6 +267,11 @@ foreach ($item in $cases) {
                     [void](Invoke-Entry 'source-inventory' @('inventory','--model',$local.m0,'--output',(Join-Path $caseDir 'inventory')))
                     $weight=Join-Path $caseDir 'f1';$meta=Invoke-Recorded 'export' $python @('src/adapters/torch/export_weight.py','--model',$local.m0,
                         '--inventory',(Join-Path $caseDir 'inventory/inventory.json'),'--catalog',$catalogPath,'--output',$weight) -Json
+                    foreach($asset in 'weight.f16','metadata.json','source-inventory.json','environment.json'){
+                        $expected=@($record.inputs | Where-Object {[IO.Path]::GetFileName($_.original_path) -ceq $asset})
+                        $actualPath=if($asset -ceq 'environment.json'){Join-Path $torchRoot $asset}else{Join-Path $weight $asset}
+                        Assert-That ($expected.Count -eq 1 -and $expected[0].sha256 -ceq (Hash $actualPath)) "F1 regenerated input differs from the registered snapshot for $asset"
+                    }
                     $batch=if($item.id -ceq 'PLAT-P4-TORCH-B8'){'8'}else{'1'}
                     $cupti=(Get-Item -LiteralPath (Join-Path $local.cuda_root 'lib64/libcupti.so')).ResolveLinkTarget($true).FullName
                     $argv=@('src/adapters/torch/linear.py','--batch',$batch,'--weight',$weight,'--config',(Resolve-Path 'configs/platform-v1/region.ini').Path,

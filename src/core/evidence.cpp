@@ -44,6 +44,7 @@ struct Evidence::Impl {
         if(!opt.directory.empty()){
             if(!opt.chunk || !opt.budget || !fs::create_directories(opt.directory)) fail("NONCANONICAL_OR_INVALID_FIELD",2);
             opt.header["schema"]="gpu_ra.trace.v1";opt.header["event_vocabulary_id"]="platform_target_events_v2";
+            opt.header["eventlab_subtree"]=GPU_RA_EVENTLAB_TREE;opt.header["adapter_semantics"]="gpu_ra.platform_v2.1";
             save(opt.directory/"header.json",opt.header);
         }
     }
@@ -92,6 +93,8 @@ Recorded read_record(const fs::path& dir) {
     auto header=parse(bytes_of(dir/"header.json"));
     if(header.at("schema")!="gpu_ra.trace.v1") fail("UNKNOWN_SCHEMA",2);
     if(header.value("event_vocabulary_id",std::string{})!="platform_target_events_v2") fail("UNKNOWN_EVENT_VOCABULARY",2);
+    if(header.value("eventlab_subtree",std::string{})!=GPU_RA_EVENTLAB_TREE ||
+       header.value("adapter_semantics",std::string{})!="gpu_ra.platform_v2.1") fail("TRACE_ARTIFACT_MISMATCH",5);
     if(!fs::is_regular_file(dir/"footer.json")) fail("MISSING_TRACE_FOOTER",9);
     auto footer=parse(bytes_of(dir/"footer.json"));
     if(footer.at("schema")!="gpu_ra.trace_footer.v1" || footer.at("event_vocabulary_id")!="platform_target_events_v2") fail("UNKNOWN_SCHEMA",2);

@@ -14,8 +14,11 @@ inline core::Json tile_evidence_fixture(const core::Json& cfg,const std::filesys
              {"max_events",std::to_string(opts.max_events_per_batch)}}},{"tile_plan",Json::array()},{"costs",Json::array()}};
     std::vector<CostRow> rows;std::vector<std::vector<Tile>> epochs;
     for(U64 epoch=1;epoch<=2;++epoch){
-        auto plan=embedding_tiles("embedding",64,128,8192,1,epoch==1?std::vector<U64>{0,0,32}:std::vector<U64>{0});
-        Json geometry={{"epoch",std::to_string(epoch)},{"storage","embedding"},{"tiles",Json::array()}};
+        const auto indices=epoch==1?std::vector<U64>{0,0,32}:std::vector<U64>{0};
+        auto plan=embedding_tiles("embedding",64,128,8192,1,indices);
+        Json geometry={{"epoch",std::to_string(epoch)},{"storage","embedding"},{"columns","64"},{"row_stride","128"},
+                       {"indices",Json::array()},{"tiles",Json::array()}};
+        for(const auto index:indices) geometry["indices"].push_back(std::to_string(index));
         for(auto& t:plan){t.id=std::to_string(epoch)+"/"+t.id;rows.push_back({t.id,5000,true});
             geometry["tiles"].push_back({{"id",t.id},{"t",std::to_string(t.token)},{"c",std::to_string(t.first)},{"n",std::to_string(t.lanes)},
                 {"offset",std::to_string(t.offset)},{"page",std::to_string(t.page)},{"generation","1"}});

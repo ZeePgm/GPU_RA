@@ -1,0 +1,10 @@
+function(gpu_ra_evidence_identity target root)
+    find_package(Git REQUIRED)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${root}" rev-parse "HEAD:third_party/hbf-eventlab"
+        RESULT_VARIABLE status OUTPUT_VARIABLE tree OUTPUT_STRIP_TRAILING_WHITESPACE)
+    string(LENGTH "${tree}" length)
+    if(NOT status EQUAL 0 OR NOT length EQUAL 40 OR NOT tree MATCHES "^[0-9a-f]+$")
+        message(FATAL_ERROR "Cannot bind the EventLab source tree to the trace implementation")
+    endif()
+    target_compile_definitions(${target} PRIVATE GPU_RA_EVENTLAB_TREE="${tree}")
+endfunction()

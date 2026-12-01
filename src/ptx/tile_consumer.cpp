@@ -52,6 +52,7 @@ int TileConsumer::handle(GpuRaTileEvent event,GpuRaGetRows& call) {
 #endif
         if(!owner) measured.push_back({{"boundary",t.id},{"path","llama.getrows_f16_serial_tile.v1"},
             {"records",std::to_string(window.count)},{"duration_ps",std::to_string(window.union_ps)},{"window_wall_ns",std::to_string(wall)}});
+        if(!owner && collector) measured.back()["gpu_path_sha256"]=window.path_sha256;
         ++cursor;
     }
     return 0;
