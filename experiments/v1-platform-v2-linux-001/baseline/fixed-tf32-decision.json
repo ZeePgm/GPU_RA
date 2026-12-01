@@ -1,0 +1,17 @@
+{
+  "schema": "gpu_ra.reference_decision.v1",
+  "endpoint": "linux-sm89",
+  "original_case": "PLAT-P0-IDENTITY",
+  "original_verdict": "failed",
+  "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+  "decision": "保留失败，以 TF32=0 新基线继续",
+  "source": "user decision after verified reverse-order repeat",
+  "supporting_runs": ["p0-sm89-002", "p0-repeat-zero-001", "p0-repeat-unset-001"],
+  "future_reference": {
+    "NVIDIA_TF32_OVERRIDE": "0",
+    "same_endpoint": true,
+    "same_arithmetic_partition": true,
+    "fresh_native_reference_for_new_build": true,
+    "require_full_finite_logits_and_kv_byte_equality": true
+  }
+}

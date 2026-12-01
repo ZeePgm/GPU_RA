@@ -1,5 +1,7 @@
 """Prepare the pinned llama.cpp checkout and verify its patched source tree."""
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -17,14 +19,23 @@ def git(directory, *args, capture=False, env=None):
     ).stdout
 
 
-def verify(directory):
+def verify(directory, platform_v2=False):
     if git(directory, "rev-parse", "HEAD", capture=True).strip() != COMMIT:
         raise ValueError("Unexpected llama.cpp commit")
     with tempfile.TemporaryDirectory() as tmp:
         index = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / "expected.index"))
         git(directory, "read-tree", COMMIT, env=index)
         git(directory, "apply", "--cached", "--whitespace=nowarn", str(PATCH), env=index)
+        if platform_v2:
+            overlay = PATCH.with_name("platform-v2.patch")
+            identity = json.loads(PATCH.with_name("platform-v2.identity.json").read_bytes())
+            if (identity["upstream"] != COMMIT or hashlib.sha256(overlay.read_bytes()).hexdigest() != identity["patch_sha256"]
+                    or git(directory, "write-tree", capture=True, env=index).strip() != identity["legacy_tree"]):
+                raise ValueError("Unexpected platform patch or legacy tree")
+            git(directory, "apply", "--cached", "--whitespace=nowarn", str(overlay), env=index)
         expected = git(directory, "write-tree", capture=True, env=index).strip()
+        if platform_v2 and expected != identity["tree"]:
+            raise ValueError("Unexpected integrated llama.cpp tree")
     if git(directory, "write-tree", capture=True).strip() != expected:
         raise ValueError("The dependency differs from the current project patch. Use a fresh build directory.")
     git(directory, "diff", "--quiet")
@@ -32,9 +43,9 @@ def verify(directory):
         raise ValueError("Unexpected files in the dependency checkout")
 
 
-def prepare(destination, repository):
+def prepare(destination, repository, platform_v2=False):
     if destination.exists():
-        verify(destination)
+        verify(destination, platform_v2)
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
@@ -44,7 +55,9 @@ def prepare(destination, repository):
         git(tree, "fetch", "--no-tags", "--depth=1", repository, COMMIT)
         git(tree, "checkout", "--quiet", "--detach", COMMIT)
         git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH))
-        verify(tree)
+        if platform_v2:
+            git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH.with_name("platform-v2.patch")))
+        verify(tree, platform_v2)
         os.rename(tree, destination)
 
 
@@ -52,5 +65,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--repository", default=UPSTREAM, help="Optional local Git mirror containing the pinned commit")
+    parser.add_argument("--platform-v2", action="store_true")
     args = parser.parse_args()
-    prepare(args.destination.resolve(), args.repository)
+    prepare(args.destination.resolve(), args.repository, args.platform_v2)

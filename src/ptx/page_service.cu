@@ -68,8 +68,12 @@ static_assert(sizeof(Root) == 88 && offsetof(Root, gates) == 80 && offsetof(Root
               offsetof(Root, queue) == 48 && offsetof(Root, errors) == 64 && offsetof(Root, fault) == 72);
 using Receipt = std::array<U64, 10>;
 using Bind = cudaError_t (*)(void*);
+#ifdef GPU_RA_PASSTHROUGH
+const std::array<Bind,0> bindings{};
+#else
 const Bind bindings[] = {gpu_ra_page_bind_convert, gpu_ra_page_bind_mmvf,
                          gpu_ra_page_bind_binbcast, gpu_ra_page_bind_getrows};
+#endif
 
 void need(bool okay, const char* reason) { if (!okay) throw std::runtime_error(reason); }
 void check(cudaError_t err) { if (err != cudaSuccess) throw std::runtime_error(cudaGetErrorString(err)); }
@@ -477,8 +481,17 @@ extern "C" int gpu_ra_convert_f16(const void* weight, float* output, std::int64_
     convert(weight, output, words, nullptr);
     return cudaGetLastError();
 }
-extern "C" const char* gpu_ra_media_variant() { return detailed ? "detail" : "result"; }
+extern "C" const char* gpu_ra_media_variant() {
+#ifdef GPU_RA_PASSTHROUGH
+    return "ptx-native";
+#else
+    return detailed ? "detail" : "result";
+#endif
+}
 extern "C" int gpu_ra_media_begin(const RangeSpec* specs, std::size_t count, page_service::PlatformConfig cfg, const page_service::TraceOptions* trace) {
+#ifdef GPU_RA_PASSTHROUGH
+    return cudaErrorNotSupported;
+#endif
     if (session) return cudaErrorInvalidValue;
     return call([&]{
         auto s = std::make_unique<Session>();

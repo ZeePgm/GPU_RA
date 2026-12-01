@@ -1,12 +1,12 @@
 param([Parameter(Mandatory)][string]$Destination,[Parameter(Mandatory)][string]$CudaRoot,
-      [string]$Ptx,[string]$PtxDetail,[string]$Matrix,[string]$Publish)
+      [string]$Ptx,[string]$PtxDetail,[string]$Matrix,[string]$Publish,[string]$PtxNative)
 $ErrorActionPreference='Stop'
 $cuda=(Resolve-Path -LiteralPath $CudaRoot).Path
 $runtime=@('bin','bin/x64','lib','lib64','lib/x64','targets/x86_64-linux/lib','extras/CUPTI/lib64','extras/CUPTI/lib/x64' | ForEach-Object { Join-Path $cuda $_ } | Where-Object {Test-Path -LiteralPath $_})
 $env:PATH=(@($runtime)+$env:PATH) -join [IO.Path]::PathSeparator
 $libraryFilter=if($IsWindows){'*.dll'}else{'lib*.so*'}
 $entries=[ordered]@{}
-foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),@('publish',$Publish))){
+foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),@('publish',$Publish),@('ptx-native',$PtxNative))){
  $slot,$file=$pair
  if(!$file){continue}
  $binary=(Resolve-Path -LiteralPath $file).Path
@@ -15,10 +15,11 @@ foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),
  $raw=& $binary capabilities
  if($LASTEXITCODE){throw "Cannot query $binary"}
  $cap=($raw -join [Environment]::NewLine) | ConvertFrom-Json -AsHashtable
- $expected=if($slot -eq 'ptx-access'){'ptx'}else{$slot}
+ $expected=if($slot -in @('ptx-access','ptx-native')){'ptx'}else{$slot}
  if($cap.method -ne $expected){throw "Wrong adapter for $slot"}
  if($slot -eq 'ptx' -and $cap.variant -ne 'result'){throw 'PTX default requires the result device variant'}
  if($slot -eq 'ptx-access' -and $cap.variant -ne 'detail'){throw 'PTX access requires a detailed device variant'}
+ if($slot -eq 'ptx-native' -and $cap.variant -ne 'ptx-native'){throw 'PTX native reference requires the uninstrumented build'}
  $products=foreach($product in @((Get-Item -LiteralPath $binary)) + @(Get-ChildItem -File -LiteralPath $bin -Filter $libraryFilter)){
     [ordered]@{path=$product.FullName;sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $product.FullName).Hash.ToLowerInvariant()}
  }
