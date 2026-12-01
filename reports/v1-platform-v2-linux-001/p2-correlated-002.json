@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p2-correlated-002",
+  "version": "v1",
+  "code_commit": "78dde8c1b2e98f26aec68d364450ac7c00e16e5e",
+  "code_tree": "26b0b6cff7177ada72f9866f51ad86306ac2de3a",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "All six frozen Linux P2 cases passed. With GPU activity assigned by actual CUDA API correlation and the verified CUPTI mapping retained through driver teardown, M0 S-E completed 1440 tiles, 32 cold reads and 1408 ready reuses. Base and 32 observed delayed device releases both measured 18384406104 target ps. M0 S-D3 independently passed its two native witnesses, calibration, two parent reads and both hold checks. The previously failed calibration and collector candidates remain sealed.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p2-correlated-002/manifest.json",
+  "manifest_sha256": "4b6d5ddf268ce6fb77ccea3b56d26fcbf3891ebe498c471d38fdb38578ce1f38",
+  "created_utc": "2026-12-01T17:18:53.668436+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
