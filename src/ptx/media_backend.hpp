@@ -28,7 +28,10 @@ inline void reserve_layout(hbflab::TimingBackend& backend,const hbflab::BackendO
         if(backend.reserve(padded)!=logical) throw std::runtime_error("media reservation mismatch");
         next=logical+padded;
     }
-    if(!backend.drained()) throw std::runtime_error("media initialization did not drain");
+    if(options.target_parent_yield) {
+        const auto origin=backend.target_frontier();
+        if(!origin.causal_continuation) throw std::runtime_error("TARGET_ADMISSION_FLOOR_CLOSED");
+    } else if(!backend.drained()) throw std::runtime_error("media initialization did not drain");
 }
 template<class Complete>
 void service_cohort(hbflab::TimingBackend& backend, const std::vector<hbflab::TimedRead>& reads, Complete complete) {

@@ -26,7 +26,7 @@ try {
     exit 0
  }
  if($values.Count -eq 0){throw 'Use gpu-ra capabilities, check-protocol, run or replay'}
- if($values[0] -in @('inventory','native-audit')){
+ if($values[0] -in @('inventory','native-audit') -or ($values[0] -eq 'contract-test' -and $values[1] -eq 'collector')){
     $slot='ptx-native'
  }elseif($values[0] -in @('check-protocol','contract-test','plan','run-plan')){
     $slot='ptx'

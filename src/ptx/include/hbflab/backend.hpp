@@ -24,6 +24,7 @@ struct BackendOptions {
     bool coalesce_capacity_feedback = false; // Skip capacity-only handoffs with no unregistered suffix.
     bool direct_device_transactions = false; // Stable active pointers; identical ID traversal order.
     std::function<void(const BudgetInterval&)> budget_observer;
+    bool target_parent_yield=false;
 };
 hbf_eventlab::ResolvedSimulationConfiguration resolve_backend_options(const BackendOptions&);
 struct ReadResult {
@@ -44,6 +45,11 @@ struct TimedRead {
 };
 struct StreamReadResult { std::uint64_t id; ReadResult result; };
 struct StreamWriteResult { std::uint64_t id; WriteResult result; };
+struct TargetFrontier {
+    std::uint64_t tick,executed;
+    std::optional<std::uint64_t> next_event;
+    bool open_floor,causal_continuation,host_drained,device_drained;
+};
 struct BackendStats {
     std::uint64_t capacity_feedback_calls = 0, capacity_feedback_elided = 0;
     std::uint64_t requests = 0, sectors = 0, backpressure = 0;
@@ -84,6 +90,10 @@ public:
     TimingBackend& operator=(const TimingBackend&) = delete;
     std::uint64_t reserve(std::uint64_t page_aligned_bytes);
     void reserve_gap(std::uint64_t bytes);
+    TargetFrontier target_frontier() const;
+    ReadResult target_read(std::uint64_t id,std::uint64_t offered,std::uint64_t logical,std::uint32_t bytes);
+    void advance_target_compute_to(std::uint64_t absolute_tick);
+    void finish_target();
     ReadResult read(std::uint64_t logical, std::uint32_t bytes, std::uint64_t compute_gap_ps = 0);
     // Sorted by arrival with stable ties. Parents share the Host resident budget.
     std::vector<ReadResult> read_batch(const std::vector<TimedRead>&);

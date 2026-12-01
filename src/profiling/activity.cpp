@@ -1,0 +1,156 @@
+#include "activity.hpp"
+#include "hbflab/platform.hpp"
+#include <cupti.h>
+#include <cupti_version.h>
+extern "C" {
+#include <hash/sha256/sha256.h>
+}
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <fstream>
+#include <limits>
+#include <mutex>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
+
+namespace gpu_ra::profiling {
+namespace {
+using U64=std::uint64_t;
+[[noreturn]] void error(const char* message) {throw ActivityError(message);}
+void ok(CUptiResult rc) { if(rc!=CUPTI_SUCCESS) throw ActivityError("CUPTI_CALL_FAILED_"+std::to_string(static_cast<int>(rc))); }
+struct Library {
+#ifdef _WIN32
+    HMODULE handle;
+    explicit Library(const std::filesystem::path& path):handle(LoadLibraryW(path.c_str())) {if(!handle) error("CUPTI_LIBRARY_UNAVAILABLE");}
+    ~Library(){if(handle) FreeLibrary(handle);}
+    void* symbol(const char* name) {return reinterpret_cast<void*>(GetProcAddress(handle,name));}
+#else
+    void* handle;
+    explicit Library(const std::filesystem::path& path):handle(dlopen(path.c_str(),RTLD_NOW|RTLD_LOCAL)) {if(!handle) error("CUPTI_LIBRARY_UNAVAILABLE");}
+    ~Library(){if(handle) dlclose(handle);}
+    void* symbol(const char* name) {return dlsym(handle,name);}
+#endif
+    template<class T>T get(const char* name) {auto address=symbol(name);if(!address) error("CUPTI_API_MISMATCH");return reinterpret_cast<T>(address);}
+};
+std::string digest(const std::filesystem::path& p) {
+    std::ifstream f(p,std::ios::binary);if(!f) error("CUPTI_LIBRARY_UNAVAILABLE");
+    sha256_t s{};sha256_init(&s);std::array<unsigned char,65536> buf;
+    while(f) {f.read(reinterpret_cast<char*>(buf.data()),buf.size());if(f.gcount()) sha256_update(&s,buf.data(),f.gcount());}
+    if(!f.eof() || f.bad()) error("CUPTI_LIBRARY_UNAVAILABLE");
+    unsigned char out[32];sha256_final(&s,out);std::string h;constexpr char digits[]="0123456789abcdef";
+    for(unsigned char c:out) {h+=digits[c/16];h+=digits[c%16];}return h;
+}
+#if CUPTI_API_VERSION >= 130200 && CUPTI_API_VERSION < 130300
+using KernelRecord=CUpti_ActivityKernel11;
+#elif CUPTI_API_VERSION >= 130000 && CUPTI_API_VERSION < 130100
+using KernelRecord=CUpti_ActivityKernel10;
+#else
+#error A supported CUPTI activity record decoder is required for this API
+#endif
+constexpr CUpti_ActivityKind kinds[]={CUPTI_ACTIVITY_KIND_CONCURRENT_KERNEL,CUPTI_ACTIVITY_KIND_MEMCPY,CUPTI_ACTIVITY_KIND_MEMSET};
+}
+unsigned header_api() {return CUPTI_API_VERSION;}
+U64 union_ps(std::vector<Span> spans) {
+    std::sort(spans.begin(),spans.end());
+    U64 ns=0,last=0;
+    for(auto [lo,hi]:spans) {
+        if(hi<=lo) error("PROFILE_INVALID_INTERVAL");
+        if(hi>last) {const auto delta=hi-std::max(lo,last);if(delta>UINT64_MAX-ns) error("PROFILE_INVALID_INTERVAL");ns+=delta;last=hi;}
+    }
+    if(ns>UINT64_MAX/1000) error("PROFILE_INVALID_INTERVAL");return ns*1000;
+}
+void validate_records(U64 dropped,std::uint32_t device,std::uint32_t context,std::uint32_t actual_dev,std::uint32_t actual_context) {
+    if(dropped) error("PROFILE_ACTIVITY_DROPPED");
+    if(device!=actual_dev || context!=actual_context) error("PROFILE_ACTIVITY_CONTEXT_MISMATCH");
+}
+struct Collector::Impl {
+    static std::atomic<Impl*> current;
+    Library lib;
+    decltype(&cuptiActivityGetNextRecord) next;
+    decltype(&cuptiActivityGetNumDroppedRecords) dropped;
+    decltype(&cuptiActivityFlushAll) flush;
+    decltype(&cuptiActivityDisable) disable;
+    decltype(&cuptiGetTimestamp) timestamp;
+    std::mutex mutex;
+    std::vector<Span> spans;
+    std::string failure;
+    U64 begin_timestamp=0;
+    std::uint32_t device,context=0;
+    unsigned enabled=0;
+    bool listening=false;
+    Impl(const std::filesystem::path& path,const std::string& expected,unsigned api,std::uint32_t dev,void* ctx):lib(path),
+        next(lib.get<decltype(next)>("cuptiActivityGetNextRecord")),dropped(lib.get<decltype(dropped)>("cuptiActivityGetNumDroppedRecords")),
+        flush(lib.get<decltype(flush)>("cuptiActivityFlushAll")),disable(lib.get<decltype(disable)>("cuptiActivityDisable")),
+        timestamp(lib.get<decltype(timestamp)>("cuptiGetTimestamp")),device(dev) {
+        if(!path.is_absolute() || digest(path)!=expected) error("CUPTI_LIBRARY_IDENTITY_MISMATCH");
+        auto version=lib.get<decltype(&cuptiGetVersion)>("cuptiGetVersion");
+#ifndef _WIN32
+        Dl_info loaded{};if(!dladdr(reinterpret_cast<void*>(version),&loaded) ||
+            !std::filesystem::equivalent(path,loaded.dli_fname)) error("CUPTI_LIBRARY_IDENTITY_MISMATCH");
+#endif
+        std::uint32_t runtime=0;ok(version(&runtime));
+        if(api!=CUPTI_API_VERSION || runtime!=api) error("CUPTI_API_MISMATCH");
+        ok(lib.get<decltype(&cuptiGetContextId)>("cuptiGetContextId")(static_cast<CUcontext>(ctx),&context));
+        Impl* empty=nullptr;if(!current.compare_exchange_strong(empty,this)) error("PROFILE_WINDOW_OVERLAP");
+        try {
+            ok(lib.get<decltype(&cuptiActivityRegisterCallbacks)>("cuptiActivityRegisterCallbacks")(allocate,complete));
+            auto enable=lib.get<decltype(&cuptiActivityEnable)>("cuptiActivityEnable");
+            for(auto k:kinds) {ok(enable(k));++enabled;}
+            ok(flush(0));
+        } catch(...) {release();throw;}
+    }
+    void release() {
+        while(enabled) disable(kinds[--enabled]);
+        flush(0);current.store(nullptr);
+    }
+    ~Impl() {release();}
+    static void CUPTIAPI allocate(std::uint8_t** buffer,size_t* size,size_t* maximum) {
+        *size=4*1024*1024;*maximum=0;*buffer=static_cast<std::uint8_t*>(hbflab::platform::aligned_allocate(*size,8));
+        if(!*buffer) { *size=0;if(auto* s=current.load()) {std::lock_guard<std::mutex> lock(s->mutex);s->failure="PROFILE_ACTIVITY_DROPPED";} }
+    }
+    template<class Record>void collect(const CUpti_Activity* raw) {
+        const auto* rec=reinterpret_cast<const Record*>(raw);
+        validate_records(0,device,context,rec->deviceId,rec->contextId);
+        if(rec->start<begin_timestamp || rec->end<=rec->start) error("PROFILE_INVALID_INTERVAL");
+        spans.emplace_back(U64(rec->start),U64(rec->end));
+    }
+    static void CUPTIAPI complete(CUcontext ctx,std::uint32_t stream,std::uint8_t* buffer,size_t,size_t valid) noexcept {
+        auto* s=current.load();
+        if(s) {
+            std::lock_guard<std::mutex> lock(s->mutex);
+            try {
+                CUpti_Activity* r=nullptr;CUptiResult rc;
+                while((rc=s->next(buffer,valid,&r))==CUPTI_SUCCESS) {
+                    if(!s->listening) continue;
+                    if(r->kind==kinds[0]) s->collect<KernelRecord>(r);
+                    else if(r->kind==kinds[1]) s->collect<CUpti_ActivityMemcpy6>(r);
+                    else if(r->kind==kinds[2]) s->collect<CUpti_ActivityMemset4>(r);
+                }
+                if(rc!=CUPTI_ERROR_MAX_LIMIT_REACHED) error("CUPTI_RECORD_DECODE_FAILED");
+                size_t n=0;ok(s->dropped(ctx,stream,&n));validate_records(n,s->device,s->context,s->device,s->context);
+            } catch(const std::exception& e) {s->failure=e.what();}
+        }
+        hbflab::platform::aligned_release(buffer);
+    }
+};
+std::atomic<Collector::Impl*> Collector::Impl::current{nullptr};
+Collector::Collector(const std::filesystem::path& p,const std::string& sha,unsigned api,std::uint32_t dev,void* ctx):
+    impl_(std::make_unique<Impl>(p,sha,api,dev,ctx)) {}
+Collector::~Collector()=default;
+std::uint32_t Collector::context_id() const {return impl_->context;}
+void Collector::begin() {
+    auto& s=*impl_;std::lock_guard<std::mutex> guard(s.mutex);if(s.listening) error("PROFILE_WINDOW_OVERLAP");
+    if(!s.failure.empty()) throw ActivityError(s.failure);
+    s.spans.clear();ok(s.timestamp(&s.begin_timestamp));s.listening=true;
+}
+ActivityWindow Collector::end_after_framework_sync() {
+    auto& s=*impl_;ok(s.flush(0));
+    std::lock_guard<std::mutex> guard(s.mutex);if(!s.listening) error("PROFILE_WINDOW_OVERLAP");s.listening=false;
+    if(!s.failure.empty()) throw ActivityError(s.failure);
+    return {s.spans.size(),union_ps(s.spans),0};
+}
+}

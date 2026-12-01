@@ -11,6 +11,8 @@
 #ifdef GPU_RA_PLATFORM_V2
 #include "dispatch.hpp"
 #include "scope_commands.hpp"
+#include "clock_contract.hpp"
+namespace gpu_ra::profiling {Json collector_probe(const fs::path&,const fs::path&);}
 #endif
 #include "llama.h"
 #include <cuda_runtime.h>
@@ -512,6 +514,12 @@ static int command_main(int argc,char** argv) {
             if(cmd=="plan") { std::cout<<llama_adapter::plan_command(argc,argv).dump()<<'\n';return 0; }
             if(argc==4 && cmd=="contract-test" && std::string(argv[2])=="scope") {
                 std::cout<<llama_adapter::scope_contract(fs::u8path(argv[3])).dump()<<'\n';return 0;
+            }
+            if(argc==5 && cmd=="contract-test") {
+                const std::string suite=argv[2];
+                if(suite=="clock") {std::cout<<core::region_clock_contract(fs::u8path(argv[3]),fs::u8path(argv[4])).dump()<<'\n';return 0;}
+                if(suite=="ptx-parent") {std::cout<<core::ptx_parent_contract(fs::u8path(argv[3]),fs::u8path(argv[4])).dump()<<'\n';return 0;}
+                if(suite=="collector") {std::cout<<profiling::collector_probe(fs::u8path(argv[3]),fs::u8path(argv[4])).dump()<<'\n';return 0;}
             }
             if(argc==4 && cmd=="contract-test" && std::string(argv[2])=="admission") {
                 const auto result=llama_adapter::marker_command(argv[3]);

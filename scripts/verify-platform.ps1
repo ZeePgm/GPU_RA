@@ -30,7 +30,9 @@ $out=[IO.Path]::GetFullPath($Output)
 Assert-That ($out -ceq $env:GPU_RA_RUN_DIR -and -not (Test-Path -LiteralPath $out)) 'Expected the fresh registered output directory'
 $Entry=(Resolve-Path -LiteralPath $Entry).Path
 $Manifest=(Resolve-Path -LiteralPath $Manifest).Path
-$cases=@($catalog.cases | Where-Object { $_.stage -ceq $Stage -and $Endpoint -cin $_.endpoints -and (-not $Case -or $_.id -ceq $Case) })
+$ids=@($Case -split ',' | Where-Object { $_ })
+$cases=@($catalog.cases | Where-Object { $_.stage -ceq $Stage -and $Endpoint -cin $_.endpoints -and (-not $ids.Count -or $_.id -cin $ids) })
+if ($ids.Count) {Assert-That ($ids.Count -eq $cases.Count) 'Unknown, duplicate or inapplicable case selection'}
 Assert-That ($catalog.cases.Count -eq 29 -and $cases.Count -gt 0) 'Invalid catalog, endpoint or case selection'
 [void][IO.Directory]::CreateDirectory($out)
 $receipt=[ordered]@{schema='gpu_ra.stage_receipt.v2';experiment_id=$record.experiment_id;run_id=$record.run_id;stage=$Stage;endpoint=$Endpoint;candidate_commit=$record.code_commit;catalog_sha256=Hash $catalogPath;manifest_sha256=Hash $Manifest;cases=@()}
@@ -55,7 +57,7 @@ function Invoke-Entry([string]$Name,[string[]]$Argv) {
     Invoke-Recorded $Name $pwsh (@('-NoProfile','-File',$Entry)+$Argv) -Json
 }
 $p1Helper=Join-Path $root 'tests/platform/inspect_p1.py'
-if ($Stage -ceq 'PLAT-P1') {
+if ($Stage -cin @('PLAT-P1','PLAT-P2','PLAT-P3','PLAT-P4')) {
     $caseDir=Join-Path $out 'prerequisites'
     [void][IO.Directory]::CreateDirectory($caseDir)
     $current=[ordered]@{commands=@()}
@@ -172,6 +174,18 @@ foreach ($item in $cases) {
                     $current.result=@{inventory=$inv;reference=$ref;plan_sha256=$plan.plan_sha256;tokens=$got.tokens;capabilities=$launches;
                         page_counts=@($got.epochs|ForEach-Object {$_.expected_and_served_pages});phase_wall_ns=@($got.epochs|ForEach-Object {$_.model_phase_wall_ns});
                         init_writes=$budget.initialization_write_parents;budget_sha256=Hash (Join-Path $resDir 'initialization-budget.json');kv_sha256=Hash (Join-Path $resDir 'kv.bin')}
+                }
+                'PLAT-P2-CLOCK' {
+                    $current.result=Invoke-Entry 'region-clock' @('contract-test','clock',$catalogPath,'configs/platform-v1/region.ini')
+                    Assert-That ($current.result.status -ceq 'passed' -and $current.result.C04.Count -eq 7) 'Incomplete clock fixture evidence'
+                }
+                'PLAT-P2-COLLECTOR' {
+                    $cupti=(Get-Item -LiteralPath (Join-Path $local.cuda_root 'lib64/libcupti.so')).ResolveLinkTarget($true).FullName
+                    $current.result=Invoke-Entry 'collector' @('contract-test','collector',$catalogPath,$cupti)
+                    $collectorPath=Join-Path $local.build_root 'ptx-native/bin/libgpu-ra-activity.so'
+                    Invoke-Recorded 'dependencies' 'ldd' @($collectorPath)
+                    $libs=Get-Content -Raw -LiteralPath (Join-Path $caseDir 'dependencies.stdout')
+                    Assert-That ($libs -notmatch 'lib(cudart|torch|llama)' -and $current.result.negative_cases.Count -eq 4) 'Collector dependencies or refusal coverage differ'
                 }
                 default { $current.state='not_run';$current.reason='No implemented route for the requested case in this candidate' }
             }

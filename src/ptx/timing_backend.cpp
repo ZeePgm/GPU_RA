@@ -393,6 +393,20 @@ struct TimingBackend::Impl {
                         [](const auto &p) { return p.second->done(); }),
             "unfinished parent with no progress");
   }
+  void wait_target(const std::shared_ptr<Parent>& parent) {
+    require(options.target_parent_yield && !poisoned && parents.size()==1,"target parent state mismatch");
+    require(parent->arrival==now(),"TARGET_ARRIVAL_MISMATCH");
+    if(session->accepts_at_floor()) pump(false);
+    else if(session->can_resume_feedback()) session->resume_feedback([this]{pump(true);});
+    else throw std::runtime_error("TARGET_ADMISSION_FLOOR_CLOSED");
+    while(!parent->done()) {
+      const auto r=session->advance_until_yield();
+      report(r);
+      if(logical_failure || parent->result.status!=Status::Ok) throw std::runtime_error("target parent failed");
+      if(!parent->done() && !r.feedback_yield && !r.next_event) throw std::runtime_error("target parent stalled");
+    }
+    require(parent->result.end_ps==now() && session->can_resume_feedback(),"TARGET_FRONTIER_OVERRUN");
+  }
 };
 TimingBackend::TimingBackend(BackendOptions o)
     : impl_(std::make_unique<Impl>(o)) {}
@@ -449,7 +463,7 @@ std::uint64_t TimingBackend::reserve(std::uint64_t bytes) {
       s.contents.push_back({});
       s.initialized.push_back(true);
       s.parents.emplace(1, p);
-      s.wait();
+      if(s.options.target_parent_yield) s.wait_target(p); else s.wait();
       s.parents.clear();
     }
     s.allocated += bytes;
@@ -458,6 +472,47 @@ std::uint64_t TimingBackend::reserve(std::uint64_t bytes) {
     throw;
   }
   return base;
+}
+TargetFrontier TimingBackend::target_frontier() const {
+  auto& s=*impl_;
+  require(s.options.target_parent_yield && !s.poisoned,"target frontier unavailable");
+  const auto next=s.session->next_event_time();
+  return {s.now(),s.session->executed_events(),next?std::optional<std::uint64_t>(next->value):std::nullopt,
+          s.session->accepts_at_floor(),s.session->can_resume_feedback(),
+          s.session->host().activity().drained(),s.session->device().activity().drained()};
+}
+ReadResult TimingBackend::target_read(std::uint64_t id,std::uint64_t offered,std::uint64_t logical,std::uint32_t bytes) {
+  auto& s=*impl_;
+  require(s.options.target_parent_yield && !s.stats.input_closed && !s.poisoned && !s.streaming &&
+          s.parents.empty() && s.globals.empty() && id,"target read state mismatch");
+  require(offered==s.now() && offered!=UINT64_MAX,"TARGET_ARRIVAL_MISMATCH");
+  const TimedRead input{offered,{{logical,bytes}}};
+  require(s.valid(input) && bytes==4096 && logical%4096==0,"invalid target page");
+  s.limits("target_read");
+  auto p=s.make_read(input);s.parents.emplace(id,p);
+  try {s.wait_target(p);} catch(...) {s.poisoned=true;throw;}
+  const auto result=p->result;s.parents.clear();return result;
+}
+void TimingBackend::advance_target_compute_to(std::uint64_t frontier) {
+  auto& s=*impl_;
+  require(s.options.target_parent_yield && !s.poisoned && !s.streaming && !s.stats.input_closed &&
+          s.parents.empty() && s.globals.empty(),"target compute state mismatch");
+  require(frontier!=UINT64_MAX && frontier>=s.now(),"TARGET_TICK_REGRESSION");
+  while(s.now()<frontier) {
+    const auto r=s.session->advance_before(Tick{frontier});s.report(r);
+    require(s.now()<=frontier && (s.now()==frontier || r.feedback_yield),"TARGET_FRONTIER_OVERRUN");
+  }
+}
+void TimingBackend::finish_target() {
+  auto& s=*impl_;
+  require(s.options.target_parent_yield && !s.poisoned && !s.streaming && !s.stats.input_closed &&
+          s.parents.empty() && s.globals.empty(),"target finish has pending work");
+  s.limits("finish_tail");s.session->close_input();
+  auto r=s.session->run_to_completion();s.report(r);
+  while(r.feedback_yield) { r=s.session->run_to_completion();s.report(r); }
+  require(r.run.status==RunStatus::Completed && r.run.workload_success && r.run.host.drained() && r.run.device.drained(),
+          "target terminal drain failed");
+  s.stats.input_closed=true;s.close_interval("completed");
 }
 std::vector<ReadResult>
 TimingBackend::read_batch(const std::vector<TimedRead> &inputs) {
