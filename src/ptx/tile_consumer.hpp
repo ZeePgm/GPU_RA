@@ -33,4 +33,6 @@ struct TileBinding {
     ~TileBinding();
 };
 core::Json tile_probe(int argc,char** argv);
+struct TileProducts {core::Json identity,map;core::U64 site;};
+TileProducts resolve_tile_products(const std::filesystem::path& cupti,const core::Json& workload);
 }

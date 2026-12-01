@@ -4,7 +4,7 @@
 #include "sha256.hpp"
 #include <cuda.h>
 #include <cuda_fp16.h>
-#include <cuda_runtime_api.h>
+#include <cuda_runtime.h>
 #include <algorithm>
 #include <cstring>
 
@@ -52,8 +52,8 @@ struct Inputs {
         return hbflab::sha256(std::string_view(reinterpret_cast<const char*>(result.data()),result.size()*4));
     }
 };
-struct Products {J identity,map;U site;};
-Products products(const fs::path& cupti,const J& fixture) {
+}
+TileProducts resolve_tile_products(const fs::path& cupti,const J& fixture) {
     const auto exe=loaded_module(),root=exe.parent_path().parent_path().parent_path();
 #ifdef _WIN32
     const std::string cuda="ggml-cuda.dll",collector="gpu-ra-activity.dll";
@@ -97,13 +97,12 @@ Products products(const fs::path& cupti,const J& fixture) {
         {"runtime",std::to_string(runtime)},{"tf32","0"},{"pdl",false},{"segmentation",profile},{"arithmetic","scalar_f16_f32"}};
     return {id,gate,core::number(gate.at("site"))};
 }
-}
 core::Json tile_probe(int argc,char** argv) {
     require(argc>=7 && argc<=10,"tile-plan/calibrate/run/fault CATALOG MEDIA CUPTI NEW_DIR [PLAN or TABLE] [TABLE] [HOLD]");
     const std::string cmd=argv[2];const fs::path catalog=fs::u8path(argv[3]),media=fs::u8path(argv[4]),cupti=fs::canonical(fs::u8path(argv[5])),out=fs::u8path(argv[6]);
     new_directory(out);
     const J f=read_json(catalog).at("fixtures").at("PTX_TILE_PROFILE_V1");
-    const auto pair=products(cupti,f);const auto compatible=core::hash(pair.identity);
+    const auto pair=resolve_tile_products(cupti,f);const auto compatible=core::hash(pair.identity);
     Inputs input(f);
     TileConsumer c;c.storage="fixture-embedding";c.valid=input.valid;c.schedule("1",input.columns,2*input.columns,input.tokens);
     const auto count=std::to_string(c.plan.size());assert_same(count,f.at("expected_derived").at("tiles"));

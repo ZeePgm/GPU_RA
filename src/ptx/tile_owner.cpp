@@ -1,7 +1,7 @@
 #include "tile_owner.hpp"
 #include "tile_gate.hpp"
 #include "media_backend.hpp"
-#include <cuda_runtime_api.h>
+#include <cuda_runtime.h>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
