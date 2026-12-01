@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p2-tile-probe-002",
+  "version": "v1",
+  "code_commit": "f54cdd9bec35e5c49845df63cf062ba52b4c7fec",
+  "code_tree": "314a78bc29a39f097cde0f1af5e70e72f011e779",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "All three selected cases passed. The repaired compiler argument map allowed the native and gated 192-single-warp-tile probe to run on SM89. Base and delayed publication retained identical complete conversion output and target clock, with two physical page requests and successful negative admission/fault fixtures.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p2-tile-probe-002/manifest.json",
+  "manifest_sha256": "788389b43908848531ddcb33ef29621c2fdf02652205dc1424e8300cfe2517ed",
+  "created_utc": "2026-12-01T16:47:00.307205+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
