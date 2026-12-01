@@ -1,12 +1,12 @@
 param([Parameter(Mandatory)][string]$Destination,[Parameter(Mandatory)][string]$CudaRoot,
-      [string]$Ptx,[string]$PtxDetail,[string]$Matrix,[string]$Publish,[string]$PtxNative)
+      [string]$Ptx,[string]$PtxDetail,[string]$Matrix,[string]$Publish,[string]$PtxNative,[string]$ScopedNative,[string]$ScopedTarget)
 $ErrorActionPreference='Stop'
 $cuda=(Resolve-Path -LiteralPath $CudaRoot).Path
 $runtime=@('bin','bin/x64','lib','lib64','lib/x64','targets/x86_64-linux/lib','extras/CUPTI/lib64','extras/CUPTI/lib/x64' | ForEach-Object { Join-Path $cuda $_ } | Where-Object {Test-Path -LiteralPath $_})
 $env:PATH=(@($runtime)+$env:PATH) -join [IO.Path]::PathSeparator
 $libraryFilter=if($IsWindows){'*.dll'}else{'lib*.so*'}
 $entries=[ordered]@{}
-foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),@('publish',$Publish),@('ptx-native',$PtxNative))){
+foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),@('publish',$Publish),@('ptx-native',$PtxNative),@('scoped-native',$ScopedNative),@('scoped-target',$ScopedTarget))){
  $slot,$file=$pair
  if(!$file){continue}
  $binary=(Resolve-Path -LiteralPath $file).Path
@@ -15,7 +15,7 @@ foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),
  $raw=& $binary capabilities
  if($LASTEXITCODE){throw "Cannot query $binary"}
  $cap=($raw -join [Environment]::NewLine) | ConvertFrom-Json -AsHashtable
- $expected=if($slot -in @('ptx-access','ptx-native')){'ptx'}else{$slot}
+ $expected=if($slot -in @('ptx-access','ptx-native')){'ptx'}elseif($slot -in @('scoped-native','scoped-target')){'scoped-model'}else{$slot}
  if($cap.method -ne $expected){throw "Wrong adapter for $slot"}
  if($slot -eq 'ptx' -and $cap.variant -ne 'result'){throw 'PTX default requires the result device variant'}
  if($slot -eq 'ptx-access' -and $cap.variant -ne 'detail'){throw 'PTX access requires a detailed device variant'}

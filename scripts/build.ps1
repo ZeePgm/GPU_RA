@@ -69,4 +69,8 @@ $registry = @{
 }
 if ($WithAccessTrace) { $registry.PtxDetail = Join-Path $build "detail/bin/gpu-ra-ptx$ext" }
 if ($PlatformV2) { $registry.PtxNative = Join-Path $build "ptx-native/bin/gpu-ra-ptx$ext" }
+if ($PlatformTiles) {
+    $registry.ScopedNative = Join-Path $build "ptx-native/bin/gpu-ra-scoped-model$ext"
+    $registry.ScopedTarget = Join-Path $build "result/bin/gpu-ra-scoped-model$ext"
+}
 & (Join-Path $PSScriptRoot 'configure.ps1') @registry

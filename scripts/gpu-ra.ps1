@@ -26,7 +26,20 @@ try {
     exit 0
  }
  if($values.Count -eq 0){throw 'Use gpu-ra capabilities, check-protocol, run or replay'}
- if($values[0] -in @('inventory','native-audit') -or ($values[0] -eq 'contract-test' -and $values[1] -in @('collector','tile-calibrate'))){
+ $scopedPlan=$null
+ $scopedCase=$null
+ if($values[0] -in @('native-audit','plan','calibrate','run-plan')) {
+    $caseFile=Option '--case' ''
+    $planFile=Option '--plan' ''
+    if($caseFile){$scopedCase=Get-Content -Raw -Encoding utf8 -LiteralPath $caseFile|ConvertFrom-Json -AsHashtable}
+    if($planFile){
+        $scopedPlan=Get-Content -Raw -Encoding utf8 -LiteralPath $planFile|ConvertFrom-Json -AsHashtable -Depth 100
+        if($scopedPlan.schema -ceq 'gpu_ra.target_model_plan.v1'){$scopedCase=$scopedPlan.case}
+    }
+ }
+ if($null -ne $scopedCase -and $scopedCase.clock_mode -in @('serialized_target_v1','ptx_serial_tile_target_v1')) {
+    $slot=if($values[0] -ceq 'run-plan' -and $scopedCase.adapter -ceq 'ptx'){'scoped-target'}else{'scoped-native'}
+ }elseif($values[0] -in @('inventory','native-audit') -or ($values[0] -eq 'contract-test' -and $values[1] -in @('collector','tile-calibrate'))){
     $slot='ptx-native'
  }elseif($values[0] -in @('check-protocol','contract-test','plan','run-plan')){
     $slot='ptx'

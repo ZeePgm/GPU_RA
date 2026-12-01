@@ -1,6 +1,7 @@
 #include "tile_owner.hpp"
 #include "tile_gate.hpp"
 #include "media_backend.hpp"
+#include "budget_log.hpp"
 #include <cuda_runtime.h>
 #include <atomic>
 #include <chrono>
@@ -46,6 +47,7 @@ struct TileOwner::Impl {
     std::thread worker;
     std::exception_ptr failure;
     std::unique_ptr<hbflab::TimingBackend> backend;
+    std::unique_ptr<BudgetLog> budget;
     std::unique_ptr<core::TargetClock> clock;
     const U64 address,bytes,logical,site,hold;
     std::string storage,key,mutation;
@@ -112,7 +114,7 @@ struct TileOwner::Impl {
         }
         clock->publish(key);publish();
     }
-    void initialize(page_service::PlatformConfig cfg,std::vector<core::CostRow> rows) {
+    void initialize(page_service::PlatformConfig cfg,std::vector<core::CostRow> rows,const std::filesystem::path& evidence) {
         if(!address || !bytes || (hold && hold!=20000000)) core::fail("UNSUPPORTED_PTX_TARGET_EXECUTION",3);
         checked(cudaHostAlloc(&gate,sizeof(*gate),cudaHostAllocMapped));*gate={};
         void* device=nullptr;checked(cudaHostGetDevicePointer(&device,gate,0));
@@ -121,8 +123,10 @@ struct TileOwner::Impl {
         worker=std::thread([this]{loop();});
         call([&] {
             checked(cudaSetDevice(0));
+            if(!evidence.empty()) budget=std::make_unique<BudgetLog>(evidence,std::vector<page_service::RangeSpec>{{reinterpret_cast<const void*>(address),bytes,logical,0}});
             auto opts=backend_options(cfg);opts.target_parent_yield=true;
             opts.budget_observer=[this](const hbflab::BudgetInterval& i) {
+                if(budget) budget->observe(i);
                 if(i.status!="completed" || i.end>i.ceiling || i.peak_events>100000 || i.peak_rounds>100000)
                     core::fail("BACKEND_BUDGET_FAILURE",6);
                 peak_events=std::max<U64>(peak_events,i.peak_events);peak_rounds=std::max<U64>(peak_rounds,i.peak_rounds);
@@ -152,8 +156,8 @@ struct TileOwner::Impl {
     }
 };
 TileOwner::TileOwner(const void* b,U64 n,U64 logical,std::string id,page_service::PlatformConfig cfg,
-                     std::vector<core::CostRow> rows,U64 site,U64 hold,bool probe):
-    s_(std::make_unique<Impl>(b,n,logical,std::move(id),site,hold,probe)) {s_->initialize(cfg,std::move(rows));}
+                     std::vector<core::CostRow> rows,U64 site,U64 hold,bool probe,std::filesystem::path evidence):
+    s_(std::make_unique<Impl>(b,n,logical,std::move(id),site,hold,probe)) {s_->initialize(cfg,std::move(rows),evidence);}
 TileOwner::~TileOwner()=default;
 void TileOwner::begin(U64 e){auto& s=*s_;s.call([&]{s.clock->begin(e);s.epoch=e;});}
 void TileOwner::compute(const std::string& row){auto& s=*s_;s.call([&]{s.clock->compute(row);});}

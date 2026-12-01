@@ -4,8 +4,9 @@
 namespace gpu_ra::llama_adapter {
 using core::Json;
 using core::U64;
-Dispatch::Dispatch(const core::Inventory& inventory,std::set<size_t> selection,bool passthrough):
-    inventory_(inventory),selected_(std::move(selection)),passthrough_(passthrough) {
+Dispatch::Dispatch(const core::Inventory& inventory,std::set<size_t> selection,bool passthrough,bool tile_target,
+                   std::function<bool(const std::string&)> ready):
+    inventory_(inventory),selected_(std::move(selection)),passthrough_(passthrough),tile_target_(tile_target),region_ready_(std::move(ready)) {
     if(gpu_ra_bind_dispatch(callback,this)) core::fail("CONCURRENT_FRAMEWORK_SESSION",6);
 }
 Dispatch::~Dispatch() { gpu_ra_bind_dispatch(nullptr,nullptr); }
@@ -51,6 +52,7 @@ void Dispatch::visit(const gpu_ra_dispatch& e) {
             const auto* weight=in?lookup(in->data,ggml_nbytes(in)):nullptr;
             if(!weight || view) continue;
             storage_=weight->id;
+            if(tile_target_ && (slot!=0 || node->op!=GGML_OP_GET_ROWS)) core::fail("CLOCK_SCOPE_UNSUPPORTED",3);
             record("route",path_,weight,node,ggml_nbytes(in));
             if(!passthrough_ && (path_!="CUDA0" ||
                  !((slot==0 && (node->op==GGML_OP_MUL_MAT || node->op==GGML_OP_GET_ROWS)) ||
@@ -72,6 +74,11 @@ void Dispatch::visit(const gpu_ra_dispatch& e) {
         if(!s && !original && it==derived_.end()) return;
         if(original) storage_=original->id;
         if(!passthrough_) {
+            if(s && region_ready_) {
+                if(!region_ready_(s->id) || (path_!="cublasSgemm" && path_!="cublasGemmEx"))
+                    core::fail("UNKNOWN_SELECTED_DISPATCH",3);
+                pending_.insert(s->id);record("library",path_,s,node,e.bytes);return;
+            }
             if(s) core::admit_raw(s->views.front().dtype,"opaque");
             if(!original || it==derived_.end()) core::fail("MISSING_CONVERSION_PRODUCER",3);
             core::admit_derived(it->second,original->generation,epoch_,reinterpret_cast<uintptr_t>(e.stream));
@@ -90,7 +97,12 @@ void Dispatch::visit(const gpu_ra_dispatch& e) {
             core::fail("MISSING_CONVERSION_PRODUCER",3);
         derived_[e.output]={s->id,s->generation,epoch_,reinterpret_cast<uintptr_t>(e.stream),true,false};
     } else if(stage_=="launch") {
-        if(!passthrough_) core::admit_raw(s->views.front().dtype,path_);
+        if(!passthrough_) {
+            if(region_ready_ && !region_ready_(s->id)) core::fail("UNAUTHORIZED_STORAGE_READ",3);
+            if(tile_target_) {
+                if(path_!="llama.getrows_f16_serial_tile.v1" || s->views.front().dtype!="f16") core::fail("CLOCK_SCOPE_UNSUPPORTED",3);
+            }else core::admit_raw(s->views.front().dtype,path_);
+        }
         if(path_=="llama.convert_f16_f32.v1") conversions_[s->id]=core::add(conversions_[s->id],e.bytes);
         pending_.insert(s->id);
     } else if(!passthrough_ && (stage_=="copy" || stage_!="select" ||

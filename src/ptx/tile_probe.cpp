@@ -72,7 +72,12 @@ TileProducts resolve_tile_products(const fs::path& cupti,const J& fixture) {
     const J m=read_json(manifest);J gate;
     for(const auto& site:m.at("sites")) if(site.contains("tile_gate")) {
         if(!gate.is_null() || site.at("width")!=2) core::fail("GATE_MAP_MISMATCH",5);
-        gate={{"entry",site.at("entry")},{"site",std::to_string(site.at("site").get<U>())},{"width","2"},{"binding",site.at("tile_gate")}};
+        auto roles=site.at("tile_gate");
+        for(const auto& arg:std::array<std::pair<const char*,U>,3>{{{"source_parameter",0},{"index_parameter",1},{"output_parameter",2}}}) {
+            if(!roles.at(arg.first).is_number_unsigned() || roles.at(arg.first)!=arg.second) core::fail("GATE_MAP_MISMATCH",5);
+            roles[arg.first]=std::to_string(arg.second);
+        }
+        gate={{"entry",site.at("entry")},{"site",std::to_string(site.at("site").get<U>())},{"width","2"},{"binding",roles}};
     }
     if(gate.is_null()) core::fail("GATE_MAP_MISMATCH",5);
     core::require_ready_only(gate.at("binding").at("policy"));
@@ -157,7 +162,7 @@ core::Json tile_probe(int argc,char** argv) {
     const J cfg=read_json(media);page_service::PlatformConfig config{cfg.at("pages_per_block"),cfg.at("blocks_per_bank"),cfg.at("max_events_per_batch")};
     const std::string mutation=cmd=="tile-fault"?argv[9]:"";
     const U hold=mutation.empty()?core::number(std::string(argv[9])):0;
-    TileOwner owner(input.data,input.valid,0,c.storage,config,std::move(rows),pair.site,hold,true);
+    TileOwner owner(input.data,input.valid,0,c.storage,config,std::move(rows),pair.site,hold,true,out);
     c.owner=&owner;TileBinding binding(c);owner.begin(1);
     const std::int32_t sentinel=static_cast<std::int32_t>(input.valid/2/input.columns);
     if(mutation=="changed_index_escapes_selected_range") c.after_arm=[&](GpuRaGetRows& call) {

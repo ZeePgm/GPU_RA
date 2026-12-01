@@ -16,6 +16,9 @@
 #include <string_view>
 
 #include "model_tensor.hpp"
+#ifdef GPU_RA_SCOPED_MODEL
+#include "inventory.hpp"
+#endif
 
 namespace gpu_ra {
 using Clock=std::chrono::steady_clock;
@@ -38,6 +41,11 @@ struct Arguments {
     unsigned maximum=0,chunk=256;
     uint64_t budget=UINT64_MAX;
     bool native=false;
+#ifdef GPU_RA_SCOPED_MODEL
+    Json case_definition;
+    Json expected_numerics;
+    std::function<void(int,const std::vector<llama_token>&)> schedule;
+#endif
 };
 inline uint64_t positive(const std::string& text,uint64_t maximum) {
     require(!text.empty() && text.find_first_not_of("0123456789")==std::string::npos,"expected a positive integer");
@@ -82,6 +90,23 @@ struct Weights {
     std::vector<const ggml_tensor*> tensors;
     Json layout=Json::array();
     std::map<const ggml_tensor*,size_t> index;
+#ifdef GPU_RA_SCOPED_MODEL
+    std::unique_ptr<llama_adapter::LoadedInventory> inventory;
+    std::set<size_t> selected;
+    Weights(llama_model* model,const fs::path& file,const std::string& sha,const Json& scope):
+        inventory(std::make_unique<llama_adapter::LoadedInventory>(llama_adapter::enumerate(model,file,sha))) {
+        selected=inventory->inventory.select(scope.at("include_names").get<std::vector<std::string>>(),
+                    scope.at("exclude_names").get<std::vector<std::string>>());
+        for(auto idx:selected) {
+            const auto& s=inventory->inventory.storages().at(idx);
+            const auto i=layout.size();
+            layout.push_back({{"tensor",s.key},{"region_id",s.id},{"source_offset",0},{"source_bytes",s.valid},
+                {"valid_bytes",s.valid},{"registered_bytes",core::align(s.valid,64)},{"global_base",s.logical},{"generation",s.generation}});
+            for(const auto& [t,name]:inventory->tensors) for(const auto& v:s.views)
+                if(v.name==name) {index.emplace(t,i);tensors.push_back(t);}
+        }
+    }
+#endif
     explicit Weights(llama_model* model) {
         for(auto kind:{"gate","up","down"}) {
             std::string name="blk.10.ffn_"+std::string(kind)+".weight";
@@ -107,7 +132,16 @@ struct Model {
     Json effective;
     double load_ms=0;
     Model(const Arguments& options,const std::string& method):o(options) {
-        require(file_sha256(o.model)==qwen_sha,"supported checkpoint is Qwen3-0.6B F16 with the published SHA-256");
+        const auto model_digest=file_sha256(o.model);
+#ifdef GPU_RA_SCOPED_MODEL
+        require(model_digest==o.case_definition.at("model").at("sha256"),"model SHA differs from the frozen case");
+        require(std::getenv("NVIDIA_TF32_OVERRIDE") && std::string(std::getenv("NVIDIA_TF32_OVERRIDE"))=="0","requires TF32=0 at process entry");
+        hbflab::platform::set_environment("GPU_RA_TOKEN_INPUT_ONLY","1");
+        hbflab::platform::set_environment("LLAMA_GRAPH_REUSE_DISABLE","1");
+        hbflab::platform::set_environment("GPU_RA_TILE_PROJECTIONS",o.native?"native":"timed");
+#else
+        require(model_digest==qwen_sha,"supported checkpoint is Qwen3-0.6B F16 with the published SHA-256");
+#endif
         hbflab::platform::set_environment("GGML_CUDA_DISABLE_FUSION","1");
         hbflab::platform::set_environment("GGML_CUDA_DISABLE_GRAPHS","1");
         hbflab::platform::set_environment("GGML_CUDA_CUBLAS_COMPUTE_TYPE","f32");
@@ -117,17 +151,30 @@ struct Model {
         int driver=0,runtime=0; cuda_check(cudaDriverGetVersion(&driver)); cuda_check(cudaRuntimeGetVersion(&runtime));
         llama_backend_init(); auto start=Clock::now();
         auto mp=llama_model_default_params(); mp.n_gpu_layers=999; mp.split_mode=LLAMA_SPLIT_MODE_NONE; mp.main_gpu=0;
+#ifdef GPU_RA_SCOPED_MODEL
+        auto* gpu=ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_GPU);require(gpu,"GPU backend unavailable");
+        llama_model_tensor_buft_override overrides[]={{"^token_embd\\.weight$",ggml_backend_dev_buffer_type(gpu)},{nullptr,nullptr}};
+        mp.tensor_buft_overrides=overrides;
+#endif
         model.reset(llama_model_load_from_file(o.model.u8string().c_str(),mp)); require(bool(model),"model loading failed");
-        load_ms=elapsed(start); weights=std::make_unique<Weights>(model.get()); vocab=llama_model_get_vocab(model.get());
+        load_ms=elapsed(start);vocab=llama_model_get_vocab(model.get());
+#ifdef GPU_RA_SCOPED_MODEL
+        weights=std::make_unique<Weights>(model.get(),o.model,model_digest,o.case_definition.at("scope"));
+#else
+        weights=std::make_unique<Weights>(model.get());
+#endif
         int n=-llama_tokenize(vocab,o.prompt.data(),int(o.prompt.size()),nullptr,0,true,true);
         require(n>0 && n<=256 && n+o.maximum-1<=512,"single prefill <=256 and context <=512 required");
         ids.resize(n); require(llama_tokenize(vocab,o.prompt.data(),int(o.prompt.size()),ids.data(),n,true,true)==n,"tokenization failed");
-        effective={{"method",method},{"mode",o.mode},{"native_reference",o.native},{"model_sha256",qwen_sha},
+        effective={{"method",method},{"mode",o.mode},{"native_reference",o.native},{"model_sha256",model_digest},
             {"prompt_sha256",digest(o.prompt)},{"media_sha256",file_sha256(o.media)},{"max_new_tokens",o.maximum},
             {"adapter_sha256",file_sha256(loaded_module())},{"llama_sha256",file_sha256(loaded_module(Module::llama))},
             {"ggml_cuda_sha256",file_sha256(loaded_module(Module::cuda))},{"device",prop.name},
             {"driver_api",driver},{"runtime",runtime},{"kv","native F16"},{"data","layer 10 full FFN gate/up/down, original CUDA0 allocations"}};
-        new_directory(o.output); new_directory(o.verify);
+#ifdef GPU_RA_SCOPED_MODEL
+        effective["data"]="selected original CUDA0 weight storages from runtime inventory";
+#endif
+        new_directory(o.output); if(o.verify!=o.output) new_directory(o.verify);
     }
     ~Model(){weights.reset();model.reset();llama_backend_free();}
     using Boundary=std::function<void(int,bool)>;
@@ -144,16 +191,25 @@ struct Model {
         Json logits_hashes=Json::array();
 #endif
         for(unsigned i=0;i<o.maximum;++i) {
+#ifdef GPU_RA_SCOPED_MODEL
+            if(o.schedule) o.schedule(i,input);
+#endif
             llama_batch_ext_clear(batch.get());
             for(auto t:input){auto row=llama_batch_ext_add_token(batch.get(),0,t);require(row>=0 && llama_batch_ext_set_pos(batch.get(),row,&position),"invalid position");++position;}
             require(llama_batch_ext_set_output_logits(batch.get(),int(input.size())-1,true),"logits selection failed");
-            auto start=Clock::now(); boundary(i,true);
+            boundary(i,true);auto start=Clock::now();
             require(!llama_process(ctx.get(),LLAMA_PROCESS_TYPE_DECODE,batch.get()),"model execution failed");
-            llama_synchronize(ctx.get()); boundary(i,false); double wall=elapsed(start);
+            llama_synchronize(ctx.get());
+            const auto wall_ns=std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-start).count();
+            double wall=elapsed(start);boundary(i,false);
             auto* l=llama_get_logits_ith(ctx.get(),-1); const int n=llama_vocab_n_tokens(vocab);
             require(l && std::all_of(l,l+n,[](float f){return std::isfinite(f);}),"missing or non-finite logits");
 #ifdef GPU_RA_MATRIX_PROFILE
             logits_hashes.push_back(digest(std::string_view(reinterpret_cast<const char*>(l),size_t(n)*sizeof(float))));
+#ifdef GPU_RA_SCOPED_MODEL
+            if(!o.expected_numerics.is_null() && logits_hashes.back()!=o.expected_numerics.at("logits_sha256").at(i))
+                core::fail("LOGITS_OR_TOKEN_MISMATCH",7);
+#endif
 #endif
             if(witness && !o.verify.empty()) {
                 std::ofstream f(o.verify/("logits-"+std::to_string(i)+".f32"),std::ios::binary);
@@ -163,7 +219,14 @@ struct Model {
             auto memory=llama_get_memory(ctx.get()); require(llama_memory_seq_pos_min(memory,0)==0 &&
                 llama_memory_seq_pos_max(memory,0)==position-1,"invalid KV lifetime");
             epochs.push_back({{"epoch",i},{"input_count",input.size()},{"model_call_and_sync_ms",wall}});
+#ifdef GPU_RA_SCOPED_MODEL
+            epochs.back()["model_phase_wall_ns"]=std::to_string(wall_ns);
+            if(!o.expected_numerics.is_null() && std::to_string(token)!=o.expected_numerics.at("tokens").at(i))
+                core::fail("LOGITS_OR_TOKEN_MISMATCH",7);
+            input={token};
+#else
             if(llama_vocab_is_eog(vocab,token)){stop="eos";break;} input={token};
+#endif
         }
         Json result={{"vocab_size",llama_vocab_n_tokens(vocab)},{"prompt_tokens",ids},{"tokens",tokens},{"stop",stop},{"epochs",epochs}};
 #ifdef GPU_RA_MATRIX_PROFILE

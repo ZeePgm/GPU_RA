@@ -32,12 +32,12 @@ bool gpu_ra_serial_rows(const half* source,const int32_t* indices,float* destina
     if(overlaps(source,call.storage_bytes,indices,call.count*4) ||
        overlaps(destination,nb1*call.count,source,call.storage_bytes) || overlaps(destination,nb1*call.count,indices,call.count*4))
         throw gpu_ra_rejected{};
-    emit(GpuRaTileEvent::Enter);
     // Confirm the actual device token upload before arming any tile.
     std::vector<int32_t> actual(call.count);
     checked(cudaMemcpyAsync(actual.data(),indices,actual.size()*sizeof(int32_t),cudaMemcpyDeviceToHost,stream));
     checked(cudaStreamSynchronize(stream));
     if(!std::equal(actual.begin(),actual.end(),call.expected_indices)) throw gpu_ra_rejected{};
+    emit(GpuRaTileEvent::Enter);
     const auto one=init_fastdiv_values(1);
     const ggml_cuda_kernel_launch_params params={dim3(1,1,1),dim3(32,1,1),0,stream};
     for(uint64_t t=0;t<call.count;++t) {
