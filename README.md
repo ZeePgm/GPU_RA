@@ -1,68 +1,99 @@
-# GPU_RA · GPU 推理中的 HBF 权重读取
+# GPU_RA
 
-GPU_RA 用真实 GPU 执行语言模型，研究 HBF 访存如何影响推理。主分支实现 FFN 权重的同步读取。llama.cpp 在 CUDA 上计算 Qwen3，每次使用选定的 gate、up 或 down 矩阵前，由 HBF-EventLab 模拟整块权重读取。所有子请求完成后，调用方放行对应的矩阵乘法。权重值和原生 F16 KV 均由 GPU 持有。
+[简体中文](README.zh-CN.md)
 
-## 能研究什么
+**GPU_RA is a companion project built on HBF-EventLab. It brings High Bandwidth Flash (HBF) access timing into large language model inference on a real GPU.** HBF-EventLab simulates each read from admission through scheduling to completion. GPU_RA runs the model with llama.cpp and connects those completion events to the CUDA operations that consume the weights. This lets you trace which weights an inference request reads and which computations wait for those reads. [HBF-EventLab upstream repository](https://github.com/sjtu-epcc/HBF-EventLab)
 
-运行器先用 CUPTI 采集原生 GPU 的 kernel、memcpy 和 memset 活动，把每个计算区间内的活动时间合并为计算表。HBF 路径复用这张表，再加入各权重读取的等待时间。比较不同覆盖范围时，可以同时查看每步的读取量、模型首 token 延迟（TTFT）和后续 token 平均间隔（TPOT）。
+## How GPU_RA connects to inference
 
-| 权重覆盖 | Qwen3-0.6B 层号 | 每步读取 | 命令参数 |
-|---|---|---:|---|
-| 单层 | 10 | 3 个矩阵，18 MiB | `--coverage single-layer` |
-| 四层 | 0、10、20、27 | 12 个矩阵，72 MiB | `--coverage four-layers` |
-| 全部 28 层 | 0 至 27 | 84 个矩阵，504 MiB | `--coverage all-layers` |
+The default adapter rewrites the PTX of CUDA kernels at compile time. During inference, the first load from a registered 4 KiB weight page triggers an HBF read and waits for it to complete. Subsequent loads from that page reuse the completion within the same prefill or decode step. Weights stay in their original GPU allocations, and the KV cache uses native F16.
 
-四层和全层运行均先建立同批单层原生参考。省略覆盖参数会依次运行三种规模。若研究 CUDA 权重读取与发布，或权重读与分页 KV 读写的相互影响，分别参见只读路径和联合路径。[版本导航](VERSION_MAP.md)
+| Adapter | When computation resumes | Current coverage | Implementation and media config |
+| --- | --- | --- | --- |
+| **PTX page access** `ptx` | The kernel proceeds with the load once the first read of its weight page completes. | All 311 weight tensors in the supported Qwen3 graph, across type conversion, matrix-vector multiplication, broadcasting and row gathering. | [Page service](src/ptx/page_service.cu) · [ptx.json](configs/ptx.json) |
+| **Whole-matrix read gate** `matrix` | A matrix multiplication can start once all 4 KiB subrequests for its weight matrix have completed. | The gate, up and down projections in feed-forward layer 10. | [Matrix gate](src/matrix/gate.hpp) · [matrix.ini](configs/matrix.ini) |
+| **Read-only weight publication** `publish` | CUDA reads the weights in 512-byte units, assembles the matrix and writes it back to its original GPU allocation before the consumer runs. | The same three projections, with byte-for-byte verification of each published matrix. | [Publication adapter](src/publish/publish.cpp) · [publish.json](configs/publish.json) |
 
-## 依赖与构建
+## Quick start
 
-已验证环境为 Windows x64、Visual Studio 2022 C++ Build Tools、CMake/Ninja、Python 3.12、CUDA 13.0（含 CUPTI 和 cuBLAS）以及 RTX 5070。下列命令从仓库根目录执行。`$env:CUDA_PATH` 指向 CUDA 工具链，默认编译目标为 SM 120a。首次构建使用新的 `build-reproduction/` 目录。
+Both platforms use Git, Python 3.11+, PowerShell 7, CMake 3.24+ and a CUDA Toolkit with CUPTI.
 
-```powershell
-python -m venv .venv
-$python = (Resolve-Path ./.venv/Scripts/python.exe).Path
-& $python -m pip install -r requirements.txt
-pwsh -NoProfile -File ./reproduction/build.ps1 -CudaRoot $env:CUDA_PATH -Python $python
+| Verified host | GPU | CUDA Toolkit | Host build tools |
+| --- | --- | --- | --- |
+| Ubuntu 24.04.5 x86_64 | RTX 6000 Ada, SM89 | 13.2 | GCC 13.3 and GNU Make |
+| Windows x64 | GeForce RTX 5070, SM120a | 13.0.2 | Visual Studio 2022 C++ Build Tools with CMake and Ninja |
+
+The build script selects SM89 on Linux and SM120a on Windows. The adapter checks the GPU architecture at startup.
+
+```sh
+git clone https://github.com/ZeePgm/GPU_RA.git
+cd GPU_RA
 ```
 
-模型使用 Qwen3-0.6B F16 GGUF，SHA-256 为 `74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2`。已有同哈希 GGUF 可直接使用；从原始权重重建时，按转换记录准备依赖并运行模型准备脚本。[模型转换记录](provenance/Qwen3-0.6B-conversion.json) · [模型准备脚本](reproduction/prepare_model.py)
+### Build and check the GPU protocol
 
-## 最小示例
+**Linux** (Bash). If PowerShell is installed in your home directory, use the full path to `pwsh` for the build. The installed launcher uses that same PowerShell.
 
-先检查一层、一个输出 token 的 GGUF 布局和读取计数。把 `$model` 改为本机 GGUF 路径。准备模式可以在构建前执行，每次在系统临时目录下生成新的输出目录。打开输出中的 `F1/plan.json` 可查看层号、输入身份和预期计数。
-
-```powershell
-$model = 'D:/models/Qwen3-0.6B-F16.gguf'
-$preview = Join-Path ([IO.Path]::GetTempPath()) ('gpu-ra-ffn-' + [guid]::NewGuid())
-& $python reproduction/run_ffn_weight_reads.py --model $model --output $preview --coverage single-layer --tokens 1 --prepare-only
-Get-Content (Join-Path $preview 'F1/plan.json')
+```bash
+pwsh -NoProfile -File scripts/build.ps1 -CudaRoot /usr/local/cuda -Jobs 8
+./build/install/gpu-ra capabilities
+./build/install/gpu-ra check-protocol ./runs/protocol
+./build/install/gpu-ra replay --trace ./runs/protocol
 ```
 
-正式 GPU 采样使用 `reproduction/experiment.py new/start/finish/verify` 登记。从独立实验工作树构建并提交本次配置后，将 `$experiment` 设为该实验 ID，`$run` 设为新的运行 ID。以下命令登记单层的完整请求，随后用 PowerShell 7 执行生成的 `launch.ps1`。默认请求使用原始 44 个输入 token、8 个输出 token、greedy 解码、512 MiB HBF 配置和 256 个 64 B Host 驻留片段。[实验工作流](reproduction/EXPERIMENTS.md)
+**Windows** (PowerShell 7). Set `CUDA_PATH` to the toolkit directory.
 
 ```powershell
-& $python reproduction/experiment.py start --id $experiment --run $run --input $model -- $python reproduction/run_ffn_weight_reads.py --model $model --output "{run_dir}" --coverage single-layer --cuda-root $env:CUDA_PATH
+./scripts/build.ps1 -CudaRoot $env:CUDA_PATH
+$gpu = './build/install/gpu-ra.ps1'
+& $gpu capabilities
+& $gpu check-protocol ./runs/protocol
+& $gpu replay --trace ./runs/protocol
 ```
 
-## 验证与结果
+You can run the protocol check before downloading a checkpoint. It reads two GPU weight pages in each of three epochs. A successful replay reports `passed`, six requests and a drained backend, with the same final media clock as the live check. Choose a fresh trace directory for each recording.
+
+### Run Qwen3-0.6B F16
+
+Place the supported GGUF at `models/Qwen3-0.6B-F16.gguf` or pass its path with `--model`. The matrix example runs prefill and one decode step using the prompt included in the repository. [Checkpoint preparation and SHA-256](docs/checkpoint.md)
+
+**Linux**
+
+```bash
+./build/install/gpu-ra run --method matrix --model models/Qwen3-0.6B-F16.gguf \
+  --prompt-file examples/prompt.txt --max-new-tokens 2 --media-config configs/matrix.ini
+```
+
+**Windows**
 
 ```powershell
-& $python reproduction/verify_checkout.py --manifest provenance/project-layout-manifest.json
-& $python reproduction/verify_source.py
-& $python -m unittest discover -s experiments/gpu_ffn -p test_run.py -v
+& ./build/install/gpu-ra.ps1 run --method matrix --model models/Qwen3-0.6B-F16.gguf `
+  --prompt-file examples/prompt.txt --max-new-tokens 2 --media-config configs/matrix.ini
 ```
 
-当前交付清单检查项目文件身份，源码核验检查历史构建的 4,222 条源码哈希。正式采样另行核对完整 logits、token、选定矩阵的地址覆盖、消费顺序、时钟守恒及 Host/Device 排空。每种覆盖的输出目录含 `result.json` 和 `paired-tokens.csv`；前者汇总数值和计时，后者逐 token 列出计算与读取等待。模型计时使用皮秒，运行程序的墙钟开销单独记录。[FFN 实验与输出说明](experiments/gpu_ffn/README.md)
+The JSON result contains token IDs `[32, 6366]`, which decode to `A computer`. A single run on the RTX 6000 Ada took 37.6 s. For the default full-weight PTX path, omit `--method` and use `--media-config configs/ptx.json`. Add `--output <new-directory>` to save `result.json`. For a replayable model run, add `--mode record --trace-scope media --trace-dir <new-directory>`, then call `replay --trace <directory>` with the same installation. [Run options and timing definitions](docs/usage.md)
 
-## 历史复现
+## Implementation
 
-历史批次以 F1、F2、F3 标记三种覆盖规模。旧入口 `reproduction/run_f.py`、`--stages F1 F2 F3` 和相应的输出目录仍可使用。历史三组均通过离线复核；迁移验证还重建并运行了单层 44 输入、8 输出样本，完整 logits 与原始参考逐位一致。[历史复核结果](provenance/validation/v1-offline-clean/acceptance.json) · [重建运行结果](provenance/validation/v1-fresh-live-validation.json)
+| Part | What it does | Source |
+| --- | --- | --- |
+| Dependency preparation and build | Fetches the pinned llama.cpp revision, verifies the patched source tree and builds the instrumented and native CUDA backends. | [Preparation](scripts/prepare.py) · [llama.cpp patch](patches/llama-cuda.patch) · [CMake targets](CMakeLists.txt) |
+| PTX instrumentation | Rewrites supported global loads in four CUDA translation units, assembles the device image and checks that the host object embeds it. | [Compiler launcher](ptx/compile_cuda.py) · [Rewrite pass](ptx/rewrite_ptx.py) |
+| Media timing and replay | HBF-EventLab schedules reads through completion. The PTX replayer rebuilds the timing backend and checks each recorded completion. The matrix and publication adapters share media log helpers. | [HBF-EventLab](third_party/hbf-eventlab) · [PTX replay](src/ptx/media_trace.cpp) · [Graph adapter logs](src/common/media_log.hpp) |
+| Installed command | Records executable and shared-library hashes, selects an adapter and verifies its products before a run or replay. | [Installation](scripts/configure.ps1) · [Command dispatcher](scripts/gpu-ra.ps1) |
 
-使用 `GPU_RA_DATA_ROOT` 或本机 `data.local.json` 指定外部归档根。下面两步恢复历史运行并重算验收结果，恢复路径和报告路径应取仓库外的新目录。[数据清单与配置](evidence/README.md)
+## Verification results
 
-```powershell
-& $python reproduction/evidence_bundle.py restore --bundle evidence/v1-ffn --dest '<恢复目录>'
-& $python reproduction/replay_evidence.py --root '<恢复目录>' --version v1 --report-dir '<新报告目录>'
+With the included 44-token prompt and one output token, all three adapters generated token ID 32. Each adapter's 151,936 output logits matched its native CUDA reference byte for byte. Independent replay reproduced 291,152 PTX page reads, 4,608 matrix subrequests and 36,864 publication reads. PTX also matched the complete serialized KV state. [Validation report](docs/validation.md) · [Linux verification JSON](docs/linux-sm89-verification.json)
+
+Run the same checks from the repository root with a fresh output directory.
+
+```sh
+pwsh -NoProfile -File scripts/verify.ps1 -Output ./runs/model-check -Model ./models/Qwen3-0.6B-F16.gguf
 ```
 
-后端集成记录和数值误差研究保留了各自的实验条件及诊断过程。[后端基线](docs/history/baseline-2026-11-04.md) · [KV 舍入误差诊断](docs/numerics/kv-rounding-diagnosis.md)
+## Related work
+
+HBF-EventLab implements a transaction-level discrete-event model based on the OCP HBF specification. It lets researchers study how host requests, device resources and scheduling policies affect access latency. The paper also combines measured GPU activity with simulated HBF access delays to estimate time to first token and time per output token. GPU_RA uses this simulation backend to make individual weight accesses wait for completion during inference. [HBF-EventLab paper](https://arxiv.org/abs/2611.19861)
+
+SlugLab's HBFSim studies how HBF timing, capacity and thermal effects influence inference workloads on a real GPU. GPU_RA focuses on the dependency between a weight read and the CUDA operation that consumes it, and records the requests for independent replay. [SlugLab/HBFSim](https://github.com/SlugLab/HBFSim) · [Upstream revisions and licenses](THIRD_PARTY_NOTICES.md)

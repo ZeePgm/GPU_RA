@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "title": "GPU_RA platform V2 Linux SM89",
+  "purpose": "Integrate the public product with the managed v1 baseline and qualify the Linux cases in the frozen platform V2 catalog.",
+  "version": "v1",
+  "base_ref": "main",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "branch": "codex/exp-v1-platform-v2-linux-001",
+  "source_prefix": ".",
+  "created_utc": "2026-12-01T15:06:08.507275+00:00",
+  "baseline_manifests": [
+    {
+      "path": "provenance/project-layout-manifest.json",
+      "bytes": 929724,
+      "sha256": "d9a3d099f8e4b503535b648e982217dc8ab502ed97bc0063da86d00eb40819e0"
+    },
+    {
+      "path": "DATASETS.json",
+      "bytes": 24152,
+      "sha256": "0f9edb4cc61bf661c3b6246d4823a575e39ab42ccb5e01f7755bd79948a521e5"
+    }
+  ]
+}

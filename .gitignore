@@ -35,3 +35,11 @@ configs/enter-environment.ps1
 /experiments/**/data/
 /experiments/**/raw/
 /reports/**/raw/
+/build/
+/runs/
+/models/
+__pycache__/
+*.pyc
+adapters.local.json
+*.gguf
+/local/

@@ -1,0 +1,31 @@
+{
+  "protocol": "passed",
+  "protocol_requests": 6,
+  "methods": {
+    "matrix": {
+      "status": "passed",
+      "token": 32,
+      "logit_count": 151936,
+      "logits_sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307",
+      "requests": 4608,
+      "model_end_ps": 8758781011
+    },
+    "publish": {
+      "status": "passed",
+      "token": 32,
+      "logit_count": 151936,
+      "logits_sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307",
+      "requests": 36864,
+      "model_end_ps": 6884868281514
+    },
+    "ptx": {
+      "status": "passed",
+      "token": 32,
+      "logit_count": 151936,
+      "logits_sha256": "6013ebd43db9ef6332e9f3db6ee28d41f06253771146a38bb85184709a27f229",
+      "requests": 291152,
+      "model_end_ps": 340947142046,
+      "kv_sha256": "a5d1cfcfcb0b77fae800b951f5b61f2eaa7e7048541eda519d87130c082d40da"
+    }
+  }
+}
