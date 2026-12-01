@@ -777,6 +777,25 @@
         "relative_to": "data_root.parent",
         "path": "runs/v1-platform-v2-linux-001/p2-collector-001"
       }
+    },
+    {
+      "experiment_id": "v1-platform-v2-linux-001",
+      "run_id": "p2-tile-probe-001",
+      "code_commit": "615cb7942cc9616ec0a0d8e22162621b80ffb5df",
+      "manifest": {
+        "path": "evidence/v1-platform-v2-linux-001/p2-tile-probe-001/manifest.json",
+        "bytes": 16358,
+        "sha256": "9c06d87c0252f0f43022a53308950068bb425e315851ab2a68affc1a1a2940ac"
+      },
+      "report": {
+        "path": "reports/v1-platform-v2-linux-001/p2-tile-probe-001.json",
+        "bytes": 1080,
+        "sha256": "3c63274d159b5eb05a659c69c44644064766b9bd85a35faffc1c34cd24858aea"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-v2-linux-001/p2-tile-probe-001"
+      }
     }
   ]
 }

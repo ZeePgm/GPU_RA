@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p2-tile-probe-001",
+  "version": "v1",
+  "code_commit": "615cb7942cc9616ec0a0d8e22162621b80ffb5df",
+  "code_tree": "306fb913541ea4f50136b6a5f8e4faa49fa7dca7",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "PLAT-P2-COLLECTOR and PLAT-P2-PTX-CLOCK passed, including all 22 prescribed PTX negative contracts. PLAT-P2-PTX-PROFILE rejected its preplan before GPU samples. Compiler gate-map parameter indices were still JSON numbers at the canonical semantic identity boundary. Preserve the failed run and use a new candidate/run after correcting the conversion.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p2-tile-probe-001/manifest.json",
+  "manifest_sha256": "9c06d87c0252f0f43022a53308950068bb425e315851ab2a68affc1a1a2940ac",
+  "created_utc": "2026-12-01T16:35:14.416167+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
