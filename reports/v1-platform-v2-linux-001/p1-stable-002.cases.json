@@ -1,0 +1,364 @@
+[
+  {
+    "case_id": "PLAT-P1-SCOPE",
+    "stage": "PLAT-P1",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "4d6d29e325928ccada816089376581c540a686e5",
+    "dependency_fingerprint": "1c83e288f219e4f0a187255a34018f0089ae1467b9c8fa21858a49ef4d7e0b87",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "b4083fd680cc2963c207c2ac474c45728f9e923294caa837acb5eb103cb58f00"
+    },
+    "state": "executed",
+    "verdict": "passed",
+    "result": {
+      "status": "passed",
+      "executed": 18,
+      "fixtures": [
+        {
+          "id": "S01_DISJOINT_STORAGE",
+          "observed": {
+            "logical_storage_count": "2",
+            "selected_storage_count": "1"
+          }
+        },
+        {
+          "id": "S02_EXACT_ALIAS",
+          "observed": {
+            "selected_storage_count": "1",
+            "selected_valid_bytes": "4096"
+          }
+        },
+        {
+          "id": "S03_VIEW_CLOSURE",
+          "observed": {
+            "effective_selected_valid_bytes": "4096",
+            "reason": "ALIAS_STORAGE_CLOSURE"
+          }
+        },
+        {
+          "id": "S04_ALIAS_EXCLUDE_CONFLICT",
+          "observed": {
+            "error_category": "INVALID_CONFIGURATION",
+            "error_code": "ALIAS_SELECTION_CONFLICT",
+            "exit_code": "2"
+          }
+        },
+        {
+          "id": "S05_UNKNOWN_PARTIAL_OVERLAP",
+          "observed": {
+            "error_category": "UNSUPPORTED_SCOPE_OR_CLOCK",
+            "error_code": "UNKNOWN_ALIAS_OVERLAP",
+            "exit_code": "3"
+          }
+        },
+        {
+          "id": "S06_SELECTOR_ADDRESS_STABILITY",
+          "observed": {
+            "bases_by_key": {
+              "a": "0",
+              "b": "32768"
+            },
+            "selector_changes_addresses": false
+          }
+        },
+        {
+          "id": "S07_EMPTY_MATCH",
+          "observed": {
+            "error_category": "INVALID_CONFIGURATION",
+            "error_code": "SCOPE_EMPTY_MATCH",
+            "exit_code": "2"
+          }
+        },
+        {
+          "id": "S08_UNEXERCISED",
+          "observed": {
+            "exercise_status": "NONE",
+            "parent_reads_completed": "0",
+            "required_model_case_may_pass": false,
+            "scope_status": "UNEXERCISED"
+          }
+        },
+        {
+          "id": "S09_PHASE_INACTIVE",
+          "observed": {
+            "claim_this_phase_controlled": false,
+            "parent_reads_completed": "0",
+            "scope_status": "NOT_ACTIVE_THIS_EPOCH"
+          }
+        },
+        {
+          "id": "S10_READY_REUSE_AND_RESET",
+          "observed": {
+            "parent_reads_completed_by_epoch": [
+              "1",
+              "1"
+            ],
+            "total_parent_reads_completed": "2"
+          }
+        },
+        {
+          "id": "S11_MISSING_DENSE_SERVICE",
+          "observed": {
+            "error_category": "RUNTIME_CONTRACT_FAILURE",
+            "error_code": "MISSING_SERVICE_EVIDENCE",
+            "exit_code": "6"
+          }
+        },
+        {
+          "id": "S12_STALE_GENERATION",
+          "observed": {
+            "error_category": "RUNTIME_CONTRACT_FAILURE",
+            "error_code": "STALE_GENERATION",
+            "exit_code": "6"
+          }
+        },
+        {
+          "id": "S13_DERIVED_PRODUCER_MISSING",
+          "observed": {
+            "error_category": "UNSUPPORTED_SCOPE_OR_CLOCK",
+            "error_code": "MISSING_CONVERSION_PRODUCER",
+            "exit_code": "3"
+          }
+        },
+        {
+          "id": "S14_DERIVED_WRONG_EPOCH",
+          "observed": {
+            "error_category": "RUNTIME_CONTRACT_FAILURE",
+            "error_code": "INVALID_DERIVED_EPOCH",
+            "exit_code": "6"
+          }
+        },
+        {
+          "id": "S15_DERIVED_UNKNOWN_STREAM",
+          "observed": {
+            "error_category": "UNSUPPORTED_SCOPE_OR_CLOCK",
+            "error_code": "UNKNOWN_STREAM_DEPENDENCY",
+            "exit_code": "3"
+          }
+        },
+        {
+          "id": "S16_RAW_F32_OPAQUE_READER",
+          "observed": {
+            "error_category": "UNSUPPORTED_SCOPE_OR_CLOCK",
+            "error_code": "UNSUPPORTED_RAW_F32_CONSUMER",
+            "exit_code": "3"
+          }
+        },
+        {
+          "id": "S17_VALID_DERIVED_READY",
+          "observed": {
+            "derived_ready_allowed": true,
+            "duplicate_source_service_for_derived_consumer": false
+          }
+        },
+        {
+          "id": "S18_U64_AND_CANONICAL_INPUT",
+          "observed": {
+            "error_category": "INVALID_CONFIGURATION",
+            "error_code": "NONCANONICAL_OR_INVALID_FIELD",
+            "exit_code": "2"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PLAT-P1-HOOK-REVIEW",
+    "stage": "PLAT-P1",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "4d6d29e325928ccada816089376581c540a686e5",
+    "dependency_fingerprint": "375740642297c427268a480ba19ef1a66b56697d5f91ad9aa11ea7b7ea875369",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "b4083fd680cc2963c207c2ac474c45728f9e923294caa837acb5eb103cb58f00",
+      "PLAT-P0-ENV": "b4083fd680cc2963c207c2ac474c45728f9e923294caa837acb5eb103cb58f00"
+    },
+    "state": "executed",
+    "verdict": "passed",
+    "result": {
+      "hooks": 9,
+      "products": {
+        "result": {
+          "path": "/home/zyzeng/GPU_RA_platform/build/platform-v2-stable/result/bin/libggml-cuda.so.0.27.0",
+          "sha256": "0de3437baa5fc057fc61c1584f365affc6fed1ef5d7c1acd14a306ed1fae2928",
+          "cuda_units": 147,
+          "commands_sha256": "7f5bd7a2b5e4a28627bdfa64abfa74dc0b098cc5633ae024b51af9757dbfb0bc"
+        },
+        "ptx-native": {
+          "path": "/home/zyzeng/GPU_RA_platform/build/platform-v2-stable/ptx-native/bin/libggml-cuda.so.0.27.0",
+          "sha256": "7979c16badced3a5eb7724fc58fbe9ada9b223a0a5ebc7f1e15eee94bd7fa6b9",
+          "cuda_units": 147,
+          "commands_sha256": "d63eaa5bb60cf7c3aaf2d90d0a012df19fd2aed3926a2474f4039ecbdaed1949"
+        },
+        "native": {
+          "path": "/home/zyzeng/GPU_RA_platform/build/platform-v2-stable/native/bin/libggml-cuda.so.0.27.0",
+          "sha256": "3c8751c1034b6561b0593181269a5e00cf8ca979f33c5d3ae8f1dd790524bfff",
+          "cuda_units": 146,
+          "commands_sha256": "92b96d28fae1698cb5d286145c9f0054d902c391903496188dc1ace46385eac6"
+        }
+      },
+      "receipts": {
+        "binbcast": {
+          "manifest_sha256": "f4304d52e853a19a23fcdf9072f4c6c98db5f3c69862810722350c0870c68bdb",
+          "native_ptx_sha256": "13f8d8a67129eb2da64ff6f3f6ec6d62bd109d02a430b7917023a3409de9a471",
+          "rewritten_ptx_sha256": "884130951e2a44828c431593ae0fe198b65a0897fe47e22a742eae9ed755d339",
+          "sites": 1117
+        },
+        "mmvf": {
+          "manifest_sha256": "36018ffeb107bf6d0b87ef2fcf75f9e3c65f09cc1b337ef6c849d426f43dd4b3",
+          "native_ptx_sha256": "a1d380c43a4f4378d67208733c233d3cc39060be9c36e30cbf60c87f19bf83e2",
+          "rewritten_ptx_sha256": "687bdc23442021ef2c70d0af699e0e32a72ac85b443fe101fe6cfed157d73203",
+          "sites": 7920
+        },
+        "getrows": {
+          "manifest_sha256": "45afd2692857a520ca1d314a1d874831c702373c9d4672f20bf71440faca21ed",
+          "native_ptx_sha256": "78ed6b97cac1445c34e3f5e981f22d1c818cf575765fca40df5e91bf0e12eb94",
+          "rewritten_ptx_sha256": "ac5615a6efd91aa99e8e4ecc2cd118107f88959b812da6e1f3660c4dc1e77c01",
+          "sites": 928
+        },
+        "convert": {
+          "manifest_sha256": "780a07912cadc194024b6e2d636ee9b0edfda6922ff12b4b59febd43fcb462e6",
+          "native_ptx_sha256": "01356df7a79377409a4ee921ceeefae695fdf6a63dc78e0b40d5c5407883a434",
+          "rewritten_ptx_sha256": "b080dd15a5a3e01324e1ba6e794439fd6bd7c1ddc03a360b65b17b82d8aae7d1",
+          "sites": 649
+        }
+      },
+      "hook_manifest_sha256": "ccd8fd7fd0a49df2da9715965de01d829a064bbb946f075cf6d325f77676d89b"
+    }
+  },
+  {
+    "case_id": "PLAT-P1-ADMISSION",
+    "stage": "PLAT-P1",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "4d6d29e325928ccada816089376581c540a686e5",
+    "dependency_fingerprint": "1d7508b59ca7386438fa25b007127a4687983663862c08c0113173fce5e0d8f1",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "b4083fd680cc2963c207c2ac474c45728f9e923294caa837acb5eb103cb58f00",
+      "PLAT-P1-HOOK-REVIEW": "375740642297c427268a480ba19ef1a66b56697d5f91ad9aa11ea7b7ea875369"
+    },
+    "state": "executed",
+    "verdict": "passed",
+    "result": {
+      "selected": {
+        "consumer": "marker",
+        "error_category": "UNSUPPORTED_SCOPE_OR_CLOCK",
+        "error_code": "UNKNOWN_SELECTED_DISPATCH",
+        "exit_code": 3,
+        "stage": "launch",
+        "storage": "bed3e2c286d9c06f52ae44db814cd84763726eb5dbae6946f3404b7b619968e5",
+        "subdispatch": "unknown.marker",
+        "scope_status": "REJECTED_BEFORE_LAUNCH",
+        "marker_after": "0",
+        "refused_subdispatch_launches": "0"
+      },
+      "unselected": {
+        "exit_code": 0,
+        "marker_after": "1",
+        "subdispatch_launches": "1",
+        "expanded_selected_scope": false
+      }
+    }
+  },
+  {
+    "case_id": "PLAT-P1-M0-L",
+    "stage": "PLAT-P1",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "4d6d29e325928ccada816089376581c540a686e5",
+    "dependency_fingerprint": "bf5715c3ba1813b2d77c9fcc41e8769ed8d37520fa59c56f653b45d3e7fe789e",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "b4083fd680cc2963c207c2ac474c45728f9e923294caa837acb5eb103cb58f00",
+      "PLAT-P0-IDENTITY": {
+        "original_verdict": "failed",
+        "decision_sha256": "b4083fd680cc2963c207c2ac474c45728f9e923294caa837acb5eb103cb58f00",
+        "replacement": "same-build TF32=0 reference checked in this case"
+      },
+      "PLAT-P1-HOOK-REVIEW": "375740642297c427268a480ba19ef1a66b56697d5f91ad9aa11ea7b7ea875369",
+      "PLAT-P1-ADMISSION": "1d7508b59ca7386438fa25b007127a4687983663862c08c0113173fce5e0d8f1"
+    },
+    "state": "executed",
+    "verdict": "passed",
+    "fixed_tf32_reference": {
+      "tf32": "0",
+      "native_cuda_sha256": "7979c16badced3a5eb7724fc58fbe9ada9b223a0a5ebc7f1e15eee94bd7fa6b9",
+      "witness": {
+        "logits-0.f32": {
+          "bytes": 607744,
+          "sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+        },
+        "logits-1.f32": {
+          "bytes": 607744,
+          "sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+        },
+        "kv.bin": {
+          "bytes": 5162204,
+          "sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+        }
+      },
+      "tokens": [
+        32,
+        6366
+      ],
+      "prefill_input_count": 44,
+      "decode_input_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a"
+    },
+    "result": {
+      "init_writes": "79048",
+      "budget_sha256": "34237e18ca32a63b46d717a9e9e9907faeb2141c4ee76791c48703f741a209c1",
+      "plan_sha256": "fb7924beae48ead1fa292b3ec72cdc631f4782d45bf0824b85b44d5fd4d1cf3c",
+      "capabilities": [
+        "llama.binbcast_weight.v1",
+        "llama.convert_f16_f32.v1",
+        "llama.getrows_weight.v1",
+        "llama.mmvf_f16.v1"
+      ],
+      "phase_wall_ns": [
+        "13808338593",
+        "13972762751"
+      ],
+      "tokens": [
+        32,
+        6366
+      ],
+      "reference": {
+        "tf32": "0",
+        "native_cuda_sha256": "7979c16badced3a5eb7724fc58fbe9ada9b223a0a5ebc7f1e15eee94bd7fa6b9",
+        "witness": {
+          "logits-0.f32": {
+            "bytes": 607744,
+            "sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+          },
+          "logits-1.f32": {
+            "bytes": 607744,
+            "sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+          },
+          "kv.bin": {
+            "bytes": 5162204,
+            "sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+          }
+        },
+        "tokens": [
+          32,
+          6366
+        ],
+        "prefill_input_count": 44,
+        "decode_input_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a"
+      },
+      "kv_sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37",
+      "inventory": {
+        "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+        "logical_inventory_hash": "3f5799aa7ed0b8915cfc0c8cd7f0df49de760ad3430cb6ccc9586b14775012ff",
+        "adapter_inventory_hash": "39226d913121f5510ca950c749af4c353d96b78d983ccd7fa236e920ac79f3cb",
+        "storages": 311,
+        "runtime_weights": 311,
+        "inventory_sha256": "258762ec6dd579174e472ffef1b36725cdfed86ca299f918266a50516e7b4b07"
+      },
+      "page_counts": [
+        "3104",
+        "3074"
+      ]
+    }
+  }
+]
