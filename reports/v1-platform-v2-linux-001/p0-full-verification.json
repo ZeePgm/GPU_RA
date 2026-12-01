@@ -1,0 +1,58 @@
+[
+  {
+    "status": "pass",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "run_id": "p0-sm89-001",
+    "code_commit": "32bca922684f30388add9d540194565f3714b205",
+    "current_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+    "report_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+    "report_committed": true,
+    "files": 3,
+    "bytes": 6149,
+    "mode": "full",
+    "full_payload_present": true,
+    "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+  },
+  {
+    "status": "pass",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "run_id": "p0-sm89-002",
+    "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+    "current_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+    "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+    "report_committed": true,
+    "files": 60,
+    "bytes": 13404423,
+    "mode": "full",
+    "full_payload_present": true,
+    "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+  },
+  {
+    "status": "pass",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "run_id": "p0-repeat-zero-001",
+    "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+    "current_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+    "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+    "report_committed": true,
+    "files": 14,
+    "bytes": 6652066,
+    "mode": "full",
+    "full_payload_present": true,
+    "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+  },
+  {
+    "status": "pass",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "run_id": "p0-repeat-unset-001",
+    "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+    "current_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+    "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+    "report_committed": true,
+    "files": 14,
+    "bytes": 6652071,
+    "mode": "full",
+    "full_payload_present": true,
+    "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+  }
+]
