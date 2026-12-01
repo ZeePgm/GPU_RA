@@ -1,0 +1,754 @@
+[
+  {
+    "case_id": "PLAT-P3-ABI",
+    "stage": "PLAT-P3",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "bc5d008d79b0169b66c41078e0890c09704fea72",
+    "dependency_fingerprint": "dfcc66470489a20cbe4e57eb9d6955076bd62767669db6a4c4e110e2b0143ada",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "2eb0d4cb653ca173dd713533905208754e68702e8efd2756a7f1b70583a6997f"
+    },
+    "state": "executed",
+    "verdict": "passed",
+    "result": {
+      "status": "passed",
+      "size": 80,
+      "offsets": [
+        24,
+        56
+      ],
+      "utf8_path": "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001/p3-records-001/data/PLAT-P3-ABI/fixture path/含空格目录/输入.ini",
+      "products": {
+        "libgpu-ra-host.so": {
+          "actual_path": "/home/zyzeng/GPU_RA_platform/build/platform-v2-qualified/host/bin/libgpu-ra-host.so",
+          "sha256": "89906458da19e6f20aa50441b55062943322f23feef3ef61391a291b65a8ac75",
+          "dependencies": [
+            "\tlinux-vdso.so.1 (0x000079109cad9000)",
+            "\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000079109c600000)",
+            "\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000079109c8e4000)",
+            "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000079109c200000)",
+            "\t/lib64/ld-linux-x86-64.so.2 (0x000079109cadb000)",
+            "\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000079109c517000)"
+          ],
+          "c_exports": [
+            "gpu_ra_abort_v1",
+            "gpu_ra_after_consumer_v1",
+            "gpu_ra_after_tile_v1",
+            "gpu_ra_before_consumer_v1",
+            "gpu_ra_before_tile_v1",
+            "gpu_ra_begin_epoch_v1",
+            "gpu_ra_bind_storage_v1",
+            "gpu_ra_close_v1",
+            "gpu_ra_consume_compute_v1",
+            "gpu_ra_end_epoch_v1",
+            "gpu_ra_finish_v1",
+            "gpu_ra_initialize_v1",
+            "gpu_ra_load_plan_v1",
+            "gpu_ra_observe_tile_v1",
+            "gpu_ra_open_v1",
+            "gpu_ra_read_result_v1",
+            "gpu_ra_register_derived_v1"
+          ]
+        },
+        "libgpu-ra-activity.so": {
+          "actual_path": "/home/zyzeng/GPU_RA_platform/build/platform-v2-qualified/host/bin/libgpu-ra-activity.so",
+          "sha256": "c76128c02e7e61695bc1a7701fd59c0ab7cbf3573f26df924a6ff53bcf2874a9",
+          "dependencies": [
+            "\tlinux-vdso.so.1 (0x0000710f71277000)",
+            "\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000710f70e00000)",
+            "\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000710f71219000)",
+            "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000710f70a00000)",
+            "\t/lib64/ld-linux-x86-64.so.2 (0x0000710f71279000)",
+            "\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000710f71130000)"
+          ],
+          "c_exports": [
+            "gpu_ra_activity_begin_v1",
+            "gpu_ra_activity_close_v1",
+            "gpu_ra_activity_end_v1",
+            "gpu_ra_activity_error_v1",
+            "gpu_ra_activity_flush_idle_v1",
+            "gpu_ra_activity_open_v1"
+          ]
+        }
+      },
+      "negatives": {
+        "abi_version_mismatch": {
+          "context": {},
+          "error_category": "INVALID_CONFIGURATION",
+          "error_code": "ABI_VERSION_MISMATCH",
+          "exit_code": "2",
+          "status": "failed"
+        },
+        "abi_struct_too_small": {
+          "context": {},
+          "error_category": "INVALID_CONFIGURATION",
+          "error_code": "ABI_STRUCT_SIZE",
+          "exit_code": "2",
+          "status": "failed"
+        }
+      },
+      "coordinator_result": {
+        "compute_ps": "0",
+        "consumers": [
+          {
+            "epoch": "1",
+            "occurrence": "read",
+            "target_ps": "1586201",
+            "ticket": "1",
+            "type": "CONSUMER_ADMITTED"
+          },
+          {
+            "epoch": "1",
+            "target_ps": "1803423",
+            "ticket": "1",
+            "type": "CONSUMER_COMPLETED"
+          }
+        ],
+        "elapsed_ps": "217222",
+        "end_ps": "1803423",
+        "exposed_media_wait_ps": "217222",
+        "finish_ns": "7767",
+        "hashes": {
+          "event_count": "10",
+          "semantic_completion_hash": "2d16627c8483e5d458884f7ea6deb84928f000357de652b8e4a679cb995d80d6",
+          "semantic_request_hash": "8376c086f4dc6de6cd247c147378ea86d0d6b98ec8f20b0fee887932070519a8",
+          "target_semantic_hash": "b943bd3cd3802e631991e1273bba0d017d1fc393987a3e260368491b3f2afc24",
+          "tile_dependency_hash": "272a9988801acf3f07a830874c3756df7a7d9cd2ee0e26918fe2b7d326dce933"
+        },
+        "holds": [],
+        "initialization": [
+          {
+            "completed_ps": "1586201",
+            "globals": "1",
+            "offered_ps": "0",
+            "storage": "fixture"
+          }
+        ],
+        "initialization_ns": "4999140",
+        "origin_ps": "1586201",
+        "parent_reads_completed": "1",
+        "pending": "0",
+        "read_globals": "1",
+        "ready_reuses": "0",
+        "semantic_sha256": "b943bd3cd3802e631991e1273bba0d017d1fc393987a3e260368491b3f2afc24",
+        "target_gpu_media_time_ps": "217222",
+        "target_media_effect_ps": "217222",
+        "target_native_reference_ps": "0",
+        "terminal_tick_ps": "1803423",
+        "valid": true
+      },
+      "cpu_tile_transport_fixture": {
+        "compute_ps": "40000",
+        "elapsed_ps": "581766",
+        "end_ps": "7271374",
+        "exposed_media_wait_ps": "541766",
+        "hashes": {
+          "event_count": "70",
+          "semantic_completion_hash": "52e6af94d14c4ef0f9f223fa5aff7ec5b80f213954f4f3037346f6ec7f282531",
+          "semantic_request_hash": "2397ce6dd39f56695af24d0454f0ba0712023b1bc1fc4119a34535c070b0160a",
+          "target_semantic_hash": "406c8e728a5ff30c7dd56eb0a4ef428d6006240bdb3d8cd955c4e36a86180dfd",
+          "tile_dependency_hash": "78e37d3d93cf0398d00fc6b2b6c9a39fee89636ac8a7f42b0e9d2e8171f73d99"
+        },
+        "parent_reads_completed": "3",
+        "pending": "0",
+        "ready_reuses": "5",
+        "target_gpu_media_time_ps": "581766",
+        "target_valid": true
+      },
+      "buffer_too_small": 100
+    }
+  },
+  {
+    "case_id": "PLAT-P3-PTX-RECORD",
+    "stage": "PLAT-P3",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "bc5d008d79b0169b66c41078e0890c09704fea72",
+    "dependency_fingerprint": "e309e1c582c491fb4d6413090b29f68a7a6e9112a21f169d245f5902bdca9c17",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "2eb0d4cb653ca173dd713533905208754e68702e8efd2756a7f1b70583a6997f",
+      "PLAT-P0-IDENTITY": {
+        "original_verdict": "failed",
+        "decision_sha256": "2eb0d4cb653ca173dd713533905208754e68702e8efd2756a7f1b70583a6997f",
+        "replacement": "same-build TF32=0 reference checked in this case"
+      },
+      "PLAT-P1-HOOK-REVIEW": "2e5ee2869ae1222b191bb218ffcd8337193be565145b7756657f6ef52f210e71",
+      "PLAT-P1-ADMISSION": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+    },
+    "state": "executed",
+    "verdict": "passed",
+    "result": {
+      "witness": [
+        "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307",
+        "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa",
+        "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+      ],
+      "inventory": {
+        "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+        "logical_inventory_hash": "3f5799aa7ed0b8915cfc0c8cd7f0df49de760ad3430cb6ccc9586b14775012ff",
+        "adapter_inventory_hash": "39226d913121f5510ca950c749af4c353d96b78d983ccd7fa236e920ac79f3cb",
+        "storages": 311,
+        "runtime_weights": 311,
+        "inventory_sha256": "c65e0f9b8878f07083673bf51732abf682b1915e43270da339c281471f163b0f"
+      },
+      "initialization_budget": "64c556c5f65e0c3632971aefd6f6c44a1527cb10b0875047187f6a4f77b7d4d7",
+      "page_counts": [
+        "1536",
+        "1536"
+      ],
+      "tokens": [
+        32,
+        6366
+      ],
+      "model_phase_wall_ns": [
+        "6696705851",
+        "6706049859"
+      ],
+      "plan": "d48321a80eee57be95d98ca8223e759ba370fc3668aba4ccd858e86c8980a527",
+      "replay": {
+        "batches": "212",
+        "clock": "live_ptx_wall",
+        "drained": true,
+        "epochs": "2",
+        "hashes": {
+          "event_count": "9222",
+          "semantic_completion_hash": "e38e71d4af2005c6dcdaef55bbea7d96db969ac7a631bc4e542dff45206f0d1c",
+          "semantic_request_hash": "d0e4b866cccba00e9f7ea6a69c83be8aaafb7c4590a29c1cb27829acbed2cc2d",
+          "target_semantic_hash": "bca05e549ca94eeaebd40f0398ba09d581355dbefa53fff1df2b420b36d8faa5",
+          "tile_dependency_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "method": "ptx",
+        "reason": "LIVE_DIAGNOSTIC_MODE",
+        "replay_complete": true,
+        "requests": "3072",
+        "scope": "media",
+        "status": "passed",
+        "target_gpu_media_time_ps": null,
+        "target_valid": false,
+        "terminal_media_ps": "1635583692"
+      }
+    }
+  },
+  {
+    "case_id": "PLAT-P3-PTX-TARGET-RECORD",
+    "stage": "PLAT-P3",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "bc5d008d79b0169b66c41078e0890c09704fea72",
+    "dependency_fingerprint": "a40777d29c7600b9d76383a57ca5a81feda8e0d288f7217bbc09ec64b086ce1c",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "2eb0d4cb653ca173dd713533905208754e68702e8efd2756a7f1b70583a6997f",
+      "PLAT-P0-IDENTITY": {
+        "original_verdict": "failed",
+        "decision_sha256": "2eb0d4cb653ca173dd713533905208754e68702e8efd2756a7f1b70583a6997f",
+        "replacement": "same-build TF32=0 reference checked in this case"
+      },
+      "PLAT-P1-HOOK-REVIEW": "2e5ee2869ae1222b191bb218ffcd8337193be565145b7756657f6ef52f210e71",
+      "PLAT-P1-ADMISSION": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+    },
+    "state": "failed",
+    "verdict": "failed",
+    "reason": "base exited 8, expected 0. See base.stderr"
+  },
+  {
+    "case_id": "PLAT-P3-REGION-RECORD",
+    "stage": "PLAT-P3",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "bc5d008d79b0169b66c41078e0890c09704fea72",
+    "dependency_fingerprint": "ae646ec366e0fd5b95142105484607d0639b74338a208533f698f108f7fd82e3",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "2eb0d4cb653ca173dd713533905208754e68702e8efd2756a7f1b70583a6997f",
+      "PLAT-P0-IDENTITY": {
+        "original_verdict": "failed",
+        "decision_sha256": "2eb0d4cb653ca173dd713533905208754e68702e8efd2756a7f1b70583a6997f",
+        "replacement": "same-build TF32=0 reference checked in this case"
+      },
+      "PLAT-P1-HOOK-REVIEW": "2e5ee2869ae1222b191bb218ffcd8337193be565145b7756657f6ef52f210e71",
+      "PLAT-P1-ADMISSION": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+    },
+    "state": "executed",
+    "verdict": "passed",
+    "result": {
+      "audit": {
+        "audit_sha256": "ce13be2b26ea723b9042101e2a02818ff874e0b3f612eb6d78e7df9a7cde0315",
+        "epochs": [
+          {
+            "epoch": 0,
+            "input_count": 44,
+            "model_call_and_sync_ms": 89.676929,
+            "model_phase_wall_ns": "89676913"
+          },
+          {
+            "epoch": 1,
+            "input_count": 1,
+            "model_call_and_sync_ms": 13.823334,
+            "model_phase_wall_ns": "13823315"
+          }
+        ],
+        "status": "passed",
+        "witness": {
+          "kv_bytes": "5162204",
+          "kv_sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37",
+          "logits_sha256": [
+            "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307",
+            "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+          ],
+          "tokens": [
+            "32",
+            "6366"
+          ]
+        }
+      },
+      "variants": {
+        "replay": {
+          "hashes": {
+            "event_count": "4524",
+            "semantic_completion_hash": "8487bcfadcb04e5a255f6ae710c3a12636647a46794d4bbdfccec09470ba3d29",
+            "semantic_request_hash": "2c052bb54ff1ddec41eb68c8cbad2456e914018ece203ee02fbe5ab767808caa",
+            "target_semantic_hash": "fc29be4b1ae686903dfbcbd6ed03ea13ca82e2a11f148cda818e76cdcea499f5",
+            "tile_dependency_hash": "6490d95e1511406dd3e3f872eb52465e18392e5d851e46c2d7a39a6c349a0364"
+          },
+          "replay_complete": true,
+          "status": "passed",
+          "target": {
+            "compute_ps": "16486356000",
+            "elapsed_ps": "16814322604",
+            "end_ps": "17456610639",
+            "exposed_media_wait_ps": "327966604",
+            "parent_reads_completed": "2",
+            "pending": "0",
+            "ready_reuses": "0"
+          },
+          "target_gpu_media_time_ps": "16814322604",
+          "target_valid": true,
+          "terminal_tick_ps": "17456610639"
+        },
+        "base": {
+          "clock_mode": "serialized_target_v1",
+          "dispatch_signatures": [
+            "74c034006ccc325111ee034aab7a459a26f994160842194f39090a33ea49725b",
+            "e3c0e8782896b9fd4f65a5482f625ebe66f220ca7c1799aba4a3e5124867260f"
+          ],
+          "epochs": [
+            {
+              "epoch": 0,
+              "input_count": 44,
+              "model_call_and_sync_ms": 5724.588181,
+              "model_phase_wall_ns": "5724588161"
+            },
+            {
+              "epoch": 1,
+              "input_count": 1,
+              "model_call_and_sync_ms": 5689.001375,
+              "model_phase_wall_ns": "5689001354"
+            }
+          ],
+          "execution": {
+            "compute_ps": "16486356000",
+            "elapsed_ps": "16814322604",
+            "end_ps": "17456610639",
+            "exposed_media_wait_ps": "327966604",
+            "finish_ns": "30528",
+            "hashes": {
+              "event_count": "4524",
+              "semantic_completion_hash": "8487bcfadcb04e5a255f6ae710c3a12636647a46794d4bbdfccec09470ba3d29",
+              "semantic_request_hash": "2c052bb54ff1ddec41eb68c8cbad2456e914018ece203ee02fbe5ab767808caa",
+              "target_semantic_hash": "fc29be4b1ae686903dfbcbd6ed03ea13ca82e2a11f148cda818e76cdcea499f5",
+              "tile_dependency_hash": "6490d95e1511406dd3e3f872eb52465e18392e5d851e46c2d7a39a6c349a0364"
+            },
+            "holds": [],
+            "initialization": [
+              {
+                "completed_ps": "642288035",
+                "globals": "1536",
+                "offered_ps": "0",
+                "storage": "6fa25c7a4c1bb3e9ef806cc91238b36eb434409ac4621499ff21ee88a94f40b8"
+              }
+            ],
+            "initialization_ns": "65513491",
+            "origin_ps": "642288035",
+            "parent_reads_completed": "2",
+            "pending": "0",
+            "read_globals": "3072",
+            "ready_reuses": "0",
+            "semantic_sha256": "fc29be4b1ae686903dfbcbd6ed03ea13ca82e2a11f148cda818e76cdcea499f5",
+            "target_gpu_media_time_ps": "16814322604",
+            "target_media_effect_ps": "327966604",
+            "target_native_reference_ps": "16486356000",
+            "terminal_tick_ps": "17456610639",
+            "valid": true
+          },
+          "mode": "result",
+          "profile_cursor": "4506",
+          "required_exercised": "ALL_REQUIRED",
+          "scope_status": "COMPLETE_FOR_EXECUTED_SCOPE",
+          "status": "passed",
+          "table_sha256": "71d9d937392b61e8ef2f22b17ee7f2247fae99e0d24ee8194a573f61d25a1aa8",
+          "target_valid": true,
+          "witness": {
+            "kv_bytes": "5162204",
+            "kv_sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37",
+            "logits_sha256": [
+              "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307",
+              "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+            ],
+            "tokens": [
+              "32",
+              "6366"
+            ]
+          }
+        },
+        "recorded": {
+          "clock_mode": "serialized_target_v1",
+          "dispatch_signatures": [
+            "74c034006ccc325111ee034aab7a459a26f994160842194f39090a33ea49725b",
+            "e3c0e8782896b9fd4f65a5482f625ebe66f220ca7c1799aba4a3e5124867260f"
+          ],
+          "epochs": [
+            {
+              "epoch": 0,
+              "input_count": 44,
+              "model_call_and_sync_ms": 5744.765699,
+              "model_phase_wall_ns": "5744765678"
+            },
+            {
+              "epoch": 1,
+              "input_count": 1,
+              "model_call_and_sync_ms": 5685.833862,
+              "model_phase_wall_ns": "5685833841"
+            }
+          ],
+          "execution": {
+            "compute_ps": "16486356000",
+            "elapsed_ps": "16814322604",
+            "end_ps": "17456610639",
+            "exposed_media_wait_ps": "327966604",
+            "finish_ns": "3083331",
+            "hashes": {
+              "event_count": "4524",
+              "semantic_completion_hash": "8487bcfadcb04e5a255f6ae710c3a12636647a46794d4bbdfccec09470ba3d29",
+              "semantic_request_hash": "2c052bb54ff1ddec41eb68c8cbad2456e914018ece203ee02fbe5ab767808caa",
+              "target_semantic_hash": "fc29be4b1ae686903dfbcbd6ed03ea13ca82e2a11f148cda818e76cdcea499f5",
+              "tile_dependency_hash": "6490d95e1511406dd3e3f872eb52465e18392e5d851e46c2d7a39a6c349a0364"
+            },
+            "holds": [],
+            "initialization": [
+              {
+                "completed_ps": "642288035",
+                "globals": "1536",
+                "offered_ps": "0",
+                "storage": "6fa25c7a4c1bb3e9ef806cc91238b36eb434409ac4621499ff21ee88a94f40b8"
+              }
+            ],
+            "initialization_ns": "65754470",
+            "origin_ps": "642288035",
+            "parent_reads_completed": "2",
+            "pending": "0",
+            "read_globals": "3072",
+            "ready_reuses": "0",
+            "semantic_sha256": "fc29be4b1ae686903dfbcbd6ed03ea13ca82e2a11f148cda818e76cdcea499f5",
+            "target_gpu_media_time_ps": "16814322604",
+            "target_media_effect_ps": "327966604",
+            "target_native_reference_ps": "16486356000",
+            "terminal_tick_ps": "17456610639",
+            "valid": true
+          },
+          "mode": "record",
+          "profile_cursor": "4506",
+          "required_exercised": "ALL_REQUIRED",
+          "scope_status": "COMPLETE_FOR_EXECUTED_SCOPE",
+          "status": "passed",
+          "table_sha256": "71d9d937392b61e8ef2f22b17ee7f2247fae99e0d24ee8194a573f61d25a1aa8",
+          "target_valid": true,
+          "witness": {
+            "kv_bytes": "5162204",
+            "kv_sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37",
+            "logits_sha256": [
+              "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307",
+              "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+            ],
+            "tokens": [
+              "32",
+              "6366"
+            ]
+          }
+        }
+      },
+      "plan": {
+        "compatibility": "52bdb57511c6ef581ff9e203b01f234ce6aebc653b51bdb26c8725f34f7c4e8b",
+        "plan_sha256": "851e9d21e7a43b6bf974129cd463b45590289e1f2781bafca359cc4a69a46e5c",
+        "status": "READY"
+      },
+      "calibration": {
+        "compatibility": "52bdb57511c6ef581ff9e203b01f234ce6aebc653b51bdb26c8725f34f7c4e8b",
+        "rows": "4506",
+        "samples": "3",
+        "status": "passed",
+        "table_sha256": "71d9d937392b61e8ef2f22b17ee7f2247fae99e0d24ee8194a573f61d25a1aa8"
+      }
+    }
+  },
+  {
+    "case_id": "PLAT-P3-EVIDENCE",
+    "stage": "PLAT-P3",
+    "endpoint": "linux-sm89",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "candidate_commit": "bc5d008d79b0169b66c41078e0890c09704fea72",
+    "dependency_fingerprint": "41bb2741c5de88ecdfebb9629bd096757739863e92f11b819ffc26fe13dedebf",
+    "dependencies": {
+      "PLAT-P0-BASELINE": "2eb0d4cb653ca173dd713533905208754e68702e8efd2756a7f1b70583a6997f"
+    },
+    "state": "executed",
+    "verdict": "passed",
+    "result": {
+      "status": "passed",
+      "suites": {
+        "EVIDENCE_V1": {
+          "positive": {
+            "hashes": {
+              "event_count": "12",
+              "semantic_completion_hash": "6252f88be4f80474a7e6befd2844b34861fc221fe818594cdc4d6dab20a519d8",
+              "semantic_request_hash": "0af0518255bbdf1755ee1eb35e6b19fe7e855b12aa4201d99009279df367c4e7",
+              "target_semantic_hash": "bee0603d7dc5e5a3db6732c8b6887ecf33aa1edd235b7bab34013bd123ee2e3a",
+              "tile_dependency_hash": "1786b6289de2db1dedebc95960aa1188eca29d213d728b62f59168c5e244b534"
+            },
+            "replay_complete": true,
+            "status": "passed",
+            "target": {
+              "compute_ps": "30000",
+              "elapsed_ps": "247222",
+              "end_ps": "1833423",
+              "exposed_media_wait_ps": "217222",
+              "parent_reads_completed": "1",
+              "pending": "0",
+              "ready_reuses": "0"
+            },
+            "target_gpu_media_time_ps": "247222",
+            "target_valid": true,
+            "terminal_tick_ps": "1833423"
+          },
+          "negatives": {
+            "missing_footer": {
+              "error_category": "EVIDENCE_INCOMPLETE",
+              "error_code": "MISSING_TRACE_FOOTER",
+              "exit_code": "9",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "alter_completion_1ns": {
+              "error_category": "CLOCK_CONTRACT_FAILURE",
+              "error_code": "COMPLETION_TICK_MISMATCH",
+              "exit_code": "8",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "duplicate_completion": {
+              "error_category": "RUNTIME_CONTRACT_FAILURE",
+              "error_code": "DUPLICATE_COMPLETION",
+              "exit_code": "6",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "missing_completion": {
+              "error_category": "RUNTIME_CONTRACT_FAILURE",
+              "error_code": "MISSING_COMPLETION",
+              "exit_code": "6",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "unknown_schema": {
+              "error_category": "INVALID_CONFIGURATION",
+              "error_code": "UNKNOWN_SCHEMA",
+              "exit_code": "2",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "truncated_record_budget": {
+              "error_category": "EVIDENCE_INCOMPLETE",
+              "error_code": "TRACE_TRUNCATED",
+              "exit_code": "9",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            }
+          }
+        },
+        "PTX_TARGET_EVIDENCE_V1": {
+          "positive": {
+            "hashes": {
+              "event_count": "70",
+              "semantic_completion_hash": "52e6af94d14c4ef0f9f223fa5aff7ec5b80f213954f4f3037346f6ec7f282531",
+              "semantic_request_hash": "2397ce6dd39f56695af24d0454f0ba0712023b1bc1fc4119a34535c070b0160a",
+              "target_semantic_hash": "406c8e728a5ff30c7dd56eb0a4ef428d6006240bdb3d8cd955c4e36a86180dfd",
+              "tile_dependency_hash": "78e37d3d93cf0398d00fc6b2b6c9a39fee89636ac8a7f42b0e9d2e8171f73d99"
+            },
+            "replay_complete": true,
+            "status": "passed",
+            "target": {
+              "compute_ps": "40000",
+              "elapsed_ps": "581766",
+              "end_ps": "7271374",
+              "exposed_media_wait_ps": "541766",
+              "parent_reads_completed": "3",
+              "pending": "0",
+              "ready_reuses": "5"
+            },
+            "target_gpu_media_time_ps": "581766",
+            "target_valid": true,
+            "terminal_tick_ps": "7271374"
+          },
+          "negatives": {
+            "changed_arrival_1ns": {
+              "error_category": "CLOCK_CONTRACT_FAILURE",
+              "error_code": "PTX_TARGET_DEPENDENCY_MISMATCH",
+              "exit_code": "8",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "changed_completion_1ns": {
+              "error_category": "CLOCK_CONTRACT_FAILURE",
+              "error_code": "COMPLETION_TICK_MISMATCH",
+              "exit_code": "8",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "missing_tile_cost": {
+              "error_category": "CLOCK_CONTRACT_FAILURE",
+              "error_code": "PROFILE_BOUNDARY_MISMATCH",
+              "exit_code": "8",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "wrong_page_reuse": {
+              "error_category": "CLOCK_CONTRACT_FAILURE",
+              "error_code": "PTX_TARGET_DEPENDENCY_MISMATCH",
+              "exit_code": "8",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "missing_first_touch_parent": {
+              "error_category": "RUNTIME_CONTRACT_FAILURE",
+              "error_code": "MISSING_PTX_REQUEST",
+              "exit_code": "6",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "missing_footer": {
+              "error_category": "EVIDENCE_INCOMPLETE",
+              "error_code": "MISSING_TRACE_FOOTER",
+              "exit_code": "9",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "alias-TILE_ADMITTED": {
+              "error_category": "INVALID_CONFIGURATION",
+              "error_code": "UNKNOWN_TRACE_EVENT",
+              "exit_code": "2",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "alias-TILE_CONTEXT_PUBLISHED": {
+              "error_category": "INVALID_CONFIGURATION",
+              "error_code": "UNKNOWN_TRACE_EVENT",
+              "exit_code": "2",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "alias-TILE_CLOSED": {
+              "error_category": "INVALID_CONFIGURATION",
+              "error_code": "UNKNOWN_TRACE_EVENT",
+              "exit_code": "2",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "alias-GPU_LAUNCHED": {
+              "error_category": "INVALID_CONFIGURATION",
+              "error_code": "UNKNOWN_TRACE_EVENT",
+              "exit_code": "2",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "alias-GPU_SYNCHRONIZED": {
+              "error_category": "INVALID_CONFIGURATION",
+              "error_code": "UNKNOWN_TRACE_EVENT",
+              "exit_code": "2",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "alias-FROZEN_COMPUTE_CONSUMED": {
+              "error_category": "INVALID_CONFIGURATION",
+              "error_code": "UNKNOWN_TRACE_EVENT",
+              "exit_code": "2",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "alias-OPTIONAL_FIRST_TOUCH_REQUEST": {
+              "error_category": "INVALID_CONFIGURATION",
+              "error_code": "UNKNOWN_TRACE_EVENT",
+              "exit_code": "2",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "alias-OPTIONAL_EVENTLAB_COMPLETION": {
+              "error_category": "INVALID_CONFIGURATION",
+              "error_code": "UNKNOWN_TRACE_EVENT",
+              "exit_code": "2",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            },
+            "unknown_vocabulary": {
+              "error_category": "INVALID_CONFIGURATION",
+              "error_code": "UNKNOWN_EVENT_VOCABULARY",
+              "exit_code": "2",
+              "replay_complete": false,
+              "status": "failed",
+              "target_gpu_media_time_ps": null,
+              "target_valid": false
+            }
+          }
+        }
+      }
+    }
+  }
+]
