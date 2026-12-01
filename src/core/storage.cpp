@@ -9,7 +9,8 @@ namespace gpu_ra::core {
 Error::Error(std::string id,std::string group,int rc):std::runtime_error(id),code(std::move(id)),category(std::move(group)),exit_code(rc){}
 void fail(const std::string& code,int rc) {
     static const std::map<int,std::string> groups={{2,"INVALID_CONFIGURATION"},{3,"UNSUPPORTED_SCOPE_OR_CLOCK"},
-        {4,"ENVIRONMENT_BLOCKED"},{5,"IDENTITY_OR_INTEGRITY_ERROR"},{6,"RUNTIME_CONTRACT_FAILURE"},{8,"CLOCK_CONTRACT_FAILURE"}};
+        {4,"ENVIRONMENT_BLOCKED"},{5,"ARTIFACT_MISMATCH"},{6,"RUNTIME_CONTRACT_FAILURE"},
+        {7,"NUMERICAL_MISMATCH"},{8,"CLOCK_CONTRACT_FAILURE"},{9,"EVIDENCE_INCOMPLETE"}};
     throw Error(code,groups.at(rc),rc);
 }
 U64 number(const Json& j) {
@@ -99,6 +100,15 @@ Inventory::Inventory(std::string model,std::vector<View> views):model_(std::move
         if(v.name.empty() || !names.insert(v.name).second || !v.root_bytes || !v.extent || add(v.offset,v.extent)>v.root_bytes)
             fail("NONCANONICAL_OR_INVALID_FIELD",2);
         add(v.file_base,v.root_bytes); add(v.device_base,v.root_bytes);
+        if(v.shape.size()!=v.strides.size()) fail("NONCANONICAL_OR_INVALID_FIELD",2);
+        if(!v.shape.empty() && (v.dtype=="f16" || v.dtype=="f32")) {
+            U64 span=v.dtype=="f16"?2:4;
+            for(size_t d=0;d<v.shape.size();++d) {
+                if(!v.shape[d] || !v.strides[d]) fail("NONCANONICAL_OR_INVALID_FIELD",2);
+                span=add(span,multiply(v.shape[d]-1,v.strides[d]));
+            }
+            if(span>v.extent) fail("NONCANONICAL_OR_INVALID_FIELD",2);
+        }
         auto root=std::make_tuple(v.device,v.device_base,v.root_bytes,v.file_base);
         auto [it,inserted]=roots.emplace(root,storages_.size());
         if(inserted) {
@@ -160,11 +170,18 @@ std::set<size_t> Inventory::select(const std::vector<std::string>& include,const
         if(s.ambiguous) fail("UNKNOWN_ALIAS_OVERLAP",3);
         for(const auto& e:exclude) if(match(e,s)) fail("ALIAS_SELECTION_CONFLICT",2);
         for(const auto& v:s.views) {
-            if(v.device!=0 || !v.readonly) fail("UNSUPPORTED_STORAGE_BINDING",3);
+            if(v.device!=0 || !v.readonly || !v.contiguous) fail("UNSUPPORTED_STORAGE_BINDING",3);
             if(v.generation!=s.generation) fail("STALE_GENERATION",6);
         }
     }
     return selected;
+}
+void admit_raw(const std::string& dtype,const std::string& capability) {
+    if(dtype=="f32" && capability=="opaque") fail("UNSUPPORTED_RAW_F32_CONSUMER",3);
+    if(dtype=="f32" && capability=="llama.binbcast_weight.v1") return;
+    if(dtype=="f16" && (capability=="llama.getrows_weight.v1" || capability=="llama.mmvf_f16.v1" ||
+                        capability=="llama.convert_f16_f32.v1")) return;
+    fail("UNKNOWN_SELECTED_DISPATCH",3);
 }
 void admit_derived(const Derived& d,U64 generation,U64 epoch,U64 stream) {
     if(!d.produced || d.source.empty()) fail("MISSING_CONVERSION_PRODUCER",3);

@@ -6,8 +6,13 @@
 #include <limits>
 #include <vector>
 #include <optional>
+#include <functional>
 
 namespace hbflab {
+struct BudgetInterval {
+    std::string reason,status;
+    std::uint64_t id=0,start=0,end=0,ceiling=0,peak_events=0,peak_rounds=0,wall_ns=0,globals=0,fragments=0,attempts=0;
+};
 struct BackendOptions {
     hbf_eventlab::Geometry geometry{1, 1, 2, 16, 64, 1};
     hbf_eventlab::ExecutionConfiguration timing{};
@@ -18,6 +23,7 @@ struct BackendOptions {
     std::uint64_t fail_program_after = (std::numeric_limits<std::uint64_t>::max)();
     bool coalesce_capacity_feedback = false; // Skip capacity-only handoffs with no unregistered suffix.
     bool direct_device_transactions = false; // Stable active pointers; identical ID traversal order.
+    std::function<void(const BudgetInterval&)> budget_observer;
 };
 hbf_eventlab::ResolvedSimulationConfiguration resolve_backend_options(const BackendOptions&);
 struct ReadResult {

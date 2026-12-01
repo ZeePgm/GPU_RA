@@ -56,6 +56,7 @@ struct Derived {
     bool produced=false, ordered=false;
 };
 void admit_derived(const Derived&, U64 generation, U64 epoch, U64 consuming_stream);
+void admit_raw(const std::string& dtype,const std::string& capability);
 
 class Epoch {
 public:

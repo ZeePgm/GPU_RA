@@ -2,6 +2,7 @@
 #include "convert.cuh"
 #include "media_trace.hpp"
 #include "media_backend.hpp"
+#include "budget_log.hpp"
 #include <cuda/atomic>
 #include <cuda_runtime.h>
 #include <algorithm>
@@ -113,6 +114,7 @@ struct Session {
     std::vector<unsigned> owners;
     std::vector<Receipt> receipts;
     std::unique_ptr<hbflab::TimingBackend> backend;
+    std::unique_ptr<gpu_ra::BudgetLog> budget;
     std::thread worker;
     std::atomic<bool> stop{false};
     bool worker_failed = false, bound = false, phase_failed = false, cleaned = false, fault_reported = false;
@@ -182,6 +184,7 @@ struct Session {
         std::fprintf(stderr, "weight page service init_begin ranges=%zu registered_pages=%zu\n", specs.size(), owners.size());
         std::fflush(stderr);
         auto options=gpu_ra::backend_options(config);
+        if(budget) options.budget_observer=[this](const hbflab::BudgetInterval& e) { budget->observe(e); };
         backend=std::make_unique<hbflab::TimingBackend>(options);
         std::vector<std::pair<uint64_t,uint64_t>> layout;
         for(const auto& r:specs) layout.emplace_back(r.logical,r.bytes);
@@ -510,6 +513,10 @@ extern "C" int gpu_ra_media_finish(page_service::TraceResult* output) {
     });
     const auto cleanup=session->cleanup();session.reset();
     return status==cudaSuccess?cleanup:status;
+}
+extern "C" int gpu_ra_media_observe_budget(const page_service::PathChar* dir) {
+    if(!session || !dir || session->backend || session->budget) return cudaErrorInvalidValue;
+    return call([&]{session->budget=std::make_unique<gpu_ra::BudgetLog>(dir,session->specs);});
 }
 extern "C" int gpu_ra_media_end(unsigned step, const page_service::PathChar* detail_dir, const page_service::PathChar* verify_dir,
                                 page_service::PhaseResult* result) {

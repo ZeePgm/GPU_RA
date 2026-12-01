@@ -8,6 +8,10 @@
 #include "hbflab/platform.hpp"
 #include "sha256.hpp"
 #include "model_tensor.hpp"
+#ifdef GPU_RA_PLATFORM_V2
+#include "dispatch.hpp"
+#include "scope_commands.hpp"
+#endif
 #include "llama.h"
 #include <cuda_runtime.h>
 #include <algorithm>
@@ -31,22 +35,27 @@ static void cuda_ok(int code) {
 static const char* checkpoint = "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2";
 
 struct Options {
-    fs::path model, config, output, trace, witness;
+    fs::path model, config, output, trace, witness, catalog, plan;
+    std::string scope_id;
     std::string prompt, method="ptx", mode="result", scope;
     int maximum=0;
     uint64_t trace_budget=512ull*1024*1024;
     unsigned chunk_records=1024;
-    bool native=false, reference_two_step=false;
+    bool native=false, reference_two_step=false, scoped=false;
 };
 static Options parse_run(int argc, char** argv) {
     Options o;
     const bool contract=std::string(argv[1])=="contract-test";
+#ifdef GPU_RA_PLATFORM_V2
+    o.scoped=std::string(argv[1])=="native-audit" || std::string(argv[1])=="run-plan";
+    o.native=std::string(argv[1])=="native-audit";
+#endif
     bool prompt_set=false;
     std::set<std::string> seen;
     for(int i=2;i<argc;++i) {
         const std::string name=argv[i];
         require(seen.insert(name).second,"duplicate option "+name);
-        if(name=="--native-reference") { o.native=true; continue; }
+        if(name=="--native-reference") { require(!o.scoped,"native reference is determined by the scoped command"); o.native=true; continue; }
         require(i+1<argc,"missing value for "+name);
         const std::string value=argv[++i];
         if(contract && name=="--suite") {
@@ -54,6 +63,9 @@ static Options parse_run(int argc, char** argv) {
             o.reference_two_step=true;
         }
         else if(name=="--model") o.model=fs::u8path(value);
+        else if(o.scoped && name=="--catalog") o.catalog=fs::u8path(value);
+        else if(o.scoped && name=="--scope-id") o.scope_id=value;
+        else if(o.scoped && name=="--plan") o.plan=fs::u8path(value);
         else if(name=="--method") o.method=value;
         else if(name=="--mode") o.mode=value;
         else if(name=="--media-config") o.config=fs::u8path(value);
@@ -83,6 +95,13 @@ static Options parse_run(int argc, char** argv) {
         } else throw std::invalid_argument("unknown run option "+name);
     }
     require(o.method=="ptx","adapter unavailable in this build: "+o.method);
+    if(o.scoped) {
+        require(o.maximum==2 && !o.output.empty() && o.witness.empty(),"scoped execution requires a fresh output and exactly two steps");
+        require(o.native ? !o.catalog.empty() && !o.scope_id.empty() && o.plan.empty() : !o.plan.empty() && o.catalog.empty() && o.scope_id.empty(),
+                "native-audit requires a catalog and scope; run-plan requires a frozen plan");
+        require(o.native==(std::string(GPU_RA_VARIANT)=="ptx-native"),"incorrect native/controlled binary");
+        o.witness=o.output;
+    }
     if(contract) require(o.reference_two_step && o.native && o.maximum==2 && !o.witness.empty() && o.mode=="result",
                          "P0 numerical reference requires native, two steps and a witness directory");
     require(!o.model.empty() && !o.config.empty() && prompt_set && o.maximum,"model, prompt, media-config and max-new-tokens required");
@@ -142,6 +161,9 @@ struct Graph {
     const Ranges& ranges;
     std::set<const ggml_tensor*> seen;
     bool active=false, invalid=false;
+    bool scoped=false;
+    std::map<std::string,std::vector<const ggml_tensor*>> reads;
+    std::set<std::string> gathers;
 };
 static bool model_graph(ggml_tensor* node,bool ask,void* opaque) {
     auto& g=*static_cast<Graph*>(opaque);
@@ -152,6 +174,12 @@ static bool model_graph(ggml_tensor* node,bool ask,void* opaque) {
         auto it=g.ranges.weights.find(node->src[slot]);
         if(it==g.ranges.weights.end()) continue;
         const auto& name=it->second;
+        if(g.scoped) {
+            g.seen.insert(it->first);
+            g.reads[name].push_back(it->first);
+            if(node->op==GGML_OP_GET_ROWS && slot==0) g.gathers.insert(name);
+            continue;
+        }
         const bool norm=name.find("norm.weight")!=std::string::npos;
         const auto op=norm?GGML_OP_MUL:(name=="token_embd.weight"?GGML_OP_GET_ROWS:GGML_OP_MUL_MAT);
         if(node->op!=op || slot!=unsigned(norm) || !g.seen.insert(it->first).second) g.invalid=true;
@@ -179,13 +207,14 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
     const auto cfg=read_json(o.config);
     const auto media=media_config(cfg);
     auto model_hash=file_sha256(o.model);
-    require(model_hash==checkpoint,"PTX adapter supports the published Qwen3-0.6B F16 checkpoint");
+    if(o.scoped) require(tf32_at_entry=="0","NVIDIA_TF32_OVERRIDE must equal 0 before process startup");
+    else require(model_hash==checkpoint,"PTX adapter supports the published Qwen3-0.6B F16 checkpoint");
     prepare_environment(o.native);
     cudaDeviceProp prop{}; cuda_ok(cudaGetDeviceProperties(&prop,0));
     require(prop.major*10+prop.minor==GPU_RA_TARGET_CC,"this PTX build requires " GPU_RA_PLATFORM);
     size_t free_bytes,total_bytes; cuda_ok(cudaMemGetInfo(&free_bytes,&total_bytes));
     require(free_bytes>=2308702208ull && hbflab::platform::available_host_memory()>=1006632960ull,"insufficient device or host memory");
-    new_directory(o.output); new_directory(o.witness); if(o.scope=="access") new_directory(o.trace);
+    new_directory(o.output); if(o.witness!=o.output) new_directory(o.witness); if(o.scope=="access") new_directory(o.trace);
     if(o.scope=="media") require(!fs::exists(o.trace),"media trace directory already exists");
     llama_backend_init();
     const auto loading=Clock::now();
@@ -196,13 +225,48 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
     std::unique_ptr<llama_model,decltype(&llama_model_free)> model(llama_model_load_from_file(o.model.u8string().c_str(),mp),llama_model_free);
     require(bool(model),"model load failed");
     auto loaded_ms=ms(loading);
-    auto ranges=register_weights(o,model.get());
+    Ranges ranges;
+#ifdef GPU_RA_PLATFORM_V2
+    std::unique_ptr<llama_adapter::LoadedInventory> loaded;
+    std::unique_ptr<llama_adapter::Dispatch> dispatch;
+    core::Json plan,selection,inventory;
+    std::set<std::string> selected_ids;
+    if(o.scoped) {
+        loaded=std::make_unique<llama_adapter::LoadedInventory>(llama_adapter::enumerate(model.get(),o.model,model_hash));
+        inventory=loaded->inventory.describe(true);
+        if(o.native) selection=llama_adapter::scope(o.catalog,o.scope_id);
+        else {
+            plan=read_json(o.plan);
+            const auto digest=plan.at("plan_sha256");
+            plan.erase("plan_sha256");
+            if(core::hash(plan)!=digest || plan.at("schema")!="gpu_ra.scope_plan.v1" || plan.at("status")!="READY" ||
+               plan.at("model_sha256")!=model_hash || plan.at("prompt_sha256")!=hbflab::sha256(o.prompt) ||
+               plan.at("logical_inventory_hash")!=inventory.at("logical_inventory_hash") ||
+               plan.at("adapter_inventory_hash")!=inventory.at("adapter_inventory_hash")) core::fail("PLAN_IDENTITY_MISMATCH",5);
+            selection=plan.at("scope");
+        }
+        const auto selected=llama_adapter::select(loaded->inventory,selection);
+        for(auto index:selected) {
+            const auto& s=loaded->inventory.storages().at(index);
+            selected_ids.insert(s.id);
+            ranges.specs.push_back({reinterpret_cast<const void*>(s.address),s.valid,s.logical,0});
+            ranges.layout.push_back({{"name",s.key},{"storage_id",s.id},{"bytes",s.valid},{"logical",s.logical},
+                {"reservation_bytes",s.reserved},{"base",s.address}});
+            for(const auto& v:s.views) for(const auto& [tensor,name]:loaded->tensors)
+                if(name==v.name) ranges.weights.emplace(tensor,s.key);
+        }
+        if(!o.native && selected_ids!=plan.at("selected_storage_ids").get<std::set<std::string>>()) core::fail("PLAN_IDENTITY_MISMATCH",5);
+        dispatch=std::make_unique<llama_adapter::Dispatch>(loaded->inventory,selected,o.native);
+    } else
+#endif
+        ranges=register_weights(o,model.get());
     auto* vocab=llama_model_get_vocab(model.get());
     int n=-llama_tokenize(vocab,o.prompt.data(),int32_t(o.prompt.size()),nullptr,0,true,true);
     require(n>=1 && n<=256 && n+o.maximum-1<=512,"prefill must fit one 256-token batch and the 512-token context");
     std::vector<llama_token> tokens(n);
     require(llama_tokenize(vocab,o.prompt.data(),int32_t(o.prompt.size()),tokens.data(),n,true,true)==n,"tokenization failed");
     Graph graph{ranges};
+    graph.scoped=o.scoped;
     auto cp=llama_context_default_params();
     cp.n_ctx=512; cp.n_batch=cp.n_ubatch=256; cp.n_seq_max=1; cp.n_threads=cp.n_threads_batch=8;
     cp.flash_attn_type=LLAMA_FLASH_ATTN_TYPE_DISABLED; cp.type_k=cp.type_v=GGML_TYPE_F16;
@@ -221,6 +285,16 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
         bool open=false;
         ~Session(){ if(open) gpu_ra_abort_media(); }
     } service;
+#ifdef GPU_RA_PLATFORM_V2
+    if(o.scoped) {
+        effective["profile"]="llama_single_cuda0_v1"; effective["tf32_before_cuda"]=tf32_at_entry;
+        effective["eventlab_enabled"]=!o.native; effective["scope_hash"]=core::hash(selection);
+        effective["selected_storage_ids"]=selected_ids;
+        effective["logical_inventory_hash"]=inventory.at("logical_inventory_hash");
+        effective["adapter_inventory_hash"]=inventory.at("adapter_inventory_hash");
+        write_json(o.witness/"inventory.json",inventory);
+    }
+#endif
     page_service::TraceResult trace_result{};
     if(!o.native) {
         if(o.scope=="media") {
@@ -233,6 +307,7 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
             cuda_ok(gpu_ra_media_begin(ranges.specs.data(),ranges.specs.size(),media));
         }
         service.open=true;
+        if(o.scoped) cuda_ok(gpu_ra_media_observe_budget(o.witness.c_str()));
     }
     if(!o.witness.empty()) write_json(o.witness/"layout.json",ranges.layout);
     if(o.reference_two_step) {
@@ -249,8 +324,11 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
     std::string stop="max_new_tokens";
     for(int step=0;step<o.maximum;++step) {
         auto phase=Clock::now();
-        graph.seen.clear(); graph.active=true;
+        graph.seen.clear(); graph.reads.clear(); graph.gathers.clear(); graph.active=true;
         if(service.open) cuda_ok(gpu_ra_begin_epoch());
+#ifdef GPU_RA_PLATFORM_V2
+        if(dispatch) dispatch->begin(step);
+#endif
         llama_batch_ext_clear(batch.get());
         for(auto id:input) {
             auto index=llama_batch_ext_add_token(batch.get(),0,id);
@@ -259,18 +337,30 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
         }
         require(llama_batch_ext_set_output_logits(batch.get(),int32_t(input.size()-1),true),"logit selection");
         auto compute=Clock::now();
-        require(llama_process(ctx.get(),LLAMA_PROCESS_TYPE_DECODE,batch.get())==0,"model process failed");
+        const int process_rc=llama_process(ctx.get(),LLAMA_PROCESS_TYPE_DECODE,batch.get());
+#ifdef GPU_RA_PLATFORM_V2
+        if(dispatch && !dispatch->error().is_null()) {
+            llama_synchronize(ctx.get());
+            const auto err=dispatch->error();
+            write_json(o.witness/"rejection.json",err);
+            core::fail(err.at("error_code").get<std::string>(),int(core::number(err.at("exit_code"))));
+        }
+#endif
+        require(process_rc==0,"model process failed");
         llama_synchronize(ctx.get()); auto compute_ms=ms(compute);
-        graph.active=false; require(!graph.invalid && graph.seen.size()==ranges.weights.size(),
+        const auto wall_ns=std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-compute).count();
+        graph.active=false; require(!graph.invalid && (o.scoped || graph.seen.size()==ranges.weights.size()),
             "unsupported weight consumer or incomplete graph: matched "+std::to_string(graph.seen.size())+
             " of "+std::to_string(ranges.weights.size())+" weights");
         page_service::PhaseResult stats{};
         auto closing=Clock::now();
         if(service.open) {
             cuda_ok(gpu_ra_media_end(step,o.scope=="access"?o.trace.c_str():nullptr,o.witness.empty()?nullptr:o.witness.c_str(),&stats));
-            std::set<uint32_t> gathered;
-            for(auto t:input) gathered.insert(uint32_t(t)/2);
-            require(stats.requests==ranges.matrix_pages+gathered.size(),"actual first-touch count differs from model access scope");
+            if(!o.scoped) {
+                std::set<uint32_t> gathered;
+                for(auto t:input) gathered.insert(uint32_t(t)/2);
+                require(stats.requests==ranges.matrix_pages+gathered.size(),"actual first-touch count differs from model access scope");
+            }
         }
         auto close_ms=ms(closing);
         auto* logits=llama_get_logits_ith(ctx.get(),-1); require(logits,"missing logits");
@@ -281,14 +371,62 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
             f.exceptions(std::ios::badbit|std::ios::failbit);
             f.write(reinterpret_cast<const char*>(logits),words*sizeof(float)); f.close();
         }
-        auto token=llama_sampler_sample(sampler.get(),ctx.get(),-1); generated.push_back(token);
+        const auto token=o.scoped?llama_token(std::max_element(logits,logits+llama_vocab_n_tokens(vocab))-logits):
+                                  llama_sampler_sample(sampler.get(),ctx.get(),-1);
+        generated.push_back(token);
         auto memory=llama_get_memory(ctx.get());
         require(llama_memory_seq_pos_min(memory,0)==0 && llama_memory_seq_pos_max(memory,0)==position-1,"invalid KV sequence positions");
         steps.push_back({{"epoch",step},{"input_count",input.size()},{"requests",stats.requests},{"wall_ms",ms(phase)},
             {"medium_init_ms",stats.medium_init_ms},{"model_call_and_sync_ms",compute_ms},{"host_service_ms",stats.host_service_ms},
             {"stage_close_ms",close_ms},{"model_begin_ps",stats.model_begin_ps},{"model_end_ps",stats.model_end_ps},
             {"observation_device_bytes",stats.observed_device_bytes},{"observation_d2h_bytes",stats.observed_d2h_bytes}});
-        if(llama_vocab_is_eog(vocab,token) && !o.reference_two_step){stop="eos";break;}
+#ifdef GPU_RA_PLATFORM_V2
+        if(dispatch) {
+            auto audit=dispatch->complete();
+            auto& receipt=steps.back();
+            receipt["phase"]=step?"decode":"prefill";
+            receipt["model_phase_wall_ns"]=std::to_string(wall_ns);
+            receipt["dispatch"]=audit;
+            write_json(o.witness/("dispatch-"+std::to_string(step)+".json"),audit);
+            if(!o.native) {
+                const auto file="logits-"+std::to_string(step)+".f32";
+                if(file_sha256(o.witness/file)!=plan.at("reference").at(file) ||
+                   std::to_string(token)!=plan.at("reference_tokens").at(step)) core::fail("LOGITS_OR_TOKEN_MISMATCH",7);
+                if(plan.at("dispatch_signatures").at(step)!=audit.at("signature") ||
+                   audit.at("synchronized_storages").get<std::set<std::string>>()!=selected_ids)
+                    core::fail("DISPATCH_SIGNATURE_MISMATCH",6);
+                std::set<uint64_t> expected,actual;
+                uint64_t first=0;
+                for(size_t i=0;i<ranges.specs.size();++i) {
+                    const auto& range=ranges.specs[i]; const std::string name=ranges.layout.at(i).at("name");
+                    for(const auto* tensor:graph.reads[name]) {
+                        const auto off=reinterpret_cast<uintptr_t>(tensor->data)-reinterpret_cast<uintptr_t>(range.base);
+                        if(graph.gathers.count(name)) {
+                            std::vector<uint64_t> rows(input.begin(),input.end());
+                            for(auto p:core::row_pages(off,tensor->nb[1],ggml_row_size(tensor->type,tensor->ne[0]),range.bytes,rows))
+                                expected.insert(first+p);
+                        } else {
+                            const auto end=core::add(off,ggml_nbytes(tensor));
+                            if(end>range.bytes) core::fail("INVALID_READ_FOOTPRINT",6);
+                            for(uint64_t p=off/4096;p<=(end-1)/4096;++p) expected.insert(first+p);
+                        }
+                    }
+                    first+=core::align(range.bytes,4096)/4096;
+                }
+                std::ifstream served(o.witness/("served-"+std::to_string(step)+".u32"),std::ios::binary);
+                require(served.is_open(),"missing served pages");
+                uint32_t page;
+                while(served.read(reinterpret_cast<char*>(&page),sizeof(page))) {
+                    if(!actual.insert(page).second) core::fail("DUPLICATE_COMPLETION",6);
+                }
+                if(!served.eof() || served.gcount()!=0 || expected!=actual || actual.size()!=stats.requests)
+                    core::fail("MISSING_SERVICE_EVIDENCE",6);
+                receipt["expected_and_served_pages"]=std::to_string(actual.size());
+                receipt["served_sha256"]=file_sha256(o.witness/("served-"+std::to_string(step)+".u32"));
+            }
+        }
+#endif
+        if(llama_vocab_is_eog(vocab,token) && !o.reference_two_step && !o.scoped){stop="eos";break;}
         input.assign(1,token);
     }
     const double generation_ms=ms(generation);
@@ -300,6 +438,9 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
         require(llama_state_seq_get_data(ctx.get(),state.data(),size,0)==size,"KV serialization incomplete");
         std::ofstream f(o.witness/"kv.bin",std::ios::binary); f.exceptions(std::ios::failbit|std::ios::badbit);
         f.write(reinterpret_cast<const char*>(state.data()),state.size()); f.close();
+#ifdef GPU_RA_PLATFORM_V2
+        if(o.scoped && !o.native && file_sha256(o.witness/"kv.bin")!=plan.at("reference").at("kv.bin")) core::fail("KV_MISMATCH",7);
+#endif
     }
     auto memory=llama_get_memory(ctx.get());
     require(llama_memory_seq_rm(memory,0,0,-1) && llama_memory_seq_pos_min(memory,0)<0 &&
@@ -309,6 +450,10 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
         {"modeled_inference_ms",nullptr},{"modeled_inference_reason","PTX provides media ticks and observed wall time"},
         {"record",{{"enabled",!o.trace.empty()},{"scope",o.scope},{"exact_replay",trace_result.complete},{"complete",o.scope=="access" || trace_result.complete},
                    {"payload_bytes",trace_result.bytes},{"requests",trace_result.records},{"error",trace_result.error}}}};
+    if(o.scoped) {
+        result["target_valid"]=false; result["target_gpu_media_time_ps"]=nullptr; result["reason"]="LIVE_DIAGNOSTIC_MODE";
+        result["scope_status"]=o.native?"NATIVE_AUDIT":"COMPLETE_FOR_EXECUTED_SCOPE";
+    }
     return result;
 }
 static Json protocol_probe(const fs::path& trace_dir={},uint64_t budget=1000000) {
@@ -360,6 +505,20 @@ static int command_main(int argc,char** argv) {
         const auto begin=Clock::now();
         const char* tf32=std::getenv("NVIDIA_TF32_OVERRIDE");
         const Json tf32_at_entry=tf32 ? Json(tf32) : Json(nullptr);
+#ifdef GPU_RA_PLATFORM_V2
+        if(argc>=2) {
+            const std::string cmd=argv[1];
+            if(cmd=="inventory") { std::cout<<llama_adapter::inventory_command(argc,argv).dump()<<'\n';return 0; }
+            if(cmd=="plan") { std::cout<<llama_adapter::plan_command(argc,argv).dump()<<'\n';return 0; }
+            if(argc==4 && cmd=="contract-test" && std::string(argv[2])=="scope") {
+                std::cout<<llama_adapter::scope_contract(fs::u8path(argv[3])).dump()<<'\n';return 0;
+            }
+            if(argc==4 && cmd=="contract-test" && std::string(argv[2])=="admission") {
+                const auto result=llama_adapter::marker_command(argv[3]);
+                std::cout<<result.dump()<<'\n';return result.value("exit_code",0);
+            }
+        }
+#endif
         if(argc==5 && std::string(argv[1])=="contract-test" && std::string(argv[2])=="resolve-media") {
             const std::string kind=argv[3];
             const auto path=fs::u8path(argv[4]);
@@ -391,12 +550,23 @@ static int command_main(int argc,char** argv) {
             return 0;
         }
         if(argc==2 && std::string(argv[1])=="capabilities"){std::cout<<capabilities().dump(2)<<'\n';return 0;}
-        require(argc>=2 && (std::string(argv[1])=="run" || std::string(argv[1])=="contract-test"),"expected run or contract-test");
+        require(argc>=2 && (std::string(argv[1])=="run" || std::string(argv[1])=="contract-test"
+#ifdef GPU_RA_PLATFORM_V2
+                || std::string(argv[1])=="run-plan" || std::string(argv[1])=="native-audit"
+#endif
+                ),"unrecognized PTX command");
         auto options=parse_run(argc,argv); auto result=run_model(options,tf32_at_entry);
         result["wall_ms"]=ms(begin);
         if(!options.output.empty()) write_json(options.output/"result.json",result);
         std::cout<<result.dump()<<'\n'; return 0;
-    } catch(const std::exception& e) {
+    }
+#ifdef GPU_RA_PLATFORM_V2
+    catch(const core::Error& e) {
+        std::cerr<<Json({{"status","failed"},{"error_code",e.code},{"error_category",e.category},{"exit_code",e.exit_code}}).dump()<<'\n';
+        return e.exit_code;
+    }
+#endif
+    catch(const std::exception& e) {
         std::cerr<<Json({{"status","failed"},{"error",e.what()}}).dump()<<'\n';return 1;
     }
 }

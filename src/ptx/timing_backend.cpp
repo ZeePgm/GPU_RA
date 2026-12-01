@@ -4,6 +4,7 @@
 #include <set>
 #include <cstdlib>
 #include <fstream>
+#include <chrono>
 namespace hbflab {
 using namespace hbf_eventlab;
 namespace {
@@ -63,6 +64,8 @@ struct TimingBackend::Impl {
   bool streaming = false, poisoned = false, pumping = false,
        logical_failure = false;
   BackendStats stats;
+  BudgetInterval interval;
+  std::chrono::steady_clock::time_point interval_start;
   std::map<std::uint64_t, std::shared_ptr<Parent>> parents;
   std::map<GlobalRequestId, std::shared_ptr<Parent>> globals;
   std::map<std::uint64_t, std::uint64_t> versions;
@@ -243,19 +246,41 @@ struct TimingBackend::Impl {
                     [](const auto &p) { return p.second->done(); }))
       session->request_yield();
   }
-  void limits() {
+  void close_interval(const std::string& status) {
+    if(!options.budget_observer || interval.reason.empty()) return;
+    interval.end=session->executed_events();
+    const auto peaks=session->observed_peaks();
+    interval.peak_events=peaks.first; interval.peak_rounds=peaks.second;
+    interval.globals=stats.registered_globals-interval.globals;
+    interval.fragments=stats.registered_fragments-interval.fragments;
+    interval.attempts=session->device().statistics().ingress_attempts-interval.attempts;
+    interval.wall_ns=std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now()-interval_start).count();
+    interval.status=status; options.budget_observer(interval); interval.reason.clear();
+  }
+  void limits(const char* reason) {
+    close_interval("completed");
     auto r = session->run_limits();
     r.events.total_events = checked_add(executed, options.max_events_per_batch);
     session->set_run_limits(r);
+    if(options.budget_observer) {
+      const auto ordinal=interval.id+1;
+      interval={};interval.id=ordinal;interval.reason=reason;interval.start=executed;interval.ceiling=r.events.total_events;
+      interval.globals=stats.registered_globals; interval.fragments=stats.registered_fragments;
+      interval.attempts=session->device().statistics().ingress_attempts;
+      interval_start=std::chrono::steady_clock::now();
+      session->reset_observed_peaks();
+    }
   }
   void report(const SessionReport &r) {
     executed = r.run.events;
     if (r.run.status == RunStatus::LimitReached ||
         r.run.status == RunStatus::ModelError ||
         r.run.status == RunStatus::ImplementationError ||
-        r.run.status == RunStatus::Stalled)
+        r.run.status == RunStatus::Stalled) {
+      close_interval(to_string(r.run.status));
       throw std::runtime_error(std::string(to_string(r.run.status)) + ": " +
                                r.run.explanation);
+    }
   }
   void drain_logical_failure() {
     if (!logical_failure)
@@ -406,7 +431,7 @@ std::uint64_t TimingBackend::reserve(std::uint64_t bytes) {
   const auto base = s.allocated;
   try {
     for (std::uint64_t offset = 0; offset < bytes; offset += 4096) {
-      s.limits();
+      s.limits("initialization_write");
       auto p = std::make_shared<Impl::Parent>();
       p->sequence = ++s.next_parent;
       p->arrival = now_ps();
@@ -452,7 +477,7 @@ TimingBackend::read_batch(const std::vector<TimedRead> &inputs) {
   if (invalid)
     return std::vector<ReadResult>(
         inputs.size(), {Status::InvalidRange, now_ps(), now_ps(), 0});
-  s.limits();
+  s.limits("read_batch");
   std::vector<std::shared_ptr<Impl::Parent>> work;
   for (const auto &input : inputs) {
     auto p = s.make_read(input);
@@ -487,7 +512,7 @@ WriteResult TimingBackend::write_pages(const std::vector<PageWrite>& updates) {
           "backend unavailable for synchronous writes");
   if (logical % 4096 || logical >= s.allocated || !s.initialized.at(logical/4096))
     throw std::invalid_argument("write requires a reserved page");
-  s.limits();
+  s.limits("write_pages");
   auto p = std::make_shared<Impl::Parent>();
   p->write = true;
   p->logical = logical;
@@ -515,7 +540,7 @@ void TimingBackend::begin_stream(std::size_t limit) {
           "stream requires drained backend");
   if (!limit || limit > 8192)
     throw std::invalid_argument("invalid parent bound");
-  s.limits();
+  s.limits("begin_stream");
   s.streaming = true;
   s.parent_limit = limit;
   s.last_arrival = now_ps();
@@ -601,6 +626,7 @@ void TimingBackend::finish() {
           "finish requires drained producers and media");
   if (s.stats.input_closed)
     return;
+  if(s.options.budget_observer) s.limits("finish_tail");
   s.session->close_input();
   const auto r = s.session->run_to_completion();
   s.report(r);
@@ -608,5 +634,6 @@ void TimingBackend::finish() {
               r.run.host.drained() && r.run.device.drained(),
           "closed session failed to drain");
   s.stats.input_closed = true;
+  s.close_interval("completed");
 }
 } // namespace hbflab

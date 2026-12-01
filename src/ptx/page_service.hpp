@@ -42,6 +42,7 @@ struct RangeSpec {
 extern "C" {
 GPU_RA_DEVICE_API int gpu_ra_media_begin(const page_service::RangeSpec*, std::size_t, page_service::PlatformConfig, const page_service::TraceOptions* = nullptr);
 GPU_RA_DEVICE_API int gpu_ra_media_finish(page_service::TraceResult*);
+GPU_RA_DEVICE_API int gpu_ra_media_observe_budget(const page_service::PathChar*);
 GPU_RA_DEVICE_API int gpu_ra_media_end(unsigned step, const page_service::PathChar* detail_directory,
     const page_service::PathChar* validation_directory, page_service::PhaseResult*);
 GPU_RA_DEVICE_API const char* gpu_ra_media_variant();
