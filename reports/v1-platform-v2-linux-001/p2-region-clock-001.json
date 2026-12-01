@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p2-region-clock-001",
+  "version": "v1",
+  "code_commit": "e8d1215cdfc373d0b0aff162a52ec03a894f7960",
+  "code_tree": "c0d6790f2d3084eaa922cc1eb2a4293bed8847c0",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Linux PLAT-P2-CLOCK passed C01 through C04. C01 gives exactly 100000 ps. The EventLab region fixture gives 464444 ps including 30000 ps of compute. The fixed host hold preserved target semantics. This run covers the region clock fixture.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p2-region-clock-001/manifest.json",
+  "manifest_sha256": "5958cead92a47882386933f6458936ed15a49ab08f2f5a3f3dc0b86f00bd4495",
+  "created_utc": "2026-12-01T16:09:56.102003+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

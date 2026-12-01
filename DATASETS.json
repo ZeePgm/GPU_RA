@@ -739,6 +739,25 @@
         "relative_to": "data_root.parent",
         "path": "runs/v1-platform-v2-linux-001/p1-sm89-001"
       }
+    },
+    {
+      "experiment_id": "v1-platform-v2-linux-001",
+      "run_id": "p2-region-clock-001",
+      "code_commit": "e8d1215cdfc373d0b0aff162a52ec03a894f7960",
+      "manifest": {
+        "path": "evidence/v1-platform-v2-linux-001/p2-region-clock-001/manifest.json",
+        "bytes": 7485,
+        "sha256": "5958cead92a47882386933f6458936ed15a49ab08f2f5a3f3dc0b86f00bd4495"
+      },
+      "report": {
+        "path": "reports/v1-platform-v2-linux-001/p2-region-clock-001.json",
+        "bytes": 974,
+        "sha256": "d94b12850c573b3db505a0d503f309d8aa652844523d5b869eaca7c9a70f97fe"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-v2-linux-001/p2-region-clock-001"
+      }
     }
   ]
 }

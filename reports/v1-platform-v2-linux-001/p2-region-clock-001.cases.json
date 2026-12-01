@@ -1,0 +1,101 @@
+{
+  "case_id": "PLAT-P2-CLOCK",
+  "candidate_commit": "e8d1215cdfc373d0b0aff162a52ec03a894f7960",
+  "endpoint": "linux-sm89",
+  "dependency_fingerprint": "938c0d0833a17eb2d7bdfada236dc7f5d15e2b1f05e9c3774166e08471b77f6f",
+  "state": "executed",
+  "verdict": "passed",
+  "result": {
+    "C01": {
+      "compute_ps": "30000",
+      "elapsed_ps": "100000",
+      "end_ps": "200000",
+      "exposed_media_wait_ps": "70000",
+      "gpu_prediction_claim_allowed": false,
+      "hold": {
+        "calls": "0",
+        "observed_ns": "0",
+        "requested_ns": "0"
+      },
+      "origin_ps": "100000",
+      "parent_reads_completed": "2",
+      "pending": "0",
+      "ready_reuses": "0",
+      "semantic_sha256": "76e55129f201f7967f4bd16c91353c0b2f07ee4daae78b1dd71e545a6833ae23"
+    },
+    "C02": {
+      "compute_ps": "30000",
+      "elapsed_ps": "464444",
+      "end_ps": "3636846",
+      "exposed_media_wait_ps": "434444",
+      "gpu_prediction_claim_allowed": false,
+      "hold": {
+        "calls": "0",
+        "observed_ns": "0",
+        "requested_ns": "0"
+      },
+      "origin_ps": "3172402",
+      "parent_reads_completed": "2",
+      "pending": "0",
+      "ready_reuses": "0",
+      "semantic_sha256": "b1f59016bd292b81763bb729e98ea43a7a5bc0a9890b5e6a13284c42a8195db6",
+      "terminal_tick_ps": "3636846"
+    },
+    "C03": {
+      "compute_ps": "30000",
+      "elapsed_ps": "464444",
+      "end_ps": "3636846",
+      "exposed_media_wait_ps": "434444",
+      "gpu_prediction_claim_allowed": false,
+      "hold": {
+        "calls": "2",
+        "observed_ns": "40335586",
+        "requested_ns": "20000000"
+      },
+      "origin_ps": "3172402",
+      "parent_reads_completed": "2",
+      "pending": "0",
+      "ready_reuses": "0",
+      "semantic_sha256": "b1f59016bd292b81763bb729e98ea43a7a5bc0a9890b5e6a13284c42a8195db6",
+      "terminal_tick_ps": "3636846"
+    },
+    "C04": {
+      "backward_tick": {
+        "error_category": "CLOCK_CONTRACT_FAILURE",
+        "error_code": "TARGET_TICK_REGRESSION",
+        "exit_code": "8"
+      },
+      "completion_plus_1ns": {
+        "error_category": "CLOCK_CONTRACT_FAILURE",
+        "error_code": "COMPLETION_TICK_MISMATCH",
+        "exit_code": "8"
+      },
+      "end_with_pending": {
+        "error_category": "RUNTIME_CONTRACT_FAILURE",
+        "error_code": "PENDING_REQUESTS_REMAIN",
+        "exit_code": "6"
+      },
+      "missing_profile_boundary": {
+        "error_category": "CLOCK_CONTRACT_FAILURE",
+        "error_code": "PROFILE_BOUNDARY_MISMATCH",
+        "exit_code": "8"
+      },
+      "ptx_with_region_clock": {
+        "error_category": "UNSUPPORTED_SCOPE_OR_CLOCK",
+        "error_code": "UNSUPPORTED_CLOCK_COMBINATION",
+        "exit_code": "3"
+      },
+      "reordered_profile_boundary": {
+        "error_category": "CLOCK_CONTRACT_FAILURE",
+        "error_code": "PROFILE_BOUNDARY_MISMATCH",
+        "exit_code": "8"
+      },
+      "wrong_profile_identity": {
+        "error_category": "ARTIFACT_MISMATCH",
+        "error_code": "PROFILE_IDENTITY_MISMATCH",
+        "exit_code": "5"
+      }
+    },
+    "status": "passed"
+  }
+}
