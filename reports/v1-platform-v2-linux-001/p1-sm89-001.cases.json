@@ -1,0 +1,147 @@
+{
+  "run": "p1-sm89-001",
+  "candidate": "7e52f1376384e76d6c7161bbde7133ffcfbae239",
+  "reference_decision": {
+    "original_case": "PLAT-P0-IDENTITY",
+    "current_evidence": "requires fixed-TF32 native repeat before controlled launch",
+    "authorization": {
+      "schema": "gpu_ra.reference_decision.v1",
+      "endpoint": "linux-sm89",
+      "original_case": "PLAT-P0-IDENTITY",
+      "original_verdict": "failed",
+      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "decision": "保留失败，以 TF32=0 新基线继续",
+      "source": "user decision after verified reverse-order repeat",
+      "supporting_runs": [
+        "p0-sm89-002",
+        "p0-repeat-zero-001",
+        "p0-repeat-unset-001"
+      ],
+      "future_reference": {
+        "NVIDIA_TF32_OVERRIDE": "0",
+        "same_endpoint": true,
+        "same_arithmetic_partition": true,
+        "fresh_native_reference_for_new_build": true,
+        "require_full_finite_logits_and_kv_byte_equality": true
+      }
+    },
+    "original_verdict": "failed"
+  },
+  "case_verdicts": {
+    "PLAT-P1-SCOPE": "passed",
+    "PLAT-P1-HOOK-REVIEW": "passed",
+    "PLAT-P1-ADMISSION": "passed",
+    "PLAT-P1-M0-L": "passed"
+  },
+  "m0": {
+    "phase_wall_ns": [
+      "13884687937",
+      "14007644842"
+    ],
+    "page_counts": [
+      "3104",
+      "3074"
+    ],
+    "plan_sha256": "a81f620c24a3754341d837ea18f4e3816b6ba045e85bd132ec7263b74f9b303a",
+    "inventory": {
+      "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+      "logical_inventory_hash": "3f5799aa7ed0b8915cfc0c8cd7f0df49de760ad3430cb6ccc9586b14775012ff",
+      "adapter_inventory_hash": "39226d913121f5510ca950c749af4c353d96b78d983ccd7fa236e920ac79f3cb",
+      "storages": 311,
+      "runtime_weights": 311,
+      "inventory_sha256": "612e4c8a86d2827916458a4331a1af818f0c2292d90dda00ab5bb75ed10319cc"
+    },
+    "kv_sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37",
+    "capabilities": [
+      "llama.binbcast_weight.v1",
+      "llama.convert_f16_f32.v1",
+      "llama.getrows_weight.v1",
+      "llama.mmvf_f16.v1"
+    ],
+    "tokens": [
+      32,
+      6366
+    ],
+    "budget_sha256": "9096fe77f9d16cc297666340ae3e8aa9e8cf38171143153b267ca65d2b46df4f",
+    "init_writes": "79048",
+    "reference": {
+      "tf32": "0",
+      "native_cuda_sha256": "20b239eec77e22484a52696efdda4650ef99dd80063cf0fb7d4800b97925d439",
+      "witness": {
+        "logits-0.f32": {
+          "bytes": 607744,
+          "sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+        },
+        "logits-1.f32": {
+          "bytes": 607744,
+          "sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+        },
+        "kv.bin": {
+          "bytes": 5162204,
+          "sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+        }
+      },
+      "tokens": [
+        32,
+        6366
+      ],
+      "prefill_input_count": 44,
+      "decode_input_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a"
+    }
+  },
+  "budget": {
+    "cumulative_executed_events": "9024732",
+    "finish_events": "0",
+    "finish_wall_ns": "5062",
+    "initialization_executed_events": "1462387",
+    "initialization_wall_ns": "3618745489",
+    "initialization_write_parents": "79048",
+    "max_events_per_batch": "2000000000",
+    "observed_interval_max": "21487",
+    "padding_pages": "7",
+    "peak_events_per_tick": "451",
+    "peak_interval_id": "79452",
+    "peak_rounds_per_tick": "5",
+    "prefix_events": {
+      "forecast_mean": 1462079.21875,
+      "forecast_p95_scenario": 1580575.0,
+      "maximum": "20",
+      "mean": 18.49609375,
+      "median": 18.0,
+      "p95": "20"
+    },
+    "prefix_wall_ns": {
+      "forecast_mean": 4131538515.84375,
+      "forecast_p95_scenario": 2667015915.0,
+      "maximum": "5628654",
+      "mean": 52266.19921875,
+      "median": 30320.5,
+      "p95": "33679"
+    },
+    "reservation_pages": "79048",
+    "schema": "gpu_ra.initialization_budget.v1",
+    "smallest_interval_headroom": "1999978513",
+    "valid_bytes": "323751936",
+    "valid_pages": "79041"
+  },
+  "marker": {
+    "selected": {
+      "consumer": "marker",
+      "error_category": "UNSUPPORTED_SCOPE_OR_CLOCK",
+      "error_code": "UNKNOWN_SELECTED_DISPATCH",
+      "exit_code": 3,
+      "stage": "launch",
+      "storage": "bed3e2c286d9c06f52ae44db814cd84763726eb5dbae6946f3404b7b619968e5",
+      "subdispatch": "unknown.marker",
+      "scope_status": "REJECTED_BEFORE_LAUNCH",
+      "marker_after": "0",
+      "refused_subdispatch_launches": "0"
+    },
+    "unselected": {
+      "exit_code": 0,
+      "marker_after": "1",
+      "subdispatch_launches": "1",
+      "expanded_selected_scope": false
+    }
+  }
+}

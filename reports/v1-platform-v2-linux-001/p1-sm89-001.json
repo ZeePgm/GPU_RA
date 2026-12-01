@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p1-sm89-001",
+  "version": "v1",
+  "code_commit": "7e52f1376384e76d6c7161bbde7133ffcfbae239",
+  "code_tree": "92a27d32e4663c8c03b5059444185b50d99d3171",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Linux P1 passed all four catalog cases under the approved fixed-TF32 reference. The 18 scope fixtures, nine source hooks and selected/unselected GPU marker checks passed. For M0 S-L, fresh matching native repeats and both controlled logits vectors and final KV were byte-identical. All four capability families ran. The full page sets were 3104 and 3074, initialization wrote 79048 pages including seven padding pages. Synchronized phases took 13884687937 and 14007644842 ns. Live PTX reports no target prediction.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p1-sm89-001/manifest.json",
+  "manifest_sha256": "a3746b86686e4f99a23e2a8d6ba543b201ba3dfa24208260cd99bbfb43a8690f",
+  "created_utc": "2026-12-01T15:55:57.253324+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
