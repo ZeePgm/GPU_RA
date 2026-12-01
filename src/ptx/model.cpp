@@ -9,6 +9,9 @@
 #include "sha256.hpp"
 #include "model_tensor.hpp"
 #ifdef GPU_RA_PLATFORM_V2
+#ifdef GPU_RA_TILES
+#include "tile_consumer.hpp"
+#endif
 #include "dispatch.hpp"
 #include "scope_commands.hpp"
 #include "clock_contract.hpp"
@@ -510,6 +513,11 @@ static int command_main(int argc,char** argv) {
 #ifdef GPU_RA_PLATFORM_V2
         if(argc>=2) {
             const std::string cmd=argv[1];
+#ifdef GPU_RA_TILES
+            if(cmd=="contract-test" && argc>2 && std::string(argv[2]).find("tile-")==0) {
+                std::cout<<tile_probe(argc,argv).dump()<<'\n';return 0;
+            }
+#endif
             if(cmd=="inventory") { std::cout<<llama_adapter::inventory_command(argc,argv).dump()<<'\n';return 0; }
             if(cmd=="plan") { std::cout<<llama_adapter::plan_command(argc,argv).dump()<<'\n';return 0; }
             if(argc==4 && cmd=="contract-test" && std::string(argv[2])=="scope") {

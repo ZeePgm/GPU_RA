@@ -56,8 +56,13 @@ def find_range(label: str, width: int) -> str:
 """
 
 
-def instrument_load(line: str, unit: str, site: int, match, width: int, detailed: bool) -> str:
+def instrument_load(line: str, unit: str, site: int, match, width: int, detailed: bool, target_dest=None) -> str:
     label = f"GPU_RA_WEIGHT_{unit}_{site}"
+    target_check = target_registers = ""
+    if target_dest:
+        from tile_site import ready_only
+        target_check = ready_only(label, site, target_dest)
+        target_registers = ".reg .b64 %tg,%tb,%tsize,%toff,%tpage,%tepoch,%tgen,%tticket,%tlane,%ti; .reg .b32 %tidx,%tst;"
     offset = match[5] or "0"
     delta = int(offset, 16 if offset.lstrip("-").lower().startswith("0x") else 10)
     if match[4] == "-":
@@ -117,8 +122,10 @@ def instrument_load(line: str, unit: str, site: int, match, width: int, detailed
     .reg .b32 %f_old, %f_status, %f_ticket, %f_queue, %f_bit, %f_lo, %f_hi;
     .reg .b64 %f_reason;
     .reg .pred %f_test, %f_owns;
+    {target_registers}
     {check_predicate}
     add.u64 %f_actual, {match[3]}, {delta};
+{target_check}
     ld.volatile.global.u64 %f_root, [gpu_ra_page_state_{unit}];
     setp.eq.u64 %f_test, %f_root, 0;
     @%f_test bra {label}_load;
@@ -223,6 +230,7 @@ def instrument_load(line: str, unit: str, site: int, match, width: int, detailed
     trap;
 {label}_load:
 {native}
+{label}_after:
 }}
 """
 
@@ -294,6 +302,10 @@ def rewrite(source: str, unit: str, variant: str = 'result') -> tuple[str, list[
     if unit not in UNITS or not re.search(r"\.global\b[^;\n]*\bgpu_ra_page_state_" + re.escape(unit) + r"\b", source):
         raise ValueError(f"Missing device symbol in {unit}")
     output, sites = [], []
+    target_site = None
+    if unit == "getrows" and re.search(r"\.global\b[^;\n]*\bgpu_ra_target_tile_gate\b", source):
+        from tile_site import source_load
+        target_site = source_load(source, ENTRY, LOAD)
     entry = None
     for number, line in enumerate(source.splitlines(keepends=True), 1):
         function = ENTRY.search(line) or FUNCTION.search(line)
@@ -314,7 +326,11 @@ def rewrite(source: str, unit: str, variant: str = 'result') -> tuple[str, list[
             raise ValueError(f"Too many global load sites in {unit}")
         sites.append(dict(site=site, entry=entry, line=number, opcode=match[2], width=width,
                           instruction=line.strip()))
-        output.append(instrument_load(line, unit, site, match, width, variant == "detail"))
+        target_dest = target_site[2] if target_site and number == target_site[0] else None
+        if target_dest:
+            sites[-1]["tile_gate"] = {"policy": "ready_only_v1", "source_parameter": 0, "index_parameter": 1,
+                                      "output_parameter": 2, "address_check": "before_range_lookup_and_ready"}
+        output.append(instrument_load(line, unit, site, match, width, variant == "detail", target_dest))
     if not sites:
         raise ValueError(f"No instrumentation sites in {unit}")
     return "".join(output), sites

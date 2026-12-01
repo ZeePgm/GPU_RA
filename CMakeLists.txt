@@ -123,7 +123,7 @@ else()
         set_property(SOURCE "${LLAMA_SOURCE}/ggml/src/ggml-cuda/getrows.cu" TARGET_DIRECTORY ggml-cuda
             APPEND PROPERTY COMPILE_DEFINITIONS GPU_RA_SERIAL_GETROWS)
         set_property(SOURCE "${LLAMA_SOURCE}/ggml/src/ggml-cuda/getrows.cu" TARGET_DIRECTORY ggml-cuda
-            APPEND PROPERTY OBJECT_DEPENDS "${ptx}/serial_getrows.cuh" "${ptx}/serial_getrows.hpp")
+            APPEND PROPERTY OBJECT_DEPENDS "${ptx}/serial_getrows.cuh" "${ptx}/serial_getrows.hpp" "${ptx}/tile_gate.hpp" "${pass}/tile_site.py")
     endif()
     if(GPU_RA_VARIANT STREQUAL "ptx-native")
         target_compile_definitions(ggml-cuda PRIVATE GPU_RA_PASSTHROUGH)
@@ -136,6 +136,14 @@ else()
             APPEND PROPERTY OBJECT_DEPENDS "${pass}/rewrite_ptx.py" "${pass}/compile_cuda.py" "${ptx}/page_binding.cuh")
     endforeach()
     add_executable(gpu-ra-ptx src/ptx/model.cpp)
+    if(GPU_RA_PLATFORM_TILES)
+        target_sources(gpu-ra-ptx PRIVATE src/ptx/tile_consumer.cpp src/ptx/tile_probe.cpp)
+        target_compile_definitions(gpu-ra-ptx PRIVATE GPU_RA_TILES)
+        if(NOT GPU_RA_VARIANT STREQUAL "ptx-native")
+            target_sources(gpu-ra-ptx PRIVATE src/ptx/tile_owner.cpp)
+            target_compile_definitions(gpu-ra-ptx PRIVATE GPU_RA_TILES_GATED)
+        endif()
+    endif()
     if(GPU_RA_PLATFORM_V2)
         target_sources(gpu-ra-ptx PRIVATE src/adapters/llama/inventory.cpp src/adapters/llama/dispatch.cpp
             src/adapters/llama/scope_commands.cpp src/adapters/llama/marker.cu src/core/scope_contract.cpp

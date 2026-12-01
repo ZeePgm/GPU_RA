@@ -396,9 +396,9 @@ struct TimingBackend::Impl {
   void wait_target(const std::shared_ptr<Parent>& parent) {
     require(options.target_parent_yield && !poisoned && parents.size()==1,"target parent state mismatch");
     require(parent->arrival==now(),"TARGET_ARRIVAL_MISMATCH");
-    if(session->accepts_at_floor()) pump(false);
-    else if(session->can_resume_feedback()) session->resume_feedback([this]{pump(true);});
-    else throw std::runtime_error("TARGET_ADMISSION_FLOOR_CLOSED");
+    if(target_feedback_admission(session->accepts_at_floor(),session->can_resume_feedback()))
+      session->resume_feedback([this]{pump(true);});
+    else pump(false);
     while(!parent->done()) {
       const auto r=session->advance_until_yield();
       report(r);
@@ -410,6 +410,11 @@ struct TimingBackend::Impl {
 };
 TimingBackend::TimingBackend(BackendOptions o)
     : impl_(std::make_unique<Impl>(o)) {}
+bool target_feedback_admission(bool open,bool continuation) {
+  if(open) return false;
+  if(continuation) return true;
+  throw std::runtime_error("TARGET_ADMISSION_FLOOR_CLOSED");
+}
 TimingBackend::~TimingBackend() = default;
 std::uint64_t TimingBackend::now_ps() const { return impl_->now(); }
 bool TimingBackend::drained() const {

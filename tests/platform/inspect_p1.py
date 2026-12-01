@@ -101,7 +101,12 @@ def reviewed_commands(build,variant):
 def review(man,out):
     build=(ROOT/man["build_root"]).resolve();llama=build/"dependencies/llama.cpp"
     ids=load(ROOT/"patches/platform-v2.identity.json");cat=load(CATALOG)["hook_review_contract"]
-    check(git("write-tree",cwd=llama)==ids["tree"] and sha(ROOT/"patches/platform-v2.patch")==ids["patch_sha256"],"patch drift")
+    candidate_tree=ids["tree"]
+    if man.get("platform_tiles",False):
+        overlay=load(ROOT/"patches/platform-tile.identity.json")
+        check(overlay["base_tree"]==candidate_tree and sha(ROOT/"patches/platform-tile.patch")==overlay["patch_sha256"],"tile overlay drift")
+        candidate_tree=overlay["tree"]
+    check(git("write-tree",cwd=llama)==candidate_tree and sha(ROOT/"patches/platform-v2.patch")==ids["patch_sha256"],"patch drift")
     definitions={r["hook_id"]:r for r in cat["hooks"]}
     check(set(definitions)==set(SITES),"reviewed hook set differs")
     artifacts=[]
@@ -109,7 +114,7 @@ def review(man,out):
         actual=run("git","show",ids["legacy_tree"]+":"+src,cwd=llama)
         changed=(llama/src).read_bytes()
         if key=="HK-CONVERT": old="const int64_t k4 = k/4"
-        delta=run("git","diff","--binary",ids["legacy_tree"],ids["tree"],"--",src,cwd=llama)
+        delta=run("git","diff","--binary",ids["legacy_tree"],candidate_tree,"--",src,cwd=llama)
         patch=out/(key+".diff");patch.write_bytes(delta)
         upstream=run("git","show",ids["upstream"]+":"+src,cwd=llama)
         row={"hook_id":key,"base_tree":ids["legacy_tree"],"upstream":ids["upstream"],"candidate_tree":ids["tree"],
@@ -161,6 +166,15 @@ def review(man,out):
     manifest={"schema":"gpu_ra.hook_review.v1","hooks":artifacts,"products":products,"preprocessed":preprocessed,"ptx_units":receipts,
        "host_hook_sources":{str(p.relative_to(ROOT)):sha(p) for p in sorted((ROOT/"src/adapters/llama").glob("*")) if p.is_file()},
        "whole_build_pdl":True,"matched_partition":True,"native_device_pass":False,"short_gpu_probe_case":"PLAT-P1-ADMISSION"}
+    if man.get("platform_tiles",False):
+        tile=load(next(p for p in (build/"result").rglob("platform-ptx/getrows/manifest.json")))
+        marked=[s for s in tile["sites"] if "tile_gate" in s]
+        check(len(marked)==1 and marked[0]["width"]==2 and marked[0]["tile_gate"]["address_check"]=="before_range_lookup_and_ready",
+              "missing unique F16 source-site proof")
+        check(b"gpu_ra_set_target_tile" in controlled and b"gpu_ra_set_target_tile" not in native and
+              all(b"gpu_ra_probe_getrows" in d and b"gpu_ra_bind_tiles" in d for d in (controlled,native)),"tile module or device gate export mismatch")
+        manifest["serial_getrows"]={"before_tree":ids["tree"],"after_tree":candidate_tree,"source_sha256":sha(llama/(CUDA+"getrows.cu")),
+             "dispatch_source_sha256":sha(ROOT/"src/ptx/serial_getrows.cuh"),"source_site":marked[0],"matching_native_and_timed":True}
     save(out/"hook-manifest.json",manifest)
     lines=["# Linux SM89 dispatch 源码审查","","| Hook | 固定源码位置 | 调用者 | 修改前 | 修改后 |","|---|---|---|---|---|"]
     for h in artifacts:

@@ -9,6 +9,7 @@
 #include <functional>
 
 namespace hbflab {
+bool target_feedback_admission(bool floor_open,bool causal_continuation);
 struct BudgetInterval {
     std::string reason,status;
     std::uint64_t id=0,start=0,end=0,ceiling=0,peak_events=0,peak_rounds=0,wall_ns=0,globals=0,fragments=0,attempts=0;

@@ -14,6 +14,17 @@ __device__ void* GPU_RA_PAGE_STATE = nullptr;
 cudaError_t GPU_RA_PAGE_BIND(void* state) {
     return cudaMemcpyToSymbol(GPU_RA_PAGE_STATE, &state, sizeof(state));
 }
+#ifdef GPU_RA_SERIAL_GETROWS
+__device__ void* gpu_ra_target_tile_gate = nullptr;
+#ifdef _WIN32
+__declspec(dllexport)
+#else
+__attribute__((visibility("default")))
+#endif
+cudaError_t gpu_ra_set_target_tile(void* state) {
+    return cudaMemcpyToSymbol(gpu_ra_target_tile_gate,&state,sizeof(state));
+}
+#endif
 }
 
 #undef GPU_RA_PAGE_BIND

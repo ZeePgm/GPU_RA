@@ -1,5 +1,6 @@
 #include "clock_contract.hpp"
 #include "target_clock.hpp"
+#include "calibration.hpp"
 #include "media_backend.hpp"
 #include "hbf_eventlab/adapters/tensor_access_bridge.hpp"
 #include <chrono>
@@ -25,6 +26,7 @@ template<class F> Json rejection(F&& f,const Json& exp) {
     try {f();}
     catch(const Error& e) {
         Json got={{"error_code",e.code},{"error_category",e.category},{"exit_code",std::to_string(e.exit_code)}};
+        if(exp.contains("target_valid")) {got["target_valid"]=false;got["target_gpu_media_time_ps"]=nullptr;}
         subset(exp,got);return got;
     }
     throw std::runtime_error("negative fixture admitted");
@@ -216,6 +218,61 @@ Json ptx_parent_contract(const std::filesystem::path& cat,const std::filesystem:
     auto base=run_ptx(f.at("PTC02"),config,true,0),held=run_ptx(f.at("PTC02"),config,true,20000000);
     equals(base.at("semantic_sha256"),held.at("semantic_sha256"));equals(held.at("hold").at("calls"),"2");
     if(number(held.at("hold").at("observed_ns"))<40000000) fail("HOST_HOLD_INCOMPLETE",9);
-    return {{"status","passed"},{"PTC01",mock},{"zero_delay",zero},{"PTC02",base},{"PTC03",held}};
+    Json negatives=Json::object();
+    for(const auto& variant:f.at("PTC04").at("negative_variants")) {
+        const auto id=variant.at("id").get<std::string>();
+        auto result=rejection([&] {
+            const Tile tile{"A0","A",0,0,1,0,0,1};
+            const std::string key="A/1/0";
+            const std::vector<CostRow> rows={{"A0",10000,true}};
+            TargetClock c(100000,rows,[](U64){});c.begin(1);
+            if(id=="unsupported_selected_consumer") require_serial_execution(false,true,true,true);
+            else if(id=="concurrent_target_dispatch") require_serial_execution(true,false,true,true);
+            else if(id=="pdl_env_only") require_serial_execution(true,true,false,true);
+            else if(id=="changed_tile_plan") {auto changed=tile;++changed.generation;check_tile(tile,changed);}
+            else if(id=="page_crossing_tile") {auto two=tile;two.offset=4094;two.lanes=2;c.arm(two);}
+            else if(id=="changed_index_escapes_selected_range") check_source_lane(tile,0x10000,8192,0,2,0x12000);
+            else if(id=="wrong_profile_identity") check_profile("original","changed",rows,{"A0"});
+            else if(id=="instrumented_native_profile") require_native_module(true,true);
+            else if(id=="missing_cost_row") check_profile("p","p",{},{"A0"});
+            else if(id=="native_unstable") {
+                profiling::acquire_profile(Json::object(),{},{},[](bool collect,unsigned i) {
+                    return Json{{"rows",Json::array()},{"witness",collect && i==2?"different":"constant"}};
+                });
+            }else if(id=="closed_admission_floor") {
+                try {hbflab::target_feedback_admission(false,false);}
+                catch(const std::runtime_error& e) {if(std::string(e.what())=="TARGET_ADMISSION_FLOOR_CLOSED") fail(e.what(),8);throw;}
+            }else if(id=="wall_deadline_in_target") require_ready_only("simulated_wall_deadline");
+            else {
+                c.arm(tile);c.launch();
+                if(id=="cost_before_tile_done") c.compute("A0");
+                else if(id=="missing_first_touch_request") c.done("A0");
+                else if(id=="unexpected_request") c.trigger("B/1/0",c.now());
+                else if(id=="host_prefetch_without_trigger") c.offer(key,c.now());
+                else if(id=="plus_one_arrival") c.trigger(key,c.now()+1);
+                else {
+                    c.trigger(key,c.now());
+                    if(id=="early_ready") c.publish(key);
+                    else if(id=="completion_plus_1ns") c.completion(140000,141000,140000);
+                    else if(id=="drain_past_parent") c.completion(140000,140000,900000);
+                    else {
+                        c.completion(140000,140000,140000);c.publish(key);
+                        if(id=="wrong_dependency") c.dependency(key,2);
+                        else if(id=="double_charged_consumer") {c.dependency(key,1);c.done("A0");c.compute("A0");}
+                        else throw std::runtime_error("Unhandled PTX contract mutation: "+id);
+                    }
+                }
+            }
+        },variant.at("expected"));
+        negatives[id]=std::move(result);
+    }
+    for(Json* entry:{&mock,&zero,&base,&held}) {
+        (*entry)["target"]={{"valid",true},{"execution_model","serial_getrows_tile_prefix_folded_v1"},
+            {"metric","gpu_activity_plus_ptx_page_service"},{"prediction_scope","synthetic_contract_fixture"},
+            {"compute_placement_policy","prefix_folded_to_tile_entry_v1"},{"target_gpu_media_time_ps",entry->at("elapsed_ps")},
+            {"target_native_reference_ps",entry->at("compute_ps")},{"compute_activity_ps",entry->at("compute_ps")},
+            {"target_media_effect_ps",entry->at("exposed_media_wait_ps")}};
+    }
+    return {{"status","passed"},{"PTC01",mock},{"zero_delay",zero},{"PTC02",base},{"PTC03",held},{"PTC04",negatives}};
 }
 }

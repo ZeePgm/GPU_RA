@@ -27,6 +27,25 @@ void clock_capability(const std::string& access,const std::string& clock) {
        (access=="page_first_touch_per_epoch_v1" && (clock=="ptx_serial_tile_target_v1" || clock=="live_ptx_wall"))) return;
     fail("UNSUPPORTED_CLOCK_COMBINATION",3);
 }
+void check_tile(const Tile& a,const Tile& b) {
+    if(a.id!=b.id || a.storage!=b.storage || a.token!=b.token || a.first!=b.first || a.lanes!=b.lanes ||
+       a.offset!=b.offset || a.page!=b.page || a.generation!=b.generation) fail("TILE_PLAN_MISMATCH",8);
+}
+void require_serial_execution(bool scalar,bool single_stream,bool pdl_off,bool graphs_off) {
+    if(!scalar) fail("CLOCK_SCOPE_UNSUPPORTED",3);
+    if(!single_stream || !pdl_off || !graphs_off) fail("UNSUPPORTED_PTX_TARGET_EXECUTION",3);
+}
+void require_native_module(bool instrumented,bool partition_matches) {
+    if(instrumented || !partition_matches) fail("NATIVE_PROFILE_INSTRUMENTED",5);
+}
+void require_ready_only(const std::string& policy) {
+    if(policy!="ready_only_v1") fail("TARGET_WALL_CLOCK_DEPENDENCY",8);
+}
+void check_source_lane(const Tile& tile,U64 base,U64 bytes,U64 lane,U64 width,U64 actual) {
+    const auto offset=add(tile.offset,multiply(2,lane));
+    if(lane>=tile.lanes || width!=2 || add(offset,width)>bytes || offset/4096!=tile.page ||
+       actual!=add(base,offset)) fail("TILE_PLAN_MISMATCH",8);
+}
 void check_profile(const std::string& expected,const std::string& actual,const std::vector<CostRow>& rows,
                    const std::vector<std::string>& boundaries) {
     if(actual!=expected) fail("PROFILE_IDENTITY_MISMATCH",5);
@@ -53,7 +72,7 @@ void TargetClock::consume(const std::string& name,bool tile) {
     event("COMPUTE_CONSUMED",name);
 }
 void TargetClock::compute(const std::string& name) {
-    if(tile_) fail("TILE_LIFECYCLE_MISMATCH",8);
+    if(tile_ || (cursor_<rows_.size() && rows_[cursor_].tile && rows_[cursor_].id==name)) fail("TILE_LIFECYCLE_MISMATCH",8);
     consume(name,false);
 }
 void TargetClock::arm(const Tile& tile) {

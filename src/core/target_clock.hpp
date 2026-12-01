@@ -6,6 +6,11 @@
 namespace gpu_ra::core {
 struct CostRow {std::string id;U64 cost;bool tile=false;};
 struct Tile {std::string id,storage;U64 token,first,lanes,offset,page,generation;};
+void check_tile(const Tile& expected,const Tile& actual);
+void require_serial_execution(bool scalar_f16_getrows,bool single_stream,bool pdl_compiled_off,bool graphs_disabled);
+void require_native_module(bool instrumented,bool arithmetic_partition_matches);
+void require_ready_only(const std::string& release_policy);
+void check_source_lane(const Tile&,U64 base,U64 bytes,U64 lane,U64 width,U64 actual);
 std::vector<Tile> embedding_tiles(const std::string& storage,U64 columns,U64 stride,U64 valid,
                                   U64 generation,const std::vector<U64>& tokens);
 void clock_capability(const std::string& access,const std::string& clock);

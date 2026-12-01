@@ -198,6 +198,42 @@ foreach ($item in $cases) {
                         ($left.reference|ConvertTo-Json -Depth 8 -Compress) -ceq ($right.reference|ConvertTo-Json -Depth 8 -Compress)) 'Matrix first-use and explicit calibration contracts diverged'
                     $current.result.calibration=@{first_use=$left;explicit=$right;first_use_table_sha256=Hash (Join-Path $caseDir 'first-use.json');explicit_table_sha256=Hash (Join-Path $caseDir 'explicit.json')}
                 }
+                'PLAT-P2-PTX-CLOCK' {
+                    $current.result=Invoke-Entry 'ptx-clock' @('contract-test','ptx-parent',$catalogPath,'configs/platform-v1/ptx.json')
+                    Assert-That ($current.result.PTC04.Count -eq $catalog.fixtures.PTC04.negative_variants.Count -and
+                        $current.result.PTC02.semantic_sha256 -ceq $current.result.PTC03.semantic_sha256 -and
+                        $current.result.PTC02.initialization_write_parents -ceq '16' -and $current.result.PTC01.target.target_gpu_media_time_ps -ceq '105000') 'PTX clock evidence differs from the frozen contract'
+                }
+                'PLAT-P2-PTX-PROFILE' {
+                    $cupti=(Get-Item -LiteralPath (Join-Path $local.cuda_root 'lib64/libcupti.so')).ResolveLinkTarget($true).FullName
+                    $probeArgs=@($catalogPath,'configs/platform-v1/ptx.json',$cupti)
+                    $review=Join-Path $caseDir 'hook-review'
+                    [void][IO.Directory]::CreateDirectory($review)
+                    $productReview=Invoke-Recorded 'hook-review' $python @($p1Helper,'review','--manifest',$Manifest,'--output',$review) -Json
+                    $need=Join-Path $caseDir 'plan-for-calibration';$native=Join-Path $caseDir 'native';$ready=Join-Path $caseDir 'ready'
+                    $unfrozen=Invoke-Entry 'preplan' (@('contract-test','tile-plan')+$probeArgs+@($need))
+                    Assert-That ($unfrozen.status -ceq 'NEEDS_CALIBRATION') 'Short fixture admitted without profile'
+                    $profile=Invoke-Entry 'calibration' (@('contract-test','tile-calibrate')+$probeArgs+@($native,(Join-Path $need 'plan.json')))
+                    $table=Join-Path $native 'compute-profile.json'
+                    $approved=Invoke-Entry 'ready-plan' (@('contract-test','tile-plan')+$probeArgs+@($ready,$table))
+                    $planFile=Join-Path $ready 'plan.json'
+                    Assert-That ($approved.status -ceq 'READY' -and $profile.formal_windows -ceq '576' -and $profile.total_launches -ceq '768') 'Short native calibration incomplete'
+                    $base=Invoke-Entry 'base' (@('contract-test','tile-run')+$probeArgs+@((Join-Path $caseDir 'base'),$planFile,$table,'0'))
+                    $held=Invoke-Entry 'held' (@('contract-test','tile-run')+$probeArgs+@((Join-Path $caseDir 'held'),$planFile,$table,'20000000'))
+                    Assert-That ($base.semantic_sha256 -ceq $held.semantic_sha256 -and $base.target.elapsed_ps -ceq $held.target.elapsed_ps -and
+                        $base.witness_sha256 -ceq $held.witness_sha256 -and $held.event_not_ready -ge 1 -and $held.holds.Count -eq 2) 'Short dependency event or base/hold comparison failed'
+                    $failures=@{}
+                    foreach($id in 'changed_index_escapes_selected_range','missing_first_touch_request','unexpected_request','early_ready') {
+                        $variant=@($catalog.fixtures.PTC04.negative_variants|Where-Object {$_.id -ceq $id})[0]
+                        $dir=Join-Path $caseDir $id
+                        Invoke-Recorded $id $pwsh (@('-NoProfile','-File',$Entry,'contract-test','tile-fault')+$probeArgs+@($dir,$planFile,$table,$id)) -ExpectedExit ([int]$variant.expected.exit_code)
+                        $f=Get-Content -Raw -LiteralPath (Join-Path $dir 'fault.json')|ConvertFrom-Json -AsHashtable
+                        Assert-That ($f.error_code -ceq $variant.expected.error_code) "Unmatched GPU fault $id"
+                        if($id -ceq 'changed_index_escapes_selected_range'){Assert-That ($f.actual_loads -ceq '0' -and $f.device_fault -ceq '1') 'Out-of-range source load executed'}
+                        $failures[$id]=$f
+                    }
+                    $current.result=@{profile=$profile;base=$base;hold=$held;plan=$approved;faults=$failures;review=$productReview}
+                }
                 default { $current.state='not_run';$current.reason='No implemented route for the requested case in this candidate' }
             }
             if ($current.Contains('result')) { $current.state='executed';$current.verdict='passed';$passed[$item.id]=$fingerprint }
