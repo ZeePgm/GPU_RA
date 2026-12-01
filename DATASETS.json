@@ -853,6 +853,25 @@
         "relative_to": "data_root.parent",
         "path": "runs/v1-platform-v2-linux-001/p2-ptx-model-002"
       }
+    },
+    {
+      "experiment_id": "v1-platform-v2-linux-001",
+      "run_id": "p2-correlated-001",
+      "code_commit": "bb252a57914bf7c62a188851dd7950715322f523",
+      "manifest": {
+        "path": "evidence/v1-platform-v2-linux-001/p2-correlated-001/manifest.json",
+        "bytes": 26063,
+        "sha256": "6884f7728cfc38a41120820e1cd5ee22844d0b639c4d67bf7a97fab9492d5038"
+      },
+      "report": {
+        "path": "reports/v1-platform-v2-linux-001/p2-correlated-001.json",
+        "bytes": 1068,
+        "sha256": "ceac7320a28fb8b33f1c242f0f32e6437c245c806500db3397d82da89b1efaf9"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-v2-linux-001/p2-correlated-001"
+      }
     }
   ]
 }

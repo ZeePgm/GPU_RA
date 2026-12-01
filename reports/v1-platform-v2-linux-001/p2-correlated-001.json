@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p2-correlated-001",
+  "version": "v1",
+  "code_commit": "bb252a57914bf7c62a188851dd7950715322f523",
+  "code_tree": "1e20d95617cbeed7737514530366f79932d73ceb",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "The PTX clock contract passed. The new CUDA-callback collector process terminated with SIGSEGV (exit 139) in the short collector fixture and in the two model calibration attempts. The dependent short tiled profile was blocked. No model target time was accepted for this build. Earlier successful region and short probe runs remain sealed.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p2-correlated-001/manifest.json",
+  "manifest_sha256": "6884f7728cfc38a41120820e1cd5ee22844d0b639c4d67bf7a97fab9492d5038",
+  "created_utc": "2026-12-01T17:08:31.874290+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
