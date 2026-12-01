@@ -51,7 +51,7 @@ def cli_binding():
             "external_record":"runs/ID/RUN/run.json","report":"reports/ID/RUN.json","seal":"seals/ID/RUN/seal.json"}
 
 
-def source_baseline(man):
+def source_baseline(man, mapped_commit=None):
     record = load(os.environ["GPU_RA_RUN_RECORD"])
     eid = record["experiment_id"]
     meta = load(ROOT / "experiments" / eid / "experiment.json")
@@ -86,7 +86,9 @@ def source_baseline(man):
                 db=lineage if k=="v3" else ROOT
                 raw=run("git","show",ref+":"+item["path"],cwd=db)
                 check(hashlib.sha256(raw).hexdigest()==item["sha256"] and len(raw)==item["bytes"], "source blob differs: "+item["path"])
-        check(sha(ROOT/row["candidate"]["path"])==row["candidate"]["sha256"], "candidate map differs: "+row["feature"])
+        path=row["candidate"]["path"]
+        mapped_hash=hashlib.sha256(run("git","show",mapped_commit+":"+path)).hexdigest() if mapped_commit else sha(ROOT/path)
+        check(mapped_hash==row["candidate"]["sha256"], "candidate map differs: "+row["feature"])
     check({r["feature"] for r in mapped}==set(load(CATALOG)["baseline_contract"]["source_map"]["required_rows"]), "incomplete source map")
     for label,path in [("workspace_agents_sha256","docs/platform-v2/workspace-agents.md"),("ledger_sha256","docs/platform-v2/roadmap-at-registration.md")]:
         check(sha(ROOT/path)==spec[label],label)
@@ -104,6 +106,7 @@ def source_baseline(man):
     return {"management":meta["base_commit"],"public":public,"integration":merge,"integration_tree":spec["tree"],
             "candidate":record["code_commit"],"versions":spec["version_commits"],"cli_binding_sha256":sha(ROOT/man["cli_binding"]),
             "source_map_sha256":sha(base/"source-map.json"),"calibration_adoption_sha256":sha(base/"calibration-adoption.json"),
+            "mapped_code_commit":mapped_commit or record["code_commit"],
             "native_reference_policy":spec["comparison_baselines"]["numerical"]}
 
 
@@ -136,7 +139,7 @@ def resolve_checks(out, cat):
     return evidence
 
 
-def environment(man,out):
+def environment(man,out,platform_hooks=False):
     cat=load(CATALOG)
     build=(ROOT/man["build_root"]).resolve()
     registry=load(build/"install/adapters.local.json")
@@ -163,9 +166,10 @@ def environment(man,out):
         products[slot]={"binary":str(binary),"sha256":sha(binary),"loaded":{str(p):declared[str(p)] for p in loaded}}
     check(set(products)>={"ptx","matrix","publish"},"missing required adapters")
     llama=build/"dependencies/llama.cpp"
-    run(sys.executable,ROOT/"scripts/prepare.py",llama)
+    run(sys.executable,ROOT/"scripts/prepare.py",llama,*(["--platform-v2"] if platform_hooks else []))
     check(git("rev-parse","HEAD",cwd=llama)=="b3fa69955ea81c3b60e77e3c1e2224c4a826ffb9","llama upstream")
-    check(git("write-tree",cwd=llama)=="9f8c77f2096bc1a6fcddf23fde521faadd6025c9","P0 llama tree")
+    required_tree=load(ROOT/"patches/platform-v2.identity.json")["tree"] if platform_hooks else "9f8c77f2096bc1a6fcddf23fde521faadd6025c9"
+    check(git("write-tree",cwd=llama)==required_tree,"compiled llama tree")
     models={}
     for k in ["M0","M1"]:
         path=Path(man[k.lower()])
@@ -176,7 +180,7 @@ def environment(man,out):
         models[k]={"available":present,"bytes":path.stat().st_size if present else None,"actual_sha256":identity,"required_sha256":cat["models"][k]["sha256"]}
     check(sha(ROOT/"examples/prompt.txt")==cat["workloads"]["LLAMA_TWO_STEP"]["prompt_sha256"],"prompt lock")
     cmakes={}
-    for variant in ["result","native"]:
+    for variant in (["result","native","ptx-native"] if platform_hooks else ["result","native"]):
         cache=build/variant/"CMakeCache.txt"
         content=cache.read_text()
         check(re.search(r"^CMAKE_CUDA_ARCHITECTURES:[^=]+=89-real$",content,re.M) and re.search("^GPU_RA_VARIANT:[^=]+="+variant+"$",content,re.M),"wrong SM or variant")
@@ -187,7 +191,7 @@ def environment(man,out):
             "models":models,"prompt_sha256":sha(ROOT/"examples/prompt.txt"),"fixtures":resolve_checks(out,cat),
             "llama_upstream":git("rev-parse","HEAD",cwd=llama),"llama_tree":git("write-tree",cwd=llama),
             "patch_sha256":sha(ROOT/"patches/llama-cuda.patch"),"eventlab_subtree":git("rev-parse","HEAD:third_party/hbf-eventlab"),
-            "pdl_policy":"P0 release guard on SM89; whole-build disable is a P1 build identity",
+            "pdl_policy":"P1 whole-build policy independently validated by hook review" if platform_hooks else "P0 release guard on SM89; whole-build disable is a P1 build identity",
             "historical_reference":{"json":"docs/linux-sm89-verification.json","sha256":sha(ROOT/"docs/linux-sm89-verification.json"),"status":"historical_reference"}}
 
 

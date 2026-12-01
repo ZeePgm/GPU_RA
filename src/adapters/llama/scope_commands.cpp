@@ -66,7 +66,7 @@ Json plan_command(int argc,char** argv) {
             if(kind=="launch") actual.insert(e.at("storage").get<std::string>());
         }
         if(actual!=effective.at("selected_storage_ids").get<std::set<std::string>>()) core::fail("UNEXERCISED_REQUIRED_STORAGE",6);
-        signatures.push_back(audit.at("signature"));
+        signatures.push_back(audit.at("signature").get<std::string>());
     }
     for(const char* name:{"logits-0.f32","logits-1.f32","kv.bin"}) witness[name]=file_sha256(a.at("--native")/name);
     core::Json tokens=core::Json::array();

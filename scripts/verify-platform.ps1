@@ -40,7 +40,7 @@ foreach ($ref in @($local.prior_receipts | Where-Object { $_ })) {
     Assert-That ((Hash $ref.path) -ceq $ref.sha256 -and $prior.candidate_commit -ceq $record.code_commit -and $prior.experiment_id -ceq $record.experiment_id -and $prior.endpoint -ceq $Endpoint -and $prior.catalog_sha256 -ceq $receipt.catalog_sha256) 'Prior receipt identity differs'
     foreach ($p in $prior.cases) { if ($p.state -cin @('executed','reused') -and $p.verdict -ceq 'passed') { $passed[$p.case_id]=$p.dependency_fingerprint } }
 }
-function Invoke-Recorded([string]$Name,[string]$Exe,[string[]]$Argv,[switch]$Json) {
+function Invoke-Recorded([string]$Name,[string]$Exe,[string[]]$Argv,[switch]$Json,[int]$ExpectedExit=0) {
     $stdout=Join-Path $caseDir "$Name.stdout"
     $stderr=Join-Path $caseDir "$Name.stderr"
     $started=[DateTimeOffset]::UtcNow
@@ -48,17 +48,36 @@ function Invoke-Recorded([string]$Name,[string]$Exe,[string[]]$Argv,[switch]$Jso
     $rc=$LASTEXITCODE
     $cmd=[ordered]@{argv=@($Exe)+$Argv;started_utc=$started.ToString('o');elapsed_ms=([DateTimeOffset]::UtcNow-$started).TotalMilliseconds;exit_code=$rc;stdout_sha256=Hash $stdout;stderr_sha256=Hash $stderr}
     $current.commands+=@($cmd)
-    Assert-That ($rc -eq 0) "$Name exited $rc. See $Name.stderr"
+    Assert-That ($rc -eq $ExpectedExit) "$Name exited $rc, expected $ExpectedExit. See $Name.stderr"
     if ($Json) { return Get-Content -Raw -LiteralPath $stdout | ConvertFrom-Json -AsHashtable -Depth 100 }
 }
 function Invoke-Entry([string]$Name,[string[]]$Argv) {
     Invoke-Recorded $Name $pwsh (@('-NoProfile','-File',$Entry)+$Argv) -Json
+}
+$p1Helper=Join-Path $root 'tests/platform/inspect_p1.py'
+if ($Stage -ceq 'PLAT-P1') {
+    $caseDir=Join-Path $out 'prerequisites'
+    [void][IO.Directory]::CreateDirectory($caseDir)
+    $current=[ordered]@{commands=@()}
+    [void](Invoke-Entry 'capabilities' @('capabilities'))
+    [void](Invoke-Entry 'ptx-resolve' @('contract-test','resolve-media','ptx','configs/platform-v1/ptx.json'))
+    [void](Invoke-Entry 'region-resolve' @('contract-test','resolve-media','region','configs/platform-v1/region.ini'))
+    $prereq=Invoke-Recorded 'prerequisites' $python @($p1Helper,'dependencies','--manifest',$Manifest,'--output',$caseDir) -Json
+    $current.result=$prereq
+    Save-Json $current (Join-Path $caseDir 'receipt.json')
+    $dependencyHash=Hash (Join-Path $caseDir 'receipt.json')
+    $passed['PLAT-P0-BASELINE']=$dependencyHash
+    $passed['PLAT-P0-ENV']=$dependencyHash
+    $receipt.reference_decision=@{original_case='PLAT-P0-IDENTITY';original_verdict=$prereq.historical_verdict;authorization=$prereq.reference_decision;current_evidence='requires fixed-TF32 native repeat before controlled launch'}
 }
 foreach ($item in $cases) {
     $caseDir=Join-Path $out $item.id
     [void][IO.Directory]::CreateDirectory($caseDir)
     $deps=[ordered]@{}
     foreach ($id in $item.requires.prior_case_refs) { $deps[$id]=$passed[$id] }
+    if ($Stage -ceq 'PLAT-P1' -and $deps.Contains('PLAT-P0-IDENTITY') -and $prereq.historical_verdict -ceq 'failed') {
+        $deps['PLAT-P0-IDENTITY']=[ordered]@{original_verdict='failed';decision_sha256=$dependencyHash;replacement='same-build TF32=0 reference checked in this case'}
+    }
     $identity=[ordered]@{candidate=$record.code_commit;catalog=$receipt.catalog_sha256;manifest=$receipt.manifest_sha256;case_id=$item.id;dependencies=$deps}
     $fingerprint=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes(($identity|ConvertTo-Json -Compress -Depth 10)))).ToLowerInvariant()
     $current=[ordered]@{case_id=$item.id;stage=$Stage;endpoint=$Endpoint;experiment_id=$record.experiment_id;candidate_commit=$record.code_commit;dependency_fingerprint=$fingerprint;dependencies=$deps;state='not_run';verdict='pending';commands=@()}
@@ -113,6 +132,46 @@ foreach ($item in $cases) {
                         else { $env:NVIDIA_TF32_OVERRIDE=$priorTf32 }
                     }
                     $current.result=Invoke-Recorded 'numerical-check' $python @($helper,'numeric','--output',$caseDir) -Json
+                }
+                'PLAT-P1-SCOPE' {
+                    $current.result=Invoke-Entry 'scope-contract' @('contract-test','scope',$catalogPath)
+                    Assert-That ($current.result.status -ceq 'passed' -and $current.result.executed -eq 18) 'Incomplete S01..S18 fixture set'
+                }
+                'PLAT-P1-HOOK-REVIEW' {
+                    $current.result=Invoke-Recorded 'review' $python @($p1Helper,'review','--manifest',$Manifest,'--output',$caseDir) -Json
+                    Assert-That ($current.result.hooks -eq 9) 'Incomplete dispatch hook review'
+                }
+                'PLAT-P1-ADMISSION' {
+                    $inside=Invoke-Recorded 'selected' $pwsh @('-NoProfile','-File',$Entry,'contract-test','admission','selected_unknown') -ExpectedExit 3 -Json
+                    $outside=Invoke-Entry 'unselected' @('contract-test','admission','unselected_unknown')
+                    Assert-That ($inside.error_code -ceq 'UNKNOWN_SELECTED_DISPATCH' -and $inside.error_category -ceq 'UNSUPPORTED_SCOPE_OR_CLOCK' -and $inside.scope_status -ceq 'REJECTED_BEFORE_LAUNCH' -and $inside.marker_after -ceq '0' -and $inside.refused_subdispatch_launches -ceq '0') 'Selected GPU marker or rejection mismatch'
+                    foreach($key in 'stage','storage','consumer','subdispatch') { Assert-That (-not [string]::IsNullOrEmpty($inside[$key])) "Empty rejection context $key" }
+                    Assert-That ($outside.marker_after -ceq '1' -and $outside.subdispatch_launches -ceq '1' -and -not $outside.expanded_selected_scope) 'Unselected GPU marker mismatch'
+                    $current.result=@{selected=$inside;unselected=$outside}
+                }
+                'PLAT-P1-M0-L' {
+                    $modelArgs=@('--model',$local.m0,'--prompt-file','examples/prompt.txt','--max-new-tokens','2','--media-config','configs/platform-v1/ptx.json')
+                    $inventory=Join-Path $caseDir 'inventory'
+                    $inv=Invoke-Entry 'enumerate' @('inventory','--model',$local.m0,'--output',$inventory)
+                    foreach($leg in 'native','native-repeat') {
+                        [void](Invoke-Entry $leg (@('native-audit','--catalog',$catalogPath,'--scope-id','S-L','--output',(Join-Path $caseDir $leg))+$modelArgs))
+                    }
+                    $ref=Invoke-Recorded 'fixed-reference' $python @($p1Helper,'compare-native','--manifest',$Manifest,'--output',$caseDir) -Json
+                    $current.fixed_tf32_reference=$ref
+                    Save-Json $current (Join-Path $caseDir 'native-reference-receipt.json')
+                    $planDir=Join-Path $caseDir 'plan'
+                    $plan=Invoke-Entry 'plan' @('plan','--inventory',(Join-Path $inventory 'inventory.json'),'--catalog',$catalogPath,'--scope-id','S-L','--native',(Join-Path $caseDir 'native'),'--output',$planDir)
+                    $resDir=Join-Path $caseDir 'controlled'
+                    $got=Invoke-Entry 'controlled' (@('run-plan','--plan',(Join-Path $planDir 'plan.json'),'--output',$resDir)+$modelArgs)
+                    $budget=Get-Content -Raw -LiteralPath (Join-Path $resDir 'initialization-budget.json') | ConvertFrom-Json -AsHashtable -Depth 32
+                    $launches=@($got.epochs.dispatch.events | ForEach-Object { $_ } | Where-Object { $_.kind -ceq 'launch' } | ForEach-Object { $_.path } | Sort-Object -Unique)
+                    $want=@('llama.binbcast_weight.v1','llama.convert_f16_f32.v1','llama.getrows_weight.v1','llama.mmvf_f16.v1')
+                    Assert-That (($launches -join ',') -ceq ($want -join ',')) 'Four required actual capability families were not all exercised'
+                    Assert-That ($got.drained -and $got.scope_status -ceq 'COMPLETE_FOR_EXECUTED_SCOPE' -and $got.epochs.Count -eq 2 -and -not $got.target_valid -and $null -eq $got.target_gpu_media_time_ps) 'Incomplete execution or inappropriate live target'
+                    Assert-That ($budget.prefix_intervals.Count -eq 256 -and $budget.initialization_write_parents -ceq $budget.reservation_pages -and $budget.max_events_per_batch -ceq '2000000000' -and [uint64]$budget.peak_events_per_tick -le 100000 -and [uint64]$budget.peak_rounds_per_tick -le 100000) 'Initialization or interval budget evidence incomplete'
+                    $current.result=@{inventory=$inv;reference=$ref;plan_sha256=$plan.plan_sha256;tokens=$got.tokens;capabilities=$launches;
+                        page_counts=@($got.epochs|ForEach-Object {$_.expected_and_served_pages});phase_wall_ns=@($got.epochs|ForEach-Object {$_.model_phase_wall_ns});
+                        init_writes=$budget.initialization_write_parents;budget_sha256=Hash (Join-Path $resDir 'initialization-budget.json');kv_sha256=Hash (Join-Path $resDir 'kv.bin')}
                 }
                 default { $current.state='not_run';$current.reason='No implemented route for the requested case in this candidate' }
             }

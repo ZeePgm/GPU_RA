@@ -139,7 +139,7 @@ Json Inventory::describe(bool bindings) const {
     for(const auto& s:storages_) {
         const auto& root=s.views.front();
         logical.push_back({{"storage_id",s.id},{"canonical_key",s.key},{"origin",{{"model_sha256",model_},{"tensor_key",s.key},
-            {"file_offset",std::to_string(s.file_base)}}},{"valid_bytes",std::to_string(s.valid)},{"readonly",root.readonly},
+            {"file_offset",std::to_string(s.file_base)},{"layout","source_weight_bytes_v1"}}},{"valid_bytes",std::to_string(s.valid)},{"readonly",root.readonly},
             {"logical_base",std::to_string(s.logical)},{"reservation_bytes",std::to_string(s.reserved)}});
         for(const auto& v:s.views) views.push_back({{"tensor_id",v.name},{"name",v.name},{"storage_id",s.id},
             {"offset",std::to_string(v.offset)},{"extent",std::to_string(v.extent)},{"dtype",v.dtype},
@@ -149,7 +149,7 @@ Json Inventory::describe(bool bindings) const {
             {"valid_extent",std::to_string(s.valid)},{"provenance","loaded framework tensor and CUDA pointer attributes"}});
     }
     Json layout={{"layout","stable_weight_storage_32k_v1"},{"model_sha256",model_},{"storages",logical}};
-    Json result={{"schema","gpu_ra.inventory.v1"},{"logical_inventory_hash",hash(layout)},{"logical",layout},{"views",views},
+    Json result={{"schema","gpu_ra.inventory.v1"},{"model_sha256",model_},{"logical_inventory_hash",hash(layout)},{"logical",layout},{"views",views},
                  {"adapter_inventory_hash",hash({{"logical_inventory_hash",hash(layout)},{"views",views}})}};
     if(bindings) result["bindings"]=bound;
     return result;
