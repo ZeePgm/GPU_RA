@@ -261,6 +261,21 @@ foreach ($item in $cases) {
                 }
                 'PLAT-P2-PTX-L' { $current.result=Invoke-ModelTarget $item $true }
                 'PLAT-P4-M1-REGION' { $current.result=Invoke-ModelTarget $item $false }
+                {$_ -cin @('PLAT-P4-TORCH-B1','PLAT-P4-TORCH-B8','PLAT-P4-TORCH-GUARD')} {
+                    $torchRoot=(Resolve-Path -LiteralPath $local.torch_env).Path
+                    $torchPython=Join-Path $torchRoot 'venv/bin/python'
+                    [void](Invoke-Entry 'source-inventory' @('inventory','--model',$local.m0,'--output',(Join-Path $caseDir 'inventory')))
+                    $weight=Join-Path $caseDir 'f1';$meta=Invoke-Recorded 'export' $python @('src/adapters/torch/export_weight.py','--model',$local.m0,
+                        '--inventory',(Join-Path $caseDir 'inventory/inventory.json'),'--catalog',$catalogPath,'--output',$weight) -Json
+                    $batch=if($item.id -ceq 'PLAT-P4-TORCH-B8'){'8'}else{'1'}
+                    $cupti=(Get-Item -LiteralPath (Join-Path $local.cuda_root 'lib64/libcupti.so')).ResolveLinkTarget($true).FullName
+                    $argv=@('src/adapters/torch/linear.py','--batch',$batch,'--weight',$weight,'--config',(Resolve-Path 'configs/platform-v1/region.ini').Path,
+                        '--build',(Resolve-Path $local.build_root).Path,'--cupti',$cupti,'--environment',(Join-Path $torchRoot 'environment.json'),'--output',(Join-Path $caseDir 'torch'))
+                    if($item.id -ceq 'PLAT-P4-TORCH-GUARD'){$argv+='--guard'}
+                    $observed=Invoke-Recorded 'torch' $torchPython $argv -Json
+                    Assert-That ($observed.status -ceq 'passed' -and $meta.raw_bytes -ceq '6291456' -and $meta.model_sha256 -ceq $catalog.models.M0.sha256) 'Torch F1 input or execution differs'
+                    $current.result=@{weight=$meta;torch=$observed;environment_sha256=Hash (Join-Path $torchRoot 'environment.json')}
+                }
                 'PLAT-P4-M1-PTX-TARGET' { $current.result=Invoke-ModelTarget $item $false }
                 {$_ -cin @('PLAT-P4-M1-PTX','PLAT-P3-PTX-RECORD')} {
                     $modelPath=$local[$item.model.ToLowerInvariant()]
@@ -285,7 +300,8 @@ foreach ($item in $cases) {
                         initialization_budget=Hash (Join-Path $caseDir 'controlled/initialization-budget.json')}
                     if($item.id -ceq 'PLAT-P3-PTX-RECORD'){
                         $replay=Invoke-Entry 'replay' @('replay','--trace',$trace)
-                        Assert-That ($got.record.complete -and $replay.drained -and $replay.epochs -eq 2 -and $replay.requests -eq $got.record.requests) 'Live media record failed independent replay'
+                        Assert-That ($got.record.complete -and $replay.replay_complete -and $replay.drained -and $replay.epochs -eq 2 -and
+                            $replay.requests -eq $got.record.requests -and $got.record.semantic.hashes.target_semantic_hash -ceq $replay.hashes.target_semantic_hash) 'Live media record failed independent replay'
                         $current.result.replay=$replay
                     }
                 }

@@ -15,7 +15,7 @@ add_subdirectory("${root}/third_party/hbf-eventlab" eventlab)
 add_library(host-sha STATIC "${LLAMA_VENDOR}/hash/sha256/sha256.c")
 target_include_directories(host-sha PRIVATE "${LLAMA_VENDOR}/hash")
 add_library(host-core STATIC "${root}/src/core/storage.cpp" "${root}/src/core/target_clock.cpp"
-    "${root}/src/core/evidence.cpp" "${root}/src/core/region_session.cpp" "${root}/src/core/replay.cpp"
+    "${root}/src/core/evidence.cpp" "${root}/src/core/region_session.cpp" "${root}/src/core/replay.cpp" "${root}/src/core/live_evidence.cpp"
     "${root}/src/common/sha256.cpp" "${root}/src/ptx/timing_backend.cpp" "${root}/src/profiling/calibration.cpp")
 target_include_directories(host-core PUBLIC "${root}/src/core" "${root}/src/common" "${root}/src/ptx" "${root}/src/ptx/include"
     "${root}/src/profiling" "${LLAMA_VENDOR}" "${root}/include")

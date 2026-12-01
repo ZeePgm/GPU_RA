@@ -148,7 +148,7 @@ else()
     if(GPU_RA_PLATFORM_V2)
         target_sources(gpu-ra-ptx PRIVATE src/adapters/llama/inventory.cpp src/adapters/llama/dispatch.cpp
             src/adapters/llama/scope_commands.cpp src/adapters/llama/marker.cu src/core/scope_contract.cpp
-            src/core/clock_contract.cpp src/profiling/collector_probe.cpp)
+            src/core/clock_contract.cpp src/profiling/collector_probe.cpp src/core/live_evidence.cpp)
         target_include_directories(gpu-ra-ptx PRIVATE "${adapter}")
         target_link_libraries(gpu-ra-ptx PRIVATE gpu-ra-calibration HBFEventLab::tensor_bridge CUDA::cuda_driver)
         target_compile_definitions(gpu-ra-ptx PRIVATE GPU_RA_PLATFORM_V2)

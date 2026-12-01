@@ -53,6 +53,9 @@ GPU_RA_API int gpu_ra_before_tile_v1(
 GPU_RA_API int gpu_ra_after_tile_v1(
     gpu_ra_session_v1 s, uint64_t tile_ticket,
     const char *completion_utf8, uint64_t completion_bytes);
+GPU_RA_API int gpu_ra_observe_tile_v1(
+    gpu_ra_session_v1 s, uint64_t tile_ticket,
+    const char *device_observation_utf8, uint64_t observation_bytes);
 GPU_RA_API int gpu_ra_register_derived_v1(
     gpu_ra_session_v1 s, const char *derived_utf8, uint64_t derived_bytes);
 GPU_RA_API int gpu_ra_consume_compute_v1(

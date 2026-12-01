@@ -65,6 +65,7 @@ class Session:
             'open': [S, U, C.POINTER(P)], 'load_plan': [P, S, U], 'bind_storage': [P, C.POINTER(Binding)],
             'initialize': [P, C.POINTER(U)], 'begin_epoch': [P, S, U], 'before_consumer': [P, S, U, C.POINTER(U)],
             'before_tile': [P, U, S, U, C.POINTER(U)], 'after_tile': [P, U, S, U],
+            'observe_tile': [P, U, S, U],
             'register_derived': [P, S, U], 'consume_compute': [P, S, U], 'after_consumer': [P, U, S, U],
             'end_epoch': [P, U], 'finish': [P], 'read_result': [P, P, U, C.POINTER(U)],
             'abort': [P], 'close': [C.POINTER(P)]})

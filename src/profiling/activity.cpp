@@ -32,7 +32,9 @@ struct Library {
     void* symbol(const char* name) {return reinterpret_cast<void*>(GetProcAddress(handle,name));}
 #else
     void* handle;
-    explicit Library(const std::filesystem::path& path):handle(dlopen(path.c_str(),RTLD_NOW|RTLD_LOCAL)) {if(!handle) error("CUPTI_LIBRARY_UNAVAILABLE");}
+    // The CUDA driver can retain a CUPTI trampoline until the last framework CUDA allocation is freed.
+    // End collection and unsubscribe normally, keeping only the verified code mapping for process teardown.
+    explicit Library(const std::filesystem::path& path):handle(dlopen(path.c_str(),RTLD_NOW|RTLD_LOCAL|RTLD_NODELETE)) {if(!handle) error("CUPTI_LIBRARY_UNAVAILABLE");}
     ~Library(){if(handle) dlclose(handle);}
     void* symbol(const char* name) {return dlsym(handle,name);}
 #endif
@@ -55,6 +57,10 @@ using KernelRecord=CUpti_ActivityKernel10;
 #endif
 constexpr CUpti_ActivityKind kinds[]={CUPTI_ACTIVITY_KIND_CONCURRENT_KERNEL,CUPTI_ACTIVITY_KIND_MEMCPY,CUPTI_ACTIVITY_KIND_MEMSET,
                                     CUPTI_ACTIVITY_KIND_DRIVER,CUPTI_ACTIVITY_KIND_RUNTIME};
+const std::filesystem::path& verified(const std::filesystem::path& p,const std::string& expected) {
+    if(!p.is_absolute() || digest(p)!=expected) error("CUPTI_LIBRARY_IDENTITY_MISMATCH");
+    return p;
+}
 }
 unsigned header_api() {return CUPTI_API_VERSION;}
 U64 union_ps(std::vector<Span> spans) {
@@ -90,11 +96,10 @@ struct Collector::Impl {
     std::uint32_t device,context=0;
     unsigned enabled=0;
     bool listening=false;
-    Impl(const std::filesystem::path& path,const std::string& expected,unsigned api,std::uint32_t dev,void* ctx):lib(path),
+    Impl(const std::filesystem::path& path,const std::string& expected,unsigned api,std::uint32_t dev,void* ctx):lib(verified(path,expected)),
         next(lib.get<decltype(next)>("cuptiActivityGetNextRecord")),dropped(lib.get<decltype(dropped)>("cuptiActivityGetNumDroppedRecords")),
         flush(lib.get<decltype(flush)>("cuptiActivityFlushAll")),disable(lib.get<decltype(disable)>("cuptiActivityDisable")),
         timestamp(lib.get<decltype(timestamp)>("cuptiGetTimestamp")),unsubscribe(lib.get<decltype(unsubscribe)>("cuptiUnsubscribe")),device(dev) {
-        if(!path.is_absolute() || digest(path)!=expected) error("CUPTI_LIBRARY_IDENTITY_MISMATCH");
         auto version=lib.get<decltype(&cuptiGetVersion)>("cuptiGetVersion");
 #ifndef _WIN32
         Dl_info loaded{};if(!dladdr(reinterpret_cast<void*>(version),&loaded) ||

@@ -1,5 +1,6 @@
 #include "gpu_ra/platform_c.h"
 #include "region_session.hpp"
+#include "page_session.hpp"
 #include "calibration.hpp"
 #include <cstddef>
 #include <cstring>
@@ -24,6 +25,8 @@ struct Host {
     std::set<U64> handles;
     std::map<std::string,Derived> derived;
     std::unique_ptr<RegionSession> region;
+    std::unique_ptr<PageSession> pages;
+    U64 consumer_seq=0;
     U64 epoch=0,ticket=0,cursor=0;
     std::string snapshot=R"({"status":"created"})";
     int error=0;
@@ -114,48 +117,60 @@ extern "C" int gpu_ra_initialize_v1(void* raw,U64* origin) {
     if(origin) *origin=0;
     return mutate(raw,[&](Host& h){
         state(h,{State::Planned});if(!origin || h.bound.size()!=h.planned.size()) fail("BINDING_IDENTITY_MISMATCH",5);
-        if(h.config.at("clock")!="serialized_target_v1") fail("UNSUPPORTED_PTX_TARGET_EXECUTION",3);
         std::vector<RegionBinding> selected;std::vector<CostRow> costs;
         for(const auto& s:h.plan.at("selected")) selected.push_back(h.planned.at(s.at("storage_id").get<std::string>()));
-        for(const auto& r:h.plan.at("rows")) costs.push_back({r.at("boundary"),number(r.at("duration_ps")),false});
+        for(const auto& r:h.plan.at("rows")) costs.push_back({r.at("boundary"),number(r.at("duration_ps")),r.value("tile",false)});
         TraceOptions opt;opt.header=h.plan;opt.run=h.config.value("run_id",std::string("host"));
         if(h.config.contains("trace_dir")) opt.directory=absolute_path(h.config.at("trace_dir"));
-        h.region=std::make_unique<RegionSession>(absolute_path(h.config.at("media_config")),std::move(selected),std::move(costs),
-                                                  number(h.config.value("hold_ns",Json("0"))),std::move(opt));
-        *origin=h.region->origin();h.state=State::Initialized;h.snapshot=Json({{"status","initialized"},{"origin_ps",std::to_string(*origin)}}).dump();
+        if(h.config.at("clock")=="serialized_target_v1") {
+            h.region=std::make_unique<RegionSession>(absolute_path(h.config.at("media_config")),std::move(selected),std::move(costs),
+                number(h.config.value("hold_ns",Json("0"))),std::move(opt));*origin=h.region->origin();
+        }else if(h.config.at("clock")=="ptx_serial_tile_target_v1" && selected.size()==1){
+            h.pages=std::make_unique<PageSession>(absolute_path(h.config.at("media_config")),selected.front(),h.plan,std::move(costs),std::move(opt));
+            *origin=h.pages->origin();
+        }else fail("UNSUPPORTED_PTX_TARGET_EXECUTION",3);
+        h.state=State::Initialized;h.snapshot=Json({{"status","initialized"},{"origin_ps",std::to_string(*origin)}}).dump();
     });
 }
 extern "C" int gpu_ra_begin_epoch_v1(void* raw,const char* data,U64 bytes) {
     return mutate(raw,[&](Host& h){state(h,{State::Initialized,State::Closed});
         const auto e=doc(data,bytes);const auto id=number(e.at("epoch"));
         if(id!=h.epoch+1 || id>number(h.plan.at("epochs"))) fail("EPOCH_MISMATCH",6);
-        h.epoch=id;h.region->begin(id);h.state=State::Epoch;h.derived.clear();
+        h.epoch=id;if(h.region)h.region->begin(id);else h.pages->begin(id);h.state=State::Epoch;h.derived.clear();
     });
 }
 extern "C" int gpu_ra_before_consumer_v1(void* raw,const char* data,U64 bytes,U64* ticket) {
     if(ticket) *ticket=0;
     return mutate(raw,[&](Host& h){state(h,{State::Epoch});const auto c=doc(data,bytes);h.context=c;
-        if(!ticket || h.ticket || c.at("readiness_kind")!="REGION_READY" || number(c.at("epoch"))!=h.epoch ||
+        if(!ticket || h.ticket || c.at("readiness_kind")!=(h.pages?"PAGE_GATE_ARMED":"REGION_READY") || number(c.at("epoch"))!=h.epoch ||
            c.value("native_reference",false)) fail("UNKNOWN_SELECTED_DISPATCH",3);
         const std::string path=c.at("path");auto it=h.plan.at("allowed_paths").find(path);
         if(it==h.plan.at("allowed_paths").end() || c.at("storage_ids")!=*it) fail("UNKNOWN_SELECTED_DISPATCH",3);
-        h.ticket=h.region->admit(c.at("occurrence"),c.at("storage_ids").get<std::vector<std::string>>());*ticket=h.ticket;
+        if(h.region) h.ticket=h.region->admit(c.at("occurrence"),c.at("storage_ids").get<std::vector<std::string>>());
+        else {h.ticket=++h.consumer_seq;h.pages->consumer(c.at("occurrence"),h.ticket);}*ticket=h.ticket;
     });
 }
 extern "C" int gpu_ra_before_tile_v1(void* raw,U64 ticket,const char* data,U64 bytes,U64* out) {
     if(out) *out=0;
     return mutate(raw,[&](Host& h){state(h,{State::Epoch});h.context=doc(data,bytes);
         if(!ticket || ticket!=h.ticket) fail("PTX_TARGET_DEPENDENCY_MISMATCH",8);
-        fail("UNSUPPORTED_CLOCK_COMBINATION",3);
+        if(!out || !h.pages) fail("UNSUPPORTED_CLOCK_COMBINATION",3);
+        *out=h.pages->arm(h.context);
     });
 }
-extern "C" int gpu_ra_after_tile_v1(void* raw,U64,const char* data,U64 bytes) {
-    return mutate(raw,[&](Host& h){state(h,{State::Epoch});h.context=doc(data,bytes);fail("UNSUPPORTED_CLOCK_COMBINATION",3);});
+extern "C" int gpu_ra_observe_tile_v1(void* raw,U64 ticket,const char* data,U64 bytes) {
+    return mutate(raw,[&](Host& h){state(h,{State::Epoch});if(!h.pages || !h.ticket) fail("UNSUPPORTED_CLOCK_COMBINATION",3);
+        h.pages->observe(ticket,doc(data,bytes));});
+}
+extern "C" int gpu_ra_after_tile_v1(void* raw,U64 ticket,const char* data,U64 bytes) {
+    return mutate(raw,[&](Host& h){state(h,{State::Epoch});h.context=doc(data,bytes);
+        if(!h.pages || !h.ticket || h.cursor>=h.plan.at("rows").size() || !h.plan.at("rows").at(h.cursor).value("tile",false)) fail("PROFILE_BOUNDARY_MISMATCH",8);
+        h.pages->done(ticket,h.context);++h.cursor;});
 }
 extern "C" int gpu_ra_register_derived_v1(void* raw,const char* data,U64 bytes) {
     return mutate(raw,[&](Host& h){state(h,{State::Epoch});const auto d=doc(data,bytes);
         Derived x{d.at("source"),number(d.at("generation")),number(d.at("epoch")),number(d.at("producer_stream")),d.at("produced"),d.at("ordered")};
-        auto it=h.planned.find(x.source);if(it==h.planned.end() || !h.ticket || !h.region->permitted(x.source)) fail("UNKNOWN_SELECTED_DISPATCH",3);
+        auto it=h.planned.find(x.source);if(it==h.planned.end() || !h.ticket || !h.region || !h.region->permitted(x.source)) fail("UNKNOWN_SELECTED_DISPATCH",3);
         admit_derived(x,it->second.generation,h.epoch,number(d.at("consuming_stream")));
         if(!h.derived.emplace(d.at("derived_id"),x).second) fail("BINDING_IDENTITY_MISMATCH",5);
     });
@@ -166,23 +181,24 @@ extern "C" int gpu_ra_consume_compute_v1(void* raw,const char* data,U64 bytes) {
         const auto& row=h.plan.at("rows").at(h.cursor);
         if(row.at("boundary")!=b.at("boundary") || row.at("path")!=b.at("path") ||
            row.at("activity_present")!=b.at("activity_present") || b.contains("duration_ps")) fail("PROFILE_BOUNDARY_MISMATCH",8);
-        h.region->compute(b.at("boundary"));++h.cursor;
+        if(h.region) h.region->compute(b.at("boundary"));else h.pages->compute(b.at("boundary"));++h.cursor;
     });
 }
 extern "C" int gpu_ra_after_consumer_v1(void* raw,U64 ticket,const char* data,U64 bytes) {
     return mutate(raw,[&](Host& h){state(h,{State::Epoch});auto b=doc(data,bytes);
         if(!ticket || h.ticket!=ticket || !b.at("synchronized").get<bool>() || number(b.at("epoch"))!=h.epoch) fail("MISSING_SERVICE_EVIDENCE",6);
-        h.region->complete(ticket);h.ticket=0;h.context=Json::object();
+        if(h.region) h.region->complete(ticket);else h.pages->complete(ticket);h.ticket=0;h.context=Json::object();
     });
 }
 extern "C" int gpu_ra_end_epoch_v1(void* raw,U64 epoch) {
     return mutate(raw,[&](Host& h){state(h,{State::Epoch});if(epoch!=h.epoch || h.ticket) fail("PENDING_REQUESTS_REMAIN",6);
-        h.region->end();h.snapshot=h.region->snapshot().dump();h.state=State::Closed;});
+        if(h.region){h.region->end();h.snapshot=h.region->snapshot().dump();}else{h.pages->end();h.snapshot=h.pages->snapshot().dump();}
+        h.state=State::Closed;});
 }
 extern "C" int gpu_ra_finish_v1(void* raw) {
     return mutate(raw,[&](Host& h){state(h,{State::Closed});
         if(h.epoch!=number(h.plan.at("epochs"))) fail("MISSING_SERVICE_EVIDENCE",6);
-        h.snapshot=h.region->finish().dump();h.state=State::Finished;});
+        h.snapshot=(h.region?h.region->finish():h.pages->finish()).dump();h.state=State::Finished;});
 }
 extern "C" int gpu_ra_read_result_v1(void* raw,char* buf,U64 cap,U64* required) {
     auto h=find(raw);if(raw && (!h || h->owner!=std::this_thread::get_id())) return 6;

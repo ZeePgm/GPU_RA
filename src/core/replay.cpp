@@ -1,4 +1,5 @@
 #include "replay.hpp"
+#include "live_evidence.hpp"
 #include "target_clock.hpp"
 #include "media_backend.hpp"
 #include "hbf_eventlab/adapters/tensor_access_bridge.hpp"
@@ -132,5 +133,8 @@ struct Replay {
     }
 };
 }
-Json replay(const std::filesystem::path& directory){const auto trace=read_record(directory);return Replay(trace).run();}
+Json replay(const std::filesystem::path& directory){
+    const auto trace=read_record(directory);
+    return trace.header.at("clock")=="live_ptx_wall"?replay_live(trace):Replay(trace).run();
+}
 }

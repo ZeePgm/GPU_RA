@@ -14,6 +14,7 @@
 #endif
 #include "dispatch.hpp"
 #include "scope_commands.hpp"
+#include "live_evidence.hpp"
 #include "clock_contract.hpp"
 namespace gpu_ra::profiling {Json collector_probe(const fs::path&,const fs::path&);}
 #endif
@@ -306,7 +307,8 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
             Json identity=effective; identity["region_names"]=Json::array();
             for(const auto& row:ranges.layout)identity["region_names"].push_back(row.at("name"));
             auto text=identity.dump();
-            page_service::TraceOptions trace{o.trace.c_str(),text.c_str(),o.trace_budget,o.chunk_records};
+            const auto capture=o.scoped?o.output/"media-cohorts":o.trace;
+            page_service::TraceOptions trace{capture.c_str(),text.c_str(),o.trace_budget,o.chunk_records};
             cuda_ok(gpu_ra_media_begin(ranges.specs.data(),ranges.specs.size(),media,&trace));
         } else {
             cuda_ok(gpu_ra_media_begin(ranges.specs.data(),ranges.specs.size(),media));
@@ -458,6 +460,17 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
     if(o.scoped) {
         result["target_valid"]=false; result["target_gpu_media_time_ps"]=nullptr; result["reason"]="LIVE_DIAGNOSTIC_MODE";
         result["scope_status"]=o.native?"NATIVE_AUDIT":"COMPLETE_FOR_EXECUTED_SCOPE";
+#ifdef GPU_RA_PLATFORM_V2
+        if(o.scope=="media"){
+            if(!trace_result.complete) core::fail("TRACE_TRUNCATED",9);
+            core::TraceOptions trace;trace.directory=o.trace;trace.budget=o.trace_budget;trace.chunk=o.chunk_records;
+            trace.run=std::getenv("GPU_RA_RUN_ID")?std::getenv("GPU_RA_RUN_ID"):"model";
+            trace.header={{"logical_inventory_hash",inventory.at("logical_inventory_hash")},{"model_sha256",model_hash},
+                {"selected",selected_ids},{"scope_hash",core::hash(selection)},{"model_adapter_sha256",exe},{"ggml_cuda_sha256",dll},
+                {"prompt_sha256",hbflab::sha256(o.prompt)},{"native_reference",plan.at("reference")}};
+            result["record"]["semantic"]=core::write_live(o.output/"media-cohorts",std::move(trace));
+        }
+#endif
     }
     return result;
 }
