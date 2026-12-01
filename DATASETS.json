@@ -1005,6 +1005,25 @@
         "relative_to": "data_root.parent",
         "path": "runs/v1-platform-v2-linux-001/p1-release-003"
       }
+    },
+    {
+      "experiment_id": "v1-platform-v2-linux-001",
+      "run_id": "p2-release-004",
+      "code_commit": "551b417c56f0497e90b396008afa43b70f29f8ed",
+      "manifest": {
+        "path": "evidence/v1-platform-v2-linux-001/p2-release-004/manifest.json",
+        "bytes": 48368,
+        "sha256": "26c306e542a9edb9dc8f0887393595b6311cc9472a32a4daa6026980b4ffeda0"
+      },
+      "report": {
+        "path": "reports/v1-platform-v2-linux-001/p2-release-004.json",
+        "bytes": 1058,
+        "sha256": "38388ed9b1675c830dc3afc7e7aba08c1130b18660b2410bed76ecd76c3780a2"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-v2-linux-001/p2-release-004"
+      }
     }
   ]
 }

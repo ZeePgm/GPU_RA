@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p2-release-004",
+  "version": "v1",
+  "code_commit": "551b417c56f0497e90b396008afa43b70f29f8ed",
+  "code_tree": "b9475814efb513858cbbdb163b48ab38a3a84d6b",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "All six P2 release cases passed. All 22 PTX negative probes returned their catalog codes, including NATIVE_BASELINE_UNSTABLE. The short GPU tile probe and both M0 models matched their numeric witnesses. Embedding base and delayed READY had an identical 18450476104 ps target, with 32 physical not-ready CUDA events in the held leg.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p2-release-004/manifest.json",
+  "manifest_sha256": "26c306e542a9edb9dc8f0887393595b6311cc9472a32a4daa6026980b4ffeda0",
+  "created_utc": "2026-12-01T18:07:45.917366+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
