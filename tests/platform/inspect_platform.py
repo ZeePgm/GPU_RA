@@ -162,7 +162,13 @@ def environment(man,out,platform_hooks=False):
         check(actual["method"]==entry["capabilities"]["method"],"adapter capabilities drift")
         loaded=[Path(p.strip()).resolve() for p in re.findall(r"calling init:\s*([^\n]+)",process.stderr.decode(errors="replace"))
                 if Path(p.strip()).name.startswith(("libggml","libllama"))]
-        check(loaded and all(str(p) in declared for p in loaded),"dependency loaded from another build")
+        if slot=="host":
+            check(not loaded,"host-only adapter loaded a framework")
+            for item in declared:
+                deps=run("ldd",item).decode()
+                check(not any(dep in deps for dep in ("libtorch","libllama","libggml","libcudart","libcuda.so")),"host adapter linked a GPU runtime or framework")
+        else:
+            check(loaded and all(str(p) in declared for p in loaded),"dependency loaded from another build")
         products[slot]={"binary":str(binary),"sha256":sha(binary),"loaded":{str(p):declared[str(p)] for p in loaded}}
     check(set(products)>={"ptx","matrix","publish"},"missing required adapters")
     llama=build/"dependencies/llama.cpp"

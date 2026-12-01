@@ -63,7 +63,8 @@ function Invoke-ModelTarget($Item,[bool]$WithHold) {
     $config=(Resolve-Path -LiteralPath $(if($isTile){'configs/platform-v1/ptx.json'}else{'configs/platform-v1/region.ini'})).Path
     $model=$local[$Item.model.ToLowerInvariant()]
     $cupti=(Get-Item -LiteralPath (Join-Path $local.cuda_root 'lib64/libcupti.so')).ResolveLinkTarget($true).FullName
-    $scope=@{};foreach($key in $catalog.scopes[$Item.scope.ref].Keys){$scope[$key]=$catalog.scopes[$Item.scope.ref][$key]};$scope.phases=@('prefill','decode')
+    $scopeId=if($Item.scope.ref){$Item.scope.ref}else{$Item.scope.by_endpoint[$Endpoint]}
+    $scope=@{};foreach($key in $catalog.scopes[$scopeId].Keys){$scope[$key]=$catalog.scopes[$scopeId][$key]};$scope.phases=@('prefill','decode')
     $work=@{};foreach($key in $catalog.workloads.LLAMA_TWO_STEP.Keys){$work[$key]=$catalog.workloads.LLAMA_TWO_STEP[$key]};$work.prompt_file=(Resolve-Path -LiteralPath 'examples/prompt.txt').Path
     $caseFile=Join-Path $caseDir 'case.json'
     $def=[ordered]@{schema='gpu_ra.case.v1';id=$Item.id;framework='llama';adapter=$adapter;
@@ -101,6 +102,20 @@ function Invoke-ModelTarget($Item,[bool]$WithHold) {
                 @($r.holds|Where-Object {[uint64]$_.observed_ns -lt 20000000}).Count -eq 0) 'Host hold changed target or lacked per-read observations'
         }
         $results[$leg]=$result
+    }
+    if($Item.stage -ceq 'PLAT-P3') {
+        $trace=Join-Path $caseDir 'trace';$scopeName=if($isTile){'target'}else{'media'}
+        $recorded=Invoke-Entry 'record' @('run-plan','--plan',(Join-Path $caseDir 'ready/plan.json'),'--compute-table',$table,
+            '--mode','record','--trace-scope',$scopeName,'--trace-dir',$trace,'--output',(Join-Path $caseDir 'recorded'))
+        $replayed=Invoke-Entry 'replay' @('replay','--trace',$trace)
+        $ref=$results.base.execution
+        $target=if($isTile){$ref.target}else{$ref}
+        Assert-That ($replayed.replay_complete -and $replayed.target_valid -and $replayed.target_gpu_media_time_ps -ceq $target.elapsed_ps -and
+            $ref.semantic_sha256 -ceq $recorded.execution.semantic_sha256 -and $ref.semantic_sha256 -ceq $replayed.hashes.target_semantic_hash) 'Independent EventLab replay differs from result/record'
+        foreach($field in 'semantic_request_hash','semantic_completion_hash','tile_dependency_hash') {
+            Assert-That ($ref.hashes[$field] -ceq $recorded.execution.hashes[$field] -and $ref.hashes[$field] -ceq $replayed.hashes[$field]) "Mismatch in $field"
+        }
+        $results.recorded=$recorded;$results.replay=$replayed
     }
     return @{audit=$first;plan=$plan;calibration=$cal;variants=$results}
 }
@@ -236,27 +251,43 @@ foreach ($item in $cases) {
                     Assert-That ($current.result.status -ceq 'passed' -and $current.result.C04.Count -eq 7) 'Incomplete clock fixture evidence'
                 }
                 'PLAT-P2-REGION-L' { $current.result=Invoke-ModelTarget $item $true }
+                'PLAT-P3-REGION-RECORD' { $current.result=Invoke-ModelTarget $item $false }
+                'PLAT-P3-PTX-TARGET-RECORD' { $current.result=Invoke-ModelTarget $item $false }
+                'PLAT-P3-ABI' {
+                    $current.result=Invoke-Recorded 'abi' $python @('tests/platform/host_contract.py','abi','--build',(Resolve-Path $local.build_root).Path,'--output',$caseDir,'--catalog',$catalogPath) -Json
+                }
+                'PLAT-P3-EVIDENCE' {
+                    $current.result=Invoke-Recorded 'evidence' $python @('tests/platform/host_contract.py','evidence','--build',(Resolve-Path $local.build_root).Path,'--output',$caseDir,'--catalog',$catalogPath) -Json
+                }
                 'PLAT-P2-PTX-L' { $current.result=Invoke-ModelTarget $item $true }
                 'PLAT-P4-M1-REGION' { $current.result=Invoke-ModelTarget $item $false }
                 'PLAT-P4-M1-PTX-TARGET' { $current.result=Invoke-ModelTarget $item $false }
-                'PLAT-P4-M1-PTX' {
-                    $modelArgs=@('--model',$local.m1,'--prompt-file','examples/prompt.txt','--max-new-tokens','2','--media-config','configs/platform-v1/ptx.json')
-                    $inv=Invoke-Entry 'inventory' @('inventory','--model',$local.m1,'--output',(Join-Path $caseDir 'inventory'))
+                {$_ -cin @('PLAT-P4-M1-PTX','PLAT-P3-PTX-RECORD')} {
+                    $modelPath=$local[$item.model.ToLowerInvariant()]
+                    $modelArgs=@('--model',$modelPath,'--prompt-file','examples/prompt.txt','--max-new-tokens','2','--media-config','configs/platform-v1/ptx.json')
+                    $inv=Invoke-Entry 'inventory' @('inventory','--model',$modelPath,'--output',(Join-Path $caseDir 'inventory'))
                     $scope=$item.scope.ref;$previous=$null
                     foreach($leg in 'native','native-repeat') {
                         $path=Join-Path $caseDir $leg
                         $witness=Invoke-Entry $leg (@('native-audit','--catalog',$catalogPath,'--scope-id',$scope,'--output',$path)+$modelArgs)
                         $ids=@('logits-0.f32','logits-1.f32','kv.bin'|ForEach-Object {Hash (Join-Path $path $_)})
-                        if($previous){Assert-That (($previous -join ',') -ceq ($ids -join ',')) 'M1 native repeat differs'}
+                        if($previous){Assert-That (($previous -join ',') -ceq ($ids -join ',')) 'Live native repeat differs'}
                         $previous=$ids
                     }
                     $plan=Invoke-Entry 'plan' @('plan','--inventory',(Join-Path $caseDir 'inventory/inventory.json'),'--catalog',$catalogPath,'--scope-id',$scope,'--native',(Join-Path $caseDir 'native'),'--output',(Join-Path $caseDir 'plan'))
-                    $got=Invoke-Entry 'controlled' (@('run-plan','--plan',(Join-Path $caseDir 'plan/plan.json'),'--output',(Join-Path $caseDir 'controlled'))+$modelArgs)
-                    Assert-That ($got.drained -and $got.effective.model_sha256 -ceq $catalog.models.M1.sha256 -and $got.epochs.Count -eq 2 -and
-                        -not $got.target_valid -and $got.scope_status -ceq 'COMPLETE_FOR_EXECUTED_SCOPE') 'M1 live witness or access evidence incomplete'
+                    $trace=Join-Path $caseDir 'trace'
+                    $extra=if($item.id -ceq 'PLAT-P3-PTX-RECORD'){@('--mode','record','--trace-scope','media','--trace-dir',$trace)}else{@()}
+                    $got=Invoke-Entry 'controlled' (@('run-plan','--plan',(Join-Path $caseDir 'plan/plan.json'),'--output',(Join-Path $caseDir 'controlled'))+$modelArgs+@($extra|Where-Object {$_}))
+                    Assert-That ($got.drained -and $got.effective.model_sha256 -ceq $catalog.models[$item.model].sha256 -and $got.epochs.Count -eq 2 -and
+                        -not $got.target_valid -and $got.scope_status -ceq 'COMPLETE_FOR_EXECUTED_SCOPE') 'Live witness or access evidence incomplete'
                     $current.result=@{inventory=$inv;plan=$plan.plan_sha256;witness=$previous;tokens=$got.tokens;
                         page_counts=@($got.epochs|ForEach-Object {$_.expected_and_served_pages});model_phase_wall_ns=@($got.epochs|ForEach-Object {$_.model_phase_wall_ns});
                         initialization_budget=Hash (Join-Path $caseDir 'controlled/initialization-budget.json')}
+                    if($item.id -ceq 'PLAT-P3-PTX-RECORD'){
+                        $replay=Invoke-Entry 'replay' @('replay','--trace',$trace)
+                        Assert-That ($got.record.complete -and $replay.drained -and $replay.epochs -eq 2 -and $replay.requests -eq $got.record.requests) 'Live media record failed independent replay'
+                        $current.result.replay=$replay
+                    }
                 }
                 'PLAT-P2-COLLECTOR' {
                     $cupti=(Get-Item -LiteralPath (Join-Path $local.cuda_root 'lib64/libcupti.so')).ResolveLinkTarget($true).FullName

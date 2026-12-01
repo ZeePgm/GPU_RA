@@ -1,12 +1,12 @@
 param([Parameter(Mandatory)][string]$Destination,[Parameter(Mandatory)][string]$CudaRoot,
-      [string]$Ptx,[string]$PtxDetail,[string]$Matrix,[string]$Publish,[string]$PtxNative,[string]$ScopedNative,[string]$ScopedTarget)
+      [string]$Ptx,[string]$PtxDetail,[string]$Matrix,[string]$Publish,[string]$PtxNative,[string]$ScopedNative,[string]$ScopedTarget,[string]$HostCli)
 $ErrorActionPreference='Stop'
 $cuda=(Resolve-Path -LiteralPath $CudaRoot).Path
 $runtime=@('bin','bin/x64','lib','lib64','lib/x64','targets/x86_64-linux/lib','extras/CUPTI/lib64','extras/CUPTI/lib/x64' | ForEach-Object { Join-Path $cuda $_ } | Where-Object {Test-Path -LiteralPath $_})
 $env:PATH=(@($runtime)+$env:PATH) -join [IO.Path]::PathSeparator
 $libraryFilter=if($IsWindows){'*.dll'}else{'lib*.so*'}
 $entries=[ordered]@{}
-foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),@('publish',$Publish),@('ptx-native',$PtxNative),@('scoped-native',$ScopedNative),@('scoped-target',$ScopedTarget))){
+foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),@('publish',$Publish),@('ptx-native',$PtxNative),@('scoped-native',$ScopedNative),@('scoped-target',$ScopedTarget),@('host',$HostCli))){
  $slot,$file=$pair
  if(!$file){continue}
  $binary=(Resolve-Path -LiteralPath $file).Path

@@ -165,7 +165,7 @@ J execute(const std::string& action,const Flags& f) {
         {"native_witness",needs.at("numerical_reference")},{"logical_inventory_hash",inv.at("logical_inventory_hash")},
         {"model_sha256",d.at("model").at("sha256")},{"scope",d.at("scope")},{"tile_plan",needs.at("tile_plan")}};
     if(args.mode=="record") {
-        if(f.get("--trace-scope","")!="target" || !f.has("--trace-dir")) core::fail("NONCANONICAL_OR_INVALID_FIELD",2);
+        if(f.get("--trace-scope","")!=(tile?"target":"media") || !f.has("--trace-dir")) core::fail("NONCANONICAL_OR_INVALID_FIELD",2);
         trace.directory=f.path("--trace-dir");
     }else if(f.has("--trace-dir") || f.has("--trace-scope")) core::fail("NONCANONICAL_OR_INVALID_FIELD",2);
     std::unique_ptr<core::RegionSession> region;

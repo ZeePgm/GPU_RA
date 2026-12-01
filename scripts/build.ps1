@@ -8,6 +8,7 @@ param(
     [switch]$WithAccessTrace,
     [switch]$PlatformV2,
     [switch]$PlatformTiles,
+    [switch]$PlatformHost,
     [ValidateRange(1, 128)][int]$Jobs = 6
 )
 $ErrorActionPreference = 'Stop'
@@ -72,5 +73,16 @@ if ($PlatformV2) { $registry.PtxNative = Join-Path $build "ptx-native/bin/gpu-ra
 if ($PlatformTiles) {
     $registry.ScopedNative = Join-Path $build "ptx-native/bin/gpu-ra-scoped-model$ext"
     $registry.ScopedTarget = Join-Path $build "result/bin/gpu-ra-scoped-model$ext"
+}
+if ($PlatformHost) {
+    $hostDir=Join-Path $build 'host'
+    $headerDir=@((Join-Path $cuda 'include'),(Join-Path $cuda 'extras/CUPTI/include')) |
+        Where-Object {Test-Path -LiteralPath (Join-Path $_ 'cupti.h')} | Select-Object -First 1
+    if (!$headerDir) {throw 'CUPTI headers unavailable for host collector'}
+    & $cmake -S (Join-Path $root 'host') -B $hostDir @generator '-DCMAKE_BUILD_TYPE=Release' "-DLLAMA_VENDOR=$llama/vendor" "-DGPU_RA_TOOLKIT_HEADERS=$headerDir"
+    if($LASTEXITCODE){throw 'Host-only CMake configuration failed'}
+    & $cmake --build $hostDir --parallel $Jobs
+    if($LASTEXITCODE){throw 'Host-only build failed'}
+    $registry.HostCli=Join-Path $hostDir "bin/gpu-ra-host-cli$ext"
 }
 & (Join-Path $PSScriptRoot 'configure.ps1') @registry

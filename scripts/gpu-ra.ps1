@@ -52,7 +52,9 @@ try {
     $path=Option '--trace' ''
     if(!$path){throw 'Replay requires --trace DIR'}
     $header=Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $path 'header.json') | ConvertFrom-Json -AsHashtable
-    $slot=$header.method
+    if($header.schema -ceq 'gpu_ra.trace.v1') {$slot='host'}
+    elseif($header.schema -in @('gpu-ra.media.v1','gpu-ra.matrix.v1','gpu-ra.publish.v1') -or $header.method -in @('ptx','matrix','publish')) {$slot=$header.method}
+    else {[Console]::Error.WriteLine('{"status":"failed","error_code":"UNKNOWN_SCHEMA","error_category":"INVALID_CONFIGURATION","exit_code":"2"}');exit 2}
  }else{throw "Unknown command $($values[0])"}
  if(!$registry.adapters.ContainsKey($slot)){throw "Adapter '$slot' is unavailable in this installation"}
  $adapter=$registry.adapters[$slot]

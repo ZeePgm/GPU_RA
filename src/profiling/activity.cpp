@@ -11,6 +11,7 @@ extern "C" {
 #include <fstream>
 #include <limits>
 #include <mutex>
+#include <unordered_set>
 #include <cstdio>
 #ifdef _WIN32
 #include <windows.h>
@@ -52,7 +53,8 @@ using KernelRecord=CUpti_ActivityKernel10;
 #else
 #error A supported CUPTI activity record decoder is required for this API
 #endif
-constexpr CUpti_ActivityKind kinds[]={CUPTI_ACTIVITY_KIND_CONCURRENT_KERNEL,CUPTI_ACTIVITY_KIND_MEMCPY,CUPTI_ACTIVITY_KIND_MEMSET};
+constexpr CUpti_ActivityKind kinds[]={CUPTI_ACTIVITY_KIND_CONCURRENT_KERNEL,CUPTI_ACTIVITY_KIND_MEMCPY,CUPTI_ACTIVITY_KIND_MEMSET,
+                                    CUPTI_ACTIVITY_KIND_DRIVER,CUPTI_ACTIVITY_KIND_RUNTIME};
 }
 unsigned header_api() {return CUPTI_API_VERSION;}
 U64 union_ps(std::vector<Span> spans) {
@@ -76,18 +78,22 @@ struct Collector::Impl {
     decltype(&cuptiActivityFlushAll) flush;
     decltype(&cuptiActivityDisable) disable;
     decltype(&cuptiGetTimestamp) timestamp;
+    decltype(&cuptiUnsubscribe) unsubscribe;
+    CUpti_SubscriberHandle subscriber=nullptr;
     std::mutex mutex;
     std::vector<Span> spans;
     std::string failure;
     U64 begin_timestamp=0;
     std::array<U64,3> counts{};
+    std::vector<std::string> paths;
+    std::unordered_set<std::uint32_t> entered;
     std::uint32_t device,context=0;
     unsigned enabled=0;
     bool listening=false;
     Impl(const std::filesystem::path& path,const std::string& expected,unsigned api,std::uint32_t dev,void* ctx):lib(path),
         next(lib.get<decltype(next)>("cuptiActivityGetNextRecord")),dropped(lib.get<decltype(dropped)>("cuptiActivityGetNumDroppedRecords")),
         flush(lib.get<decltype(flush)>("cuptiActivityFlushAll")),disable(lib.get<decltype(disable)>("cuptiActivityDisable")),
-        timestamp(lib.get<decltype(timestamp)>("cuptiGetTimestamp")),device(dev) {
+        timestamp(lib.get<decltype(timestamp)>("cuptiGetTimestamp")),unsubscribe(lib.get<decltype(unsubscribe)>("cuptiUnsubscribe")),device(dev) {
         if(!path.is_absolute() || digest(path)!=expected) error("CUPTI_LIBRARY_IDENTITY_MISMATCH");
         auto version=lib.get<decltype(&cuptiGetVersion)>("cuptiGetVersion");
 #ifndef _WIN32
@@ -99,6 +105,10 @@ struct Collector::Impl {
         ok(lib.get<decltype(&cuptiGetContextId)>("cuptiGetContextId")(static_cast<CUcontext>(ctx),&context));
         Impl* empty=nullptr;if(!current.compare_exchange_strong(empty,this)) error("PROFILE_WINDOW_OVERLAP");
         try {
+            auto subscribe=lib.get<decltype(&cuptiSubscribe)>("cuptiSubscribe");
+            if(subscribe(&subscriber,on_api,this)!=CUPTI_SUCCESS) error("CUPTI_SUBSCRIBER_UNAVAILABLE");
+            auto enable_domain=lib.get<decltype(&cuptiEnableDomain)>("cuptiEnableDomain");
+            ok(enable_domain(1,subscriber,CUPTI_CB_DOMAIN_DRIVER_API));ok(enable_domain(1,subscriber,CUPTI_CB_DOMAIN_RUNTIME_API));
             ok(lib.get<decltype(&cuptiActivityRegisterCallbacks)>("cuptiActivityRegisterCallbacks")(allocate,complete));
             auto enable=lib.get<decltype(&cuptiActivityEnable)>("cuptiActivityEnable");
             for(auto k:kinds) {ok(enable(k));++enabled;}
@@ -107,7 +117,15 @@ struct Collector::Impl {
     }
     void release() {
         while(enabled) disable(kinds[--enabled]);
-        flush(0);current.store(nullptr);
+        flush(0);if(subscriber){unsubscribe(subscriber);subscriber=nullptr;}current.store(nullptr);
+    }
+    static void CUPTIAPI on_api(void* opaque,CUpti_CallbackDomain domain,CUpti_CallbackId,const void* raw) noexcept {
+        if(domain!=CUPTI_CB_DOMAIN_DRIVER_API && domain!=CUPTI_CB_DOMAIN_RUNTIME_API) return;
+        const auto* api=static_cast<const CUpti_CallbackData*>(raw);
+        if(!api || api->callbackSite!=CUPTI_API_ENTER) return;
+        auto& s=*static_cast<Impl*>(opaque);
+        std::lock_guard<std::mutex> lock(s.mutex);
+        if(s.listening) {try{s.entered.insert(api->correlationId);}catch(...){s.failure="PROFILE_ACTIVITY_DROPPED";}}
     }
     ~Impl() {release();}
     static void CUPTIAPI allocate(std::uint8_t** buffer,size_t* size,size_t* maximum) {
@@ -117,11 +135,13 @@ struct Collector::Impl {
     template<class Record>void collect(const CUpti_Activity* raw) {
         const auto* rec=reinterpret_cast<const Record*>(raw);
         validate_records(0,device,context,rec->deviceId,rec->contextId);
-        if(rec->start<begin_timestamp || rec->end<=rec->start) {
+        // The synchronous CUDA API entry identifies the launching window, including across host threads.
+        // Independent CPU and GPU timestamp markers are not a launch identity.
+        if(!rec->start || rec->end<=rec->start || !entered.count(rec->correlationId)) {
             std::fprintf(stderr,"CUPTI interval rejected kind=%u correlation=%u begin_ns=%llu start_ns=%llu end_ns=%llu\n",
                 static_cast<unsigned>(raw->kind),rec->correlationId,static_cast<unsigned long long>(begin_timestamp),
                 static_cast<unsigned long long>(rec->start),static_cast<unsigned long long>(rec->end));
-            error("PROFILE_INVALID_INTERVAL");
+            error(!entered.count(rec->correlationId)?"PROFILE_ACTIVITY_WINDOW_MISMATCH":"PROFILE_INVALID_INTERVAL");
         }
         spans.emplace_back(U64(rec->start),U64(rec->end));
     }
@@ -133,9 +153,16 @@ struct Collector::Impl {
                 CUpti_Activity* r=nullptr;CUptiResult rc;
                 while((rc=s->next(buffer,valid,&r))==CUPTI_SUCCESS) {
                     if(!s->listening) continue;
-                    if(r->kind==kinds[0]) {s->collect<KernelRecord>(r);++s->counts[0];}
-                    else if(r->kind==kinds[1]) {s->collect<CUpti_ActivityMemcpy6>(r);++s->counts[1];}
-                    else if(r->kind==kinds[2]) {s->collect<CUpti_ActivityMemset4>(r);++s->counts[2];}
+                    if(r->kind==kinds[0]) {
+                        s->collect<KernelRecord>(r);++s->counts[0];
+                        const char* name=reinterpret_cast<const KernelRecord*>(r)->name;
+                        s->paths.push_back(std::string("kernel/")+(name?name:""));
+                    } else if(r->kind==kinds[1]) {
+                        s->collect<CUpti_ActivityMemcpy6>(r);++s->counts[1];
+                        s->paths.push_back("memcpy/"+std::to_string(reinterpret_cast<const CUpti_ActivityMemcpy6*>(r)->copyKind));
+                    } else if(r->kind==kinds[2]) {
+                        s->collect<CUpti_ActivityMemset4>(r);++s->counts[2];s->paths.push_back("memset");
+                    }
                 }
                 if(rc!=CUPTI_ERROR_MAX_LIMIT_REACHED) error("CUPTI_RECORD_DECODE_FAILED");
                 size_t n=0;ok(s->dropped(ctx,stream,&n));validate_records(n,s->device,s->context,s->device,s->context);
@@ -159,12 +186,16 @@ void Collector::flush_idle() {
 }
 void Collector::begin() {
     flush_idle();auto& s=*impl_;std::lock_guard<std::mutex> guard(s.mutex);
-    s.spans.clear();s.counts={};ok(s.timestamp(&s.begin_timestamp));s.listening=true;
+    s.spans.clear();s.paths.clear();s.entered.clear();s.counts={};ok(s.timestamp(&s.begin_timestamp));s.listening=true;
 }
 ActivityWindow Collector::end_after_framework_sync() {
     auto& s=*impl_;ok(s.flush(0));
     std::lock_guard<std::mutex> guard(s.mutex);if(!s.listening) error("PROFILE_WINDOW_OVERLAP");s.listening=false;
     if(!s.failure.empty()) throw ActivityError(s.failure);
-    return {s.spans.size(),union_ps(s.spans),0,s.counts[0],s.counts[1],s.counts[2]};
+    std::sort(s.paths.begin(),s.paths.end());sha256_t state{};sha256_init(&state);
+    for(const auto& name:s.paths) sha256_update(&state,reinterpret_cast<const unsigned char*>(name.c_str()),name.size()+1);
+    unsigned char digest[32];sha256_final(&state,digest);std::string path;constexpr char hex[]="0123456789abcdef";
+    for(auto b:digest){path+=hex[b/16];path+=hex[b%16];}
+    return {s.spans.size(),union_ps(s.spans),0,s.counts[0],s.counts[1],s.counts[2],path};
 }
 }
