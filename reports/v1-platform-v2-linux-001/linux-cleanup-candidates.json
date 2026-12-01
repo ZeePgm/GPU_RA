@@ -1,0 +1,176 @@
+{
+  "experiment_id": "v1-platform-v2-linux-001",
+  "approval_status": "awaiting_user_approval",
+  "deleted_files": 0,
+  "root": "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001",
+  "scope": "Per-interval budget JSONL of successful positive variants only",
+  "files": 23,
+  "bytes": 513409153,
+  "runs": {
+    "p1-release-003": {
+      "files": [
+        {
+          "path": "data/PLAT-P1-M0-L/controlled/budget-intervals.jsonl",
+          "bytes": 27691790,
+          "sha256": "4793363bd3902289cdd75f7e0c0b84cb8a7dea6c804d011ef389ca200772d720"
+        }
+      ],
+      "bytes": 27691790
+    },
+    "p1-sm89-001": {
+      "files": [
+        {
+          "path": "data/PLAT-P1-M0-L/controlled/budget-intervals.jsonl",
+          "bytes": 27691089,
+          "sha256": "ae0dfa545934e10ceae807934f409556b6eb6fa9001955c7744be4c21ffe33bf"
+        }
+      ],
+      "bytes": 27691089
+    },
+    "p1-stable-002": {
+      "files": [
+        {
+          "path": "data/PLAT-P1-M0-L/controlled/budget-intervals.jsonl",
+          "bytes": 27692117,
+          "sha256": "af1d54ca661fe34fda1e488d4a0aebe059da4ddf04f994fd5b48080ff1fd425c"
+        }
+      ],
+      "bytes": 27692117
+    },
+    "p2-correlated-002": {
+      "files": [
+        {
+          "path": "data/PLAT-P2-PTX-L/base/budget-intervals.jsonl",
+          "bytes": 26469031,
+          "sha256": "5069426c8027b27dbd8d71b3430b214d87d7467d22af14e2ef532db7a91a5476"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-L/held/budget-intervals.jsonl",
+          "bytes": 26469059,
+          "sha256": "b60d452e28c9b890f70534ec76499898d273f490f3cd19350a2ca4bf5d2cfe26"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-PROFILE/base/budget-intervals.jsonl",
+          "bytes": 3699,
+          "sha256": "c41be8c33939046d52a2d84fa7592d5331a5980c10fdfc359126a5330ba71045"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-PROFILE/held/budget-intervals.jsonl",
+          "bytes": 3700,
+          "sha256": "ec67f12e70acfa2884e48fd0fc76ded20e624ebd57d63e1d9217dff1ab786522"
+        }
+      ],
+      "bytes": 52945489
+    },
+    "p2-release-004": {
+      "files": [
+        {
+          "path": "data/PLAT-P2-PTX-L/base/budget-intervals.jsonl",
+          "bytes": 26469031,
+          "sha256": "eea6ce322042c0177d7556ce25cda84b5ea1621b59244950351869b32c921421"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-L/held/budget-intervals.jsonl",
+          "bytes": 26469061,
+          "sha256": "1b24e27063ac4d44b5f300c5448b9e77ad28f47f9091c09979f70b855cfbfcfa"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-PROFILE/base/budget-intervals.jsonl",
+          "bytes": 3698,
+          "sha256": "b56ca844d5dea67501ced80ac74a224d7bff7e8bf932245c48b71634ffae22e7"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-PROFILE/held/budget-intervals.jsonl",
+          "bytes": 3699,
+          "sha256": "eb4d872ab5ec4cd8df0cdfd0336d9246c691e676906a4c604618663aabb6de03"
+        }
+      ],
+      "bytes": 52945489
+    },
+    "p2-tile-probe-002": {
+      "files": [
+        {
+          "path": "data/PLAT-P2-PTX-PROFILE/base/budget-intervals.jsonl",
+          "bytes": 3697,
+          "sha256": "d738402d497117ebf45ea8f9f79e31e5eef555df9fc4b786f28ed640b5b82c66"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-PROFILE/held/budget-intervals.jsonl",
+          "bytes": 3699,
+          "sha256": "3e8a15e4020789027c6bff1bdeef59f3e056f61ea6874fee552ed6f5b97f3063"
+        }
+      ],
+      "bytes": 7396
+    },
+    "p3-release-003": {
+      "files": [
+        {
+          "path": "data/PLAT-P3-PTX-RECORD/controlled/budget-intervals.jsonl",
+          "bytes": 603267,
+          "sha256": "c2ae22c971bd6bf58a918a9e122195574db820ac09c315d982158529e1a8d38e"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/base/budget-intervals.jsonl",
+          "bytes": 26469034,
+          "sha256": "ae860a057200aab8cf8c54cd27f7961de87ec5125ee1135c0d44ac374330bffa"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/recorded/budget-intervals.jsonl",
+          "bytes": 26469033,
+          "sha256": "68a5e9f4b2ba3dd3869147d197c293e830c97e092daca10249f636032213e574"
+        }
+      ],
+      "bytes": 53541334
+    },
+    "p3-stable-002": {
+      "files": [
+        {
+          "path": "data/PLAT-P3-PTX-RECORD/controlled/budget-intervals.jsonl",
+          "bytes": 603606,
+          "sha256": "b4c0800b44471840f39d13a4ee909ddca2d27d6827987a413d11e792d927ebd1"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/base/budget-intervals.jsonl",
+          "bytes": 26469031,
+          "sha256": "b87591414c87ad8724e2682a8c01a674760deabdc0d81d6a6f6a97baa8a9ee78"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/recorded/budget-intervals.jsonl",
+          "bytes": 26469035,
+          "sha256": "d299f637e602639df9b4db99d3cad07259374c65b2c4b023c73aca8c8f772a0a"
+        }
+      ],
+      "bytes": 53541672
+    },
+    "p4-m1-torch-001": {
+      "files": [
+        {
+          "path": "data/PLAT-P4-M1-PTX/controlled/budget-intervals.jsonl",
+          "bytes": 55565900,
+          "sha256": "afdd168d09ad5f188f97cf5c86daf875d78f08dd97f99244dc282a9f7c976668"
+        },
+        {
+          "path": "data/PLAT-P4-M1-PTX-TARGET/base/budget-intervals.jsonl",
+          "bytes": 53110146,
+          "sha256": "d0196786c655fdd8dd55a38e48a0a8bb7314ad2c0eee3dfed3eebae40f27ccd5"
+        }
+      ],
+      "bytes": 108676046
+    },
+    "p4-release-002": {
+      "files": [
+        {
+          "path": "data/PLAT-P4-M1-PTX/controlled/budget-intervals.jsonl",
+          "bytes": 55566578,
+          "sha256": "4b4610b00915d90dc7cfcf91b23154fdc29643abdf4368c9b60fb37451bf3d61"
+        },
+        {
+          "path": "data/PLAT-P4-M1-PTX-TARGET/base/budget-intervals.jsonl",
+          "bytes": 53110153,
+          "sha256": "ae1edf0c2e76167e4b1e1c0592cbe523fe97d7b9a2aa6d1e44098a989981dc63"
+        }
+      ],
+      "bytes": 108676731
+    }
+  }
+}

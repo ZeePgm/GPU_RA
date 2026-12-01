@@ -1,0 +1,260 @@
+{
+  "experiment_id": "v1-platform-v2-linux-001",
+  "endpoint": "linux-sm89",
+  "verification": "full",
+  "verified_utc": "2026-12-01T18:17:39.822453+00:00",
+  "verified_at_commit": "08df23fac334d1585687c3a19403664162f4e20a",
+  "runs": [
+    {
+      "run_id": "p0-repeat-unset-001",
+      "scientific_verdict": "passed",
+      "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 14,
+      "bytes": 6652071
+    },
+    {
+      "run_id": "p0-repeat-zero-001",
+      "scientific_verdict": "passed",
+      "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 14,
+      "bytes": 6652066
+    },
+    {
+      "run_id": "p0-sm89-001",
+      "scientific_verdict": "failed",
+      "code_commit": "32bca922684f30388add9d540194565f3714b205",
+      "report_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 3,
+      "bytes": 6149
+    },
+    {
+      "run_id": "p0-sm89-002",
+      "scientific_verdict": "failed",
+      "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 60,
+      "bytes": 13404423
+    },
+    {
+      "run_id": "p1-release-003",
+      "scientific_verdict": "passed",
+      "code_commit": "87185e01471a0751a5247717eb9b5e24a29e0172",
+      "report_commit": "551b417c56f0497e90b396008afa43b70f29f8ed",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 123,
+      "bytes": 51399341
+    },
+    {
+      "run_id": "p1-sm89-001",
+      "scientific_verdict": "passed",
+      "code_commit": "7e52f1376384e76d6c7161bbde7133ffcfbae239",
+      "report_commit": "feed04c50b7aefb618bef61a9776f0e5f080137e",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 117,
+      "bytes": 51320024
+    },
+    {
+      "run_id": "p1-stable-002",
+      "scientific_verdict": "passed",
+      "code_commit": "4d6d29e325928ccada816089376581c540a686e5",
+      "report_commit": "1b360d955ce7a99b9dfecc67fef4c64ed3762a2a",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 123,
+      "bytes": 51396261
+    },
+    {
+      "run_id": "p2-collector-001",
+      "scientific_verdict": "passed",
+      "code_commit": "9c729444b61d48c6575f602f0bd34a3b29c9f495",
+      "report_commit": "232dac47588ecb5d480ad772708298f2fa623853",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 41,
+      "bytes": 5082203
+    },
+    {
+      "run_id": "p2-correlated-001",
+      "scientific_verdict": "failed",
+      "code_commit": "bb252a57914bf7c62a188851dd7950715322f523",
+      "report_commit": "352bcd3d11ca67e9ce897186a6af5ab368e1d2e4",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 137,
+      "bytes": 53638448
+    },
+    {
+      "run_id": "p2-correlated-002",
+      "scientific_verdict": "passed",
+      "code_commit": "78dde8c1b2e98f26aec68d364450ac7c00e16e5e",
+      "report_commit": "7a28bd0bd50f85861629b5d828cf3e4636edc60f",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 260,
+      "bytes": 141486305
+    },
+    {
+      "run_id": "p2-models-001",
+      "scientific_verdict": "failed",
+      "code_commit": "0a7da76cc9dad8729f6c9277fc425a5f7d624572",
+      "report_commit": "e948f660f9d8c62c33be9e4706afe3a079a532c9",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 143,
+      "bytes": 63007012
+    },
+    {
+      "run_id": "p2-ptx-model-002",
+      "scientific_verdict": "failed",
+      "code_commit": "a4dcd20d329403acd93e4ab247867e51b0bea295",
+      "report_commit": "3ad16105c8ffe45e2f160585319a2f1c69346b63",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 98,
+      "bytes": 23704685
+    },
+    {
+      "run_id": "p2-region-clock-001",
+      "scientific_verdict": "passed",
+      "code_commit": "e8d1215cdfc373d0b0aff162a52ec03a894f7960",
+      "report_commit": "07616ade0135043849d5fab94754ba6c62dbb23f",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 33,
+      "bytes": 178831
+    },
+    {
+      "run_id": "p2-release-004",
+      "scientific_verdict": "passed",
+      "code_commit": "551b417c56f0497e90b396008afa43b70f29f8ed",
+      "report_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 260,
+      "bytes": 145601641
+    },
+    {
+      "run_id": "p2-stable-003",
+      "scientific_verdict": "failed",
+      "code_commit": "1b360d955ce7a99b9dfecc67fef4c64ed3762a2a",
+      "report_commit": "6c7820c43abe2a55a5e4644e25d44d48972db900",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 186,
+      "bytes": 143375394
+    },
+    {
+      "run_id": "p2-tile-probe-001",
+      "scientific_verdict": "failed",
+      "code_commit": "615cb7942cc9616ec0a0d8e22162621b80ffb5df",
+      "report_commit": "ca356d3ef51da7e90b09dca18a3fe048f98d45b0",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 81,
+      "bytes": 6805269
+    },
+    {
+      "run_id": "p2-tile-probe-002",
+      "scientific_verdict": "passed",
+      "code_commit": "f54cdd9bec35e5c49845df63cf062ba52b4c7fec",
+      "report_commit": "0a7da76cc9dad8729f6c9277fc425a5f7d624572",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 123,
+      "bytes": 7620209
+    },
+    {
+      "run_id": "p3-records-001",
+      "scientific_verdict": "failed",
+      "code_commit": "bc5d008d79b0169b66c41078e0890c09704fea72",
+      "report_commit": "e2bd5420913b6e8de23897fb03f01af5598fd22b",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 316,
+      "bytes": 124615438
+    },
+    {
+      "run_id": "p3-release-003",
+      "scientific_verdict": "passed",
+      "code_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+      "report_commit": "e66c9234e720c69e756186ec06cdd8d73a027fd9",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 347,
+      "bytes": 170953769
+    },
+    {
+      "run_id": "p3-stable-002",
+      "scientific_verdict": "passed",
+      "code_commit": "3487c8e9f401399586782a10c014d4e4c2b86e8a",
+      "report_commit": "395c280a8fccd1a96f7ed7051ebc0b308c2af7a4",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 347,
+      "bytes": 170923745
+    },
+    {
+      "run_id": "p4-m1-torch-001",
+      "scientific_verdict": "passed",
+      "code_commit": "395c280a8fccd1a96f7ed7051ebc0b308c2af7a4",
+      "report_commit": "4d6d29e325928ccada816089376581c540a686e5",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 274,
+      "bytes": 227736063
+    },
+    {
+      "run_id": "p4-release-002",
+      "scientific_verdict": "passed",
+      "code_commit": "e66c9234e720c69e756186ec06cdd8d73a027fd9",
+      "report_commit": "08df23fac334d1585687c3a19403664162f4e20a",
+      "report_committed": true,
+      "mode": "full",
+      "full_payload_present": true,
+      "files": 274,
+      "bytes": 227738327
+    }
+  ],
+  "totals": {
+    "runs": 22,
+    "files": 3374,
+    "bytes": 1693297674,
+    "scientific_verdicts": {
+      "passed": 14,
+      "failed": 8
+    }
+  }
+}
