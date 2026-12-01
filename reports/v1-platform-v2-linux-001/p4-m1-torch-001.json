@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p4-m1-torch-001",
+  "version": "v1",
+  "code_commit": "395c280a8fccd1a96f7ed7051ebc0b308c2af7a4",
+  "code_tree": "c86407dc92410147f78d1376e37c137e2123d49c",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "All six Linux P4 cases passed. M1 live reads served 6176/6145 distinct pages. The 2880 M1 embedding tiles produced 33 cold pages and a valid 45178484326 ps target. Two region parent reads produced 42655935212 ps. Both F1 batch shapes matched complete native outputs, the delayed batch-one trace replayed independently, and both missing-ticket attempts refused the first selected read.",
+  "manifest": "evidence/v1-platform-v2-linux-001/p4-m1-torch-001/manifest.json",
+  "manifest_sha256": "0a205427c2576e4e6957de4d9d029aede6543451f4ad15e56b350fa236a8df02",
+  "created_utc": "2026-12-01T17:51:56.906501+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
