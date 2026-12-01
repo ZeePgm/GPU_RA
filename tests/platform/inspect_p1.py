@@ -103,9 +103,10 @@ def review(man,out):
     ids=load(ROOT/"patches/platform-v2.identity.json");cat=load(CATALOG)["hook_review_contract"]
     candidate_tree=ids["tree"]
     if man.get("platform_tiles",False):
-        overlay=load(ROOT/"patches/platform-tile.identity.json")
-        check(overlay["base_tree"]==candidate_tree and sha(ROOT/"patches/platform-tile.patch")==overlay["patch_sha256"],"tile overlay drift")
-        candidate_tree=overlay["tree"]
+        for name in ("platform-tile","platform-kernel-names"):
+            overlay=load(ROOT/"patches"/(name+".identity.json"))
+            check(overlay["base_tree"]==candidate_tree and sha(ROOT/"patches"/(name+".patch"))==overlay["patch_sha256"],"overlay drift "+name)
+            candidate_tree=overlay["tree"]
     check(git("write-tree",cwd=llama)==candidate_tree and sha(ROOT/"patches/platform-v2.patch")==ids["patch_sha256"],"patch drift")
     definitions={r["hook_id"]:r for r in cat["hooks"]}
     check(set(definitions)==set(SITES),"reviewed hook set differs")
@@ -117,7 +118,7 @@ def review(man,out):
         delta=run("git","diff","--binary",ids["legacy_tree"],candidate_tree,"--",src,cwd=llama)
         patch=out/(key+".diff");patch.write_bytes(delta)
         upstream=run("git","show",ids["upstream"]+":"+src,cwd=llama)
-        row={"hook_id":key,"base_tree":ids["legacy_tree"],"upstream":ids["upstream"],"candidate_tree":ids["tree"],
+        row={"hook_id":key,"base_tree":ids["legacy_tree"],"upstream":ids["upstream"],"candidate_tree":candidate_tree,
           "actual_source_path":src,"actual_function":fn,"caller":caller,
           "upstream_source_sha256":hashlib.sha256(upstream).hexdigest(),"candidate_source_sha256":sha(llama/src),
           "before_snippet_path_and_sha":excerpt(actual,old,out/(key+".before.txt")),

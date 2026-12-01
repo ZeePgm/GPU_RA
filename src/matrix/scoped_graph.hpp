@@ -4,6 +4,7 @@
 #include "region_session.hpp"
 #include "tile_consumer.hpp"
 #include <chrono>
+#include <iostream>
 
 namespace gpu_ra::llama_adapter {
 using J=core::Json;
@@ -68,8 +69,12 @@ struct ScopedGraph {
         if(controlled) {
             if(!frozen || cursor>=frozen->size()) core::fail("PROFILE_BOUNDARY_MISMATCH",8);
             const auto& r=frozen->at(cursor++);
-            if(r.at("boundary")!=id || r.at("path")!=path || r.at("activity_present")!=(activity.count!=0)) core::fail("PROFILE_BOUNDARY_MISMATCH",8);
-            if(r.at("gpu_path_sha256")!=activity.path_sha256) core::fail("PROFILE_BOUNDARY_MISMATCH",8);
+            if(r.at("boundary")!=id || r.at("path")!=path || r.at("activity_present")!=(activity.count!=0) ||
+               r.at("gpu_path_sha256")!=activity.path_sha256) {
+                std::cerr<<"Frozen graph boundary mismatch at "<<id<<" ("<<path<<"), native="<<r.dump()
+                         <<" observed_records="<<activity.count<<" observed_gpu_path_sha256="<<activity.path_sha256<<'\n';
+                core::fail("PROFILE_BOUNDARY_MISMATCH",8);
+            }
             if(region) region->compute(id);
 #ifdef GPU_RA_TILES_GATED
             if(target) target->compute(id);

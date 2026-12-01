@@ -177,7 +177,7 @@ def environment(man,out,platform_hooks=False):
     check(git("rev-parse","HEAD",cwd=llama)=="b3fa69955ea81c3b60e77e3c1e2224c4a826ffb9","llama upstream")
     required_tree=load(ROOT/"patches/platform-v2.identity.json")["tree"] if platform_hooks else "9f8c77f2096bc1a6fcddf23fde521faadd6025c9"
     if tiles:
-        required_tree=load(ROOT/"patches/platform-tile.identity.json")["tree"]
+        required_tree=load(ROOT/"patches/platform-kernel-names.identity.json")["tree"]
     check(git("write-tree",cwd=llama)==required_tree,"compiled llama tree")
     models={}
     for k in ["M0","M1"]:

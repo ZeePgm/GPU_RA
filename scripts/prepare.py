@@ -37,14 +37,15 @@ def verify(directory, platform_v2=False, tiles=False):
         if platform_v2 and expected != identity["tree"]:
             raise ValueError("Unexpected integrated llama.cpp tree")
         if tiles:
-            overlay = PATCH.with_name("platform-tile.patch")
-            tile = json.loads(PATCH.with_name("platform-tile.identity.json").read_bytes())
-            if not platform_v2 or expected != tile["base_tree"] or hashlib.sha256(overlay.read_bytes()).hexdigest() != tile["patch_sha256"]:
-                raise ValueError("Unexpected serial getrows overlay or prerequisite tree")
-            git(directory, "apply", "--cached", "--whitespace=nowarn", str(overlay), env=index)
-            expected = git(directory, "write-tree", capture=True, env=index).strip()
-            if expected != tile["tree"]:
-                raise ValueError("Unexpected serial getrows source identity")
+            for name in ("platform-tile", "platform-kernel-names"):
+                overlay = PATCH.with_name(name + ".patch")
+                layer = json.loads(PATCH.with_name(name + ".identity.json").read_bytes())
+                if not platform_v2 or expected != layer["base_tree"] or hashlib.sha256(overlay.read_bytes()).hexdigest() != layer["patch_sha256"]:
+                    raise ValueError("Unexpected overlay or prerequisite tree for " + name)
+                git(directory, "apply", "--cached", "--whitespace=nowarn", str(overlay), env=index)
+                expected = git(directory, "write-tree", capture=True, env=index).strip()
+                if expected != layer["tree"]:
+                    raise ValueError("Unexpected patched source identity for " + name)
     if git(directory, "write-tree", capture=True).strip() != expected:
         raise ValueError("The dependency differs from the current project patch. Use a fresh build directory.")
     git(directory, "diff", "--quiet")
@@ -68,6 +69,7 @@ def prepare(destination, repository, platform_v2=False, tiles=False):
             git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH.with_name("platform-v2.patch")))
         if tiles:
             git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH.with_name("platform-tile.patch")))
+            git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH.with_name("platform-kernel-names.patch")))
         verify(tree, platform_v2, tiles)
         os.rename(tree, destination)
 
