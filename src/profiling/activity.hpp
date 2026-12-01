@@ -19,7 +19,7 @@
 
 namespace gpu_ra::profiling {
 using Span=std::pair<std::uint64_t,std::uint64_t>;
-struct ActivityWindow {std::uint64_t count=0,union_ps=0,dropped=0;};
+struct ActivityWindow {std::uint64_t count=0,union_ps=0,dropped=0,kernels=0,copies=0,sets=0;};
 struct ActivityError:std::runtime_error {using std::runtime_error::runtime_error;};
 GPU_RA_ACTIVITY_API std::uint64_t union_ps(std::vector<Span>);
 GPU_RA_ACTIVITY_API void validate_records(std::uint64_t dropped,std::uint32_t expected_device,std::uint32_t expected_context,
@@ -33,6 +33,7 @@ public:
     Collector(const Collector&)=delete;
     Collector& operator=(const Collector&)=delete;
     void begin();
+    void flush_idle();
     ActivityWindow end_after_framework_sync();
     std::uint32_t context_id() const;
 private:

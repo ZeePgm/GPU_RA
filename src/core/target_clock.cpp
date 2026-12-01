@@ -52,24 +52,29 @@ void check_profile(const std::string& expected,const std::string& actual,const s
     if(rows.size()!=boundaries.size()) fail("PROFILE_BOUNDARY_MISMATCH",8);
     for(size_t i=0;i<rows.size();++i) if(rows[i].id!=boundaries[i]) fail("PROFILE_BOUNDARY_MISMATCH",8);
 }
-TargetClock::TargetClock(U64 origin,std::vector<CostRow> rows,std::function<void(U64)> advance):
-    rows_(std::move(rows)),origin_(tick(origin)),now_(origin),advance_(std::move(advance)) {event("INITIALIZATION");}
-void TargetClock::event(const char* type,const std::string& key) {
-    Json e={{"event",type},{"event_seq",std::to_string(events_.size())},{"epoch",std::to_string(epoch_)},{"target_ps",std::to_string(now_)}};
+TargetClock::TargetClock(U64 origin,std::vector<CostRow> rows,std::function<void(U64)> advance,std::shared_ptr<Evidence> evidence,bool retain):
+    rows_(std::move(rows)),origin_(tick(origin)),now_(origin),advance_(std::move(advance)),
+    evidence_(evidence?std::move(evidence):std::make_shared<Evidence>()),retain_events_(retain) {event("INITIALIZATION");}
+void TargetClock::event(const char* type,const std::string& key,const Json& fields) {
+    Json e={{"event",name(event_id(type))},{"event_seq",std::to_string(event_seq_++)},{"epoch",std::to_string(epoch_)},{"target_ps",std::to_string(now_)}};
     if(!key.empty()) e["dependency"]=key;
-    if(tile_) e["tile_occurrence"]=tile_->tile.id;
-    events_.push_back(std::move(e));
+    if(!consumer_.empty()) {e["consumer_occurrence"]=consumer_;e["consumer_ticket"]=std::to_string(consumer_ticket_);}
+    if(tile_) {
+        const auto& t=tile_->tile;e["tile_occurrence"]=t.id;e["storage_id"]=t.storage;e["generation"]=std::to_string(t.generation);
+        e["page"]=std::to_string(t.page);e["offset"]=std::to_string(t.offset);e["active_lanes"]=std::to_string(t.lanes);
+    }
+    e.update(fields);evidence_->append(e);if(retain_events_) events_.push_back(std::move(e));
 }
 void TargetClock::begin(U64 epoch) {
     if(active_ || pending_ || tile_ || (epoch_ && epoch<=epoch_)) fail("TILE_LIFECYCLE_MISMATCH",8);
-    active_=true;epoch_=epoch;ready_.clear();event("EPOCH_BEGIN");
+    active_=true;epoch_=epoch;ready_.clear();ready_parents_.clear();attached_.clear();event("EPOCH_BEGIN");
 }
 void TargetClock::consume(const std::string& name,bool tile) {
     if(!active_ || pending_ || cursor_>=rows_.size() || rows_[cursor_].id!=name || rows_[cursor_].tile!=tile)
         fail("PROFILE_BOUNDARY_MISMATCH",8);
     const auto value=rows_[cursor_].cost;
     const U64 after=tick(add(now_,value));advance_(after);now_=after;compute_=add(compute_,value);++cursor_;
-    event("COMPUTE_CONSUMED",name);
+    event("COMPUTE_CONSUMED",name,{{"cost_ps",std::to_string(value)},{"row_kind",tile?"tile":"window"}});
 }
 void TargetClock::compute(const std::string& name) {
     if(tile_ || (cursor_<rows_.size() && rows_[cursor_].tile && rows_[cursor_].id==name)) fail("TILE_LIFECYCLE_MISMATCH",8);
@@ -82,39 +87,44 @@ void TargetClock::arm(const Tile& tile) {
     tile_=Ticket{tile,tile.storage+"/"+std::to_string(tile.generation)+"/"+std::to_string(tile.page)};
     event("TILE_ARMED");
 }
-void TargetClock::launch() {
+void TargetClock::launch(const std::string& proof) {
     if(!tile_ || tile_->launched) fail("TILE_LIFECYCLE_MISMATCH",8);
-    tile_->launched=true;event("TILE_LAUNCHED");
+    if(proof!="host_api_success" && proof!="verified_active_ticket_device_trigger") fail("TILE_LIFECYCLE_MISMATCH",8);
+    tile_->launched=true;event("TILE_LAUNCHED",{},{{"launch_proof_kind",proof}});
 }
 bool TargetClock::ready(const std::string& key) const {return ready_.count(key)!=0;}
-void TargetClock::trigger(const std::string& key,U64 offered) {
+void TargetClock::trigger(const std::string& key,U64 offered,const Json& descriptor) {
     if(!tile_ || tile_->key!=key || tile_->triggered || ready(key)) fail("UNEXPECTED_PTX_REQUEST",6);
     if(offered!=now_) fail("TARGET_ARRIVAL_MISMATCH",8);
     // The device miss itself proves successful submission when the host API has yet to return.
-    if(!tile_->launched) launch();
-    tile_->triggered=true;event("PTX_PAGE_TRIGGERED",key);offer(key,offered);
+    if(!tile_->launched) launch("verified_active_ticket_device_trigger");
+    tile_->triggered=true;event("PTX_PAGE_TRIGGERED",key,descriptor);offer(key,offered,descriptor);
 }
-void TargetClock::offer(const std::string& key,U64 offered) {
+void TargetClock::offer(const std::string& key,U64 offered,const Json& descriptor) {
     if(!active_ || pending_ || ready(key) || (tile_ && (!tile_->triggered || tile_->key!=key))) fail("UNEXPECTED_PTX_REQUEST",6);
     if(offered!=now_) fail("TARGET_ARRIVAL_MISMATCH",8);
-    pending_=Parent{key,offered};event("READ_SUBMITTED",key);
+    pending_=Parent{key,offered};auto fields=descriptor;fields["offered_ps"]=std::to_string(offered);
+    fields["parent_id"]=std::to_string(parents_+1);event("READ_SUBMITTED",key,fields);
 }
 void TargetClock::completion(U64 actual,U64 recorded,U64 backend_frontier) {
     if(!pending_ || pending_->complete) fail("DUPLICATE_COMPLETION",6);
     if(actual<pending_->offered) fail("TARGET_TICK_REGRESSION",8);
     if(recorded!=actual) fail("COMPLETION_TICK_MISMATCH",8);
     if(backend_frontier!=actual) fail("TARGET_FRONTIER_OVERRUN",8);
-    wait_=add(wait_,actual-now_);now_=tick(actual);pending_->complete=true;++parents_;event("READ_COMPLETED",pending_->key);
+    wait_=add(wait_,actual-now_);now_=tick(actual);pending_->complete=true;++parents_;
+    event("READ_COMPLETED",pending_->key,{{"parent_id",std::to_string(parents_)},{"completed_ps",std::to_string(actual)},{"status","success"}});
 }
 void TargetClock::publish(const std::string& key) {
     if(!pending_ || !pending_->complete || pending_->key!=key) fail("PTX_READY_PUBLISHED_EARLY",8);
-    ready_.insert(key);pending_.reset();event("READY_PUBLISHED",key);
+    ready_.insert(key);ready_parents_[key]=parents_;pending_.reset();
+    event("READY_PUBLISHED",key,{{"parent_id",std::to_string(parents_)},{"publication_kind",tile_?"gpu_page_ready":"region_host_ready"}});
 }
 void TargetClock::dependency(const std::string& key,U64 epoch) {
     if(!ready(key) || epoch!=epoch_ || (tile_ && (tile_->key!=key || !tile_->launched || tile_->attached)))
         fail("PTX_TARGET_DEPENDENCY_MISMATCH",8);
     if(tile_) {tile_->attached=true;if(!tile_->triggered) ++reuses_;}
-    event("READY_DEPENDENCY",key);
+    const bool cold=attached_.insert(key).second;
+    event("READY_DEPENDENCY",key,{{"parent_id",std::to_string(ready_parents_.at(key))},{"dependency_kind",cold?"cold":"same_epoch_reuse"}});
 }
 void TargetClock::done(const std::string& row) {
     if(!tile_ || !tile_->launched) fail("TILE_LIFECYCLE_MISMATCH",8);
@@ -124,8 +134,21 @@ void TargetClock::done(const std::string& row) {
 }
 void TargetClock::end() {
     if(pending_) fail("PENDING_REQUESTS_REMAIN",6);
-    if(!active_ || tile_) fail("TILE_LIFECYCLE_MISMATCH",8);
+    if(!active_ || tile_ || consumer_ticket_) fail("TILE_LIFECYCLE_MISMATCH",8);
     event("EPOCH_END");active_=false;
+}
+void TargetClock::before_consumer(const std::string& id,U64 ticket) {
+    if(!active_ || consumer_ticket_ || !ticket || id.empty()) fail("TILE_LIFECYCLE_MISMATCH",8);
+    consumer_=id;consumer_ticket_=ticket;event("CONSUMER_ADMITTED");
+}
+void TargetClock::after_consumer(U64 ticket) {
+    if(!ticket || consumer_ticket_!=ticket || tile_ || pending_) fail("TILE_LIFECYCLE_MISMATCH",8);
+    event("CONSUMER_COMPLETED");consumer_.clear();consumer_ticket_=0;
+}
+void TargetClock::run_end(U64 terminal) {
+    if(finished_ || terminal<now_) fail("TARGET_FRONTIER_OVERRUN",8);
+    auto final=result(true);event("RUN_END",{},{{"target_end_ps",std::to_string(now_)},{"terminal_tick_ps",std::to_string(terminal)}});
+    evidence_->finish(final);finished_=true;
 }
 Json TargetClock::result(bool final) const {
     if(final && (pending_ || tile_ || active_ || cursor_!=rows_.size())) fail("PROFILE_BOUNDARY_MISMATCH",8);

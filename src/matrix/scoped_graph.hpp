@@ -129,11 +129,17 @@ struct ScopedGraph {
                 seen.insert(id);
             }
             if(region && !ids.empty()) region_ticket=region->admit(std::to_string(step+1)+"/"+std::to_string(ordinal)+"/"+node_name,ids);
+#ifdef GPU_RA_TILES_GATED
+            if(target && selected_getrows) target->consumer(std::to_string(step+1)+"/"+std::to_string(ordinal)+"/"+node_name,true);
+#endif
             open();
         }else {
             if(selected_getrows && !audit_only && !entered) core::fail("MISSING_SERVICE_EVIDENCE",6);
             close(selected_getrows && !audit_only?"getrows-suffix":"node",node_name);
             if(region_ticket) {region->complete(region_ticket);region_ticket=0;}
+#ifdef GPU_RA_TILES_GATED
+            if(target && selected_getrows) target->consumer("",false);
+#endif
             open();
         }
         return true;

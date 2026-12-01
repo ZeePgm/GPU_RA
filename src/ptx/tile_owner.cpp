@@ -51,6 +51,8 @@ struct TileOwner::Impl {
     std::unique_ptr<core::TargetClock> clock;
     const U64 address,bytes,logical,site,hold;
     std::string storage,key,mutation;
+    std::map<std::string,std::set<std::string>> served;
+    U64 consumer_ticket=0;
     U64 ordinal=0,epoch=0,parents=0,writes=0,reads=0,peak_events=0,peak_rounds=0,max_interval=0;
     U64 origin=0,completed_tiles=0,expected_lanes=0,actual_lanes=0,successful_events=0,not_ready=0;
     bool active=false,launched=false;
@@ -93,7 +95,10 @@ struct TileOwner::Impl {
             core::fail("UNEXPECTED_PTX_REQUEST",6);
         const U64 offered=clock->now();
         if(mutation=="unexpected_request") clock->trigger(key+"/foreign",offered);
-        clock->trigger(key,offered);launched=true;
+        const U64 page_offset=core::multiply(gate->page,4096),global=core::add(logical,page_offset);
+        clock->trigger(key,offered,{{"logical",std::to_string(global)},{"valid_bytes",std::to_string(std::min<U64>(4096,bytes-page_offset))},
+            {"service_bytes","4096"},{"source_site",std::to_string(site)}});launched=true;
+        if(!served[std::to_string(epoch)].insert(key).second) core::fail("DUPLICATE_COMPLETION",6);
         if(mutation=="early_ready") clock->publish(key);
         const auto r=backend->target_read(++parents,offered,core::add(logical,core::multiply(gate->page,4096)),4096);
         if(r.begin_ps!=offered || r.status!=hbflab::Status::Ok) core::fail("TARGET_ARRIVAL_MISMATCH",8);
@@ -102,7 +107,7 @@ struct TileOwner::Impl {
             const auto start=Steady::now(),deadline=start+nanoseconds(hold);
             bool observed=false;
             while(Steady::now()<deadline) {
-                if(probe && !observed && event_recorded.load(std::memory_order_acquire)) {
+                if(event && !observed && event_recorded.load(std::memory_order_acquire)) {
                     const auto query=cudaEventQuery(event);
                     if(query==cudaErrorNotReady) observed=true;else checked(query);
                 }
@@ -114,11 +119,11 @@ struct TileOwner::Impl {
         }
         clock->publish(key);publish();
     }
-    void initialize(page_service::PlatformConfig cfg,std::vector<core::CostRow> rows,const std::filesystem::path& evidence) {
+    void initialize(page_service::PlatformConfig cfg,std::vector<core::CostRow> rows,const std::filesystem::path& evidence,core::TraceOptions trace) {
         if(!address || !bytes || (hold && hold!=20000000)) core::fail("UNSUPPORTED_PTX_TARGET_EXECUTION",3);
         checked(cudaHostAlloc(&gate,sizeof(*gate),cudaHostAllocMapped));*gate={};
         void* device=nullptr;checked(cudaHostGetDevicePointer(&device,gate,0));
-        if(probe) checked(cudaEventCreateWithFlags(&event,cudaEventDisableTiming));
+        if(probe || hold) checked(cudaEventCreateWithFlags(&event,cudaEventDisableTiming));
         checked(gpu_ra_set_target_tile(device));bound=true;
         worker=std::thread([this]{loop();});
         call([&] {
@@ -143,7 +148,14 @@ struct TileOwner::Impl {
             const auto f=backend->target_frontier();origin=f.tick;
             initial={{"causal_continuation",f.causal_continuation},{"host_drained",f.host_drained},{"device_drained",f.device_drained},
                 {"next_event_ps",f.next_event?Json(std::to_string(*f.next_event)):Json(nullptr)}};
-            clock=std::make_unique<core::TargetClock>(origin,std::move(rows),[this](U64 t){backend->advance_target_compute_to(t);});
+            trace.header.update(Json{{"clock","ptx_serial_tile_target_v1"},{"origin_ps",std::to_string(origin)},{"origin_backend",initial},
+                {"storage",storage},{"logical",std::to_string(logical)},{"valid",std::to_string(bytes)},{"source_site",std::to_string(site)},
+                {"media",{{"pages_per_block",std::to_string(cfg.pages_per_block)},{"blocks_per_bank",std::to_string(cfg.blocks_per_bank)},
+                           {"max_events",std::to_string(cfg.max_events)}}}});
+            trace.header["costs"]=Json::array();
+            for(const auto& r:rows) trace.header["costs"].push_back({{"boundary",r.id},{"cost_ps",std::to_string(r.cost)},{"tile",r.tile}});
+            clock=std::make_unique<core::TargetClock>(origin,std::move(rows),[this](U64 t){backend->advance_target_compute_to(t);},
+                std::make_shared<core::Evidence>(std::move(trace)),false);
         });
     }
     ~Impl() {
@@ -156,11 +168,14 @@ struct TileOwner::Impl {
     }
 };
 TileOwner::TileOwner(const void* b,U64 n,U64 logical,std::string id,page_service::PlatformConfig cfg,
-                     std::vector<core::CostRow> rows,U64 site,U64 hold,bool probe,std::filesystem::path evidence):
-    s_(std::make_unique<Impl>(b,n,logical,std::move(id),site,hold,probe)) {s_->initialize(cfg,std::move(rows),evidence);}
+                     std::vector<core::CostRow> rows,U64 site,U64 hold,bool probe,std::filesystem::path evidence,core::TraceOptions trace):
+    s_(std::make_unique<Impl>(b,n,logical,std::move(id),site,hold,probe)) {s_->initialize(cfg,std::move(rows),evidence,std::move(trace));}
 TileOwner::~TileOwner()=default;
 void TileOwner::begin(U64 e){auto& s=*s_;s.call([&]{s.clock->begin(e);s.epoch=e;});}
 void TileOwner::compute(const std::string& row){auto& s=*s_;s.call([&]{s.clock->compute(row);});}
+void TileOwner::consumer(const std::string& occurrence,bool begin){
+    auto& s=*s_;s.call([&]{if(begin) s.clock->before_consumer(occurrence,++s.consumer_ticket);else s.clock->after_consumer(s.consumer_ticket);});
+}
 void TileOwner::arm(const core::Tile& planned) {
     auto& s=*s_;s.call([&] {
         if(s.active) core::fail("UNSUPPORTED_PTX_TARGET_EXECUTION",3);
@@ -177,11 +192,11 @@ void TileOwner::arm(const core::Tile& planned) {
 }
 void TileOwner::submitted(void* stream) {
     auto& s=*s_;
-    if(s.probe) {checked(cudaEventRecord(s.event,static_cast<cudaStream_t>(stream)));s.event_recorded.store(true,std::memory_order_release);}
+    if(s.event) {checked(cudaEventRecord(s.event,static_cast<cudaStream_t>(stream)));s.event_recorded.store(true,std::memory_order_release);}
 }
 void TileOwner::done(const std::string& row) {
     auto& s=*s_;
-    if(s.probe) checked(cudaEventQuery(s.event));
+    if(s.event) checked(cudaEventQuery(s.event));
     s.call([&] {
         if(acquire(&s.gate->fault)==2) core::fail("PTX_DEPENDENCY_PROBE_INCOMPLETE",9);
         if(acquire(&s.gate->fault)) core::fail("TILE_PLAN_MISMATCH",8);
@@ -190,7 +205,7 @@ void TileOwner::done(const std::string& row) {
         if(s.gate->actual_loads!=s.gate->lanes) core::fail("TILE_PLAN_MISMATCH",8);
         s.actual_lanes=core::add(s.actual_lanes,s.gate->actual_loads);
         s.clock->dependency(s.key,s.epoch);s.clock->done(row);s.active=false;++s.completed_tiles;
-        if(s.probe) ++s.successful_events;
+        if(s.event) ++s.successful_events;
     });
 }
 void TileOwner::end(){auto& s=*s_;s.call([&]{s.clock->end();});}
@@ -204,9 +219,11 @@ core::Json TileOwner::fault_state() const {
 core::Json TileOwner::finish(){
     auto& s=*s_;core::Json out;s.call([&] {
         auto result=s.clock->result(true);s.backend->finish_target();
+        s.clock->run_end(s.backend->now_ps());
         if(s.reads!=s.parents || s.actual_lanes!=s.expected_lanes) core::fail("MISSING_SERVICE_EVIDENCE",6);
-        if(s.probe && s.hold && (!s.not_ready || s.successful_events!=s.completed_tiles)) core::fail("PTX_DEPENDENCY_PROBE_INCOMPLETE",9);
-        out={{"target",result},{"events",s.clock->events()},{"semantic_sha256",core::hash(s.clock->events())},{"holds",s.holds},
+        if(s.hold && (!s.not_ready || s.successful_events!=s.completed_tiles)) core::fail("PTX_DEPENDENCY_PROBE_INCOMPLETE",9);
+        out={{"target",result},{"hashes",s.clock->hashes()},{"semantic_sha256",s.clock->hashes().at("target_semantic_hash")},{"holds",s.holds},
+             {"served_pages_by_epoch",s.served},
              {"tiles",std::to_string(s.completed_tiles)},{"actual_source_loads",std::to_string(s.actual_lanes)},
              {"event_not_ready",std::to_string(s.not_ready)},{"events_complete",std::to_string(s.successful_events)},
              {"origin_ps",std::to_string(s.origin)},{"terminal_tick_ps",std::to_string(s.backend->now_ps())},

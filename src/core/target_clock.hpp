@@ -1,5 +1,6 @@
 #pragma once
 #include "storage.hpp"
+#include "evidence.hpp"
 #include <functional>
 #include <optional>
 
@@ -18,33 +19,43 @@ void check_profile(const std::string& expected,const std::string& actual,const s
                    const std::vector<std::string>& boundaries);
 class TargetClock {
 public:
-    TargetClock(U64 origin,std::vector<CostRow>,std::function<void(U64)> advance);
+    TargetClock(U64 origin,std::vector<CostRow>,std::function<void(U64)> advance,std::shared_ptr<Evidence> evidence={},bool retain=true);
     U64 now() const {return now_;}
     void begin(U64 epoch);
     void compute(const std::string& row);
     void arm(const Tile&);
-    void launch();
-    void trigger(const std::string& key,U64 offered);
+    void launch(const std::string& proof="host_api_success");
+    void trigger(const std::string& key,U64 offered,const Json& descriptor=Json::object());
     bool ready(const std::string& key) const;
-    void offer(const std::string& key,U64 offered);
+    void offer(const std::string& key,U64 offered,const Json& descriptor=Json::object());
     void completion(U64 actual,U64 recorded,U64 backend_frontier);
     void publish(const std::string& key);
     void dependency(const std::string& key,U64 epoch);
     void done(const std::string& row);
     void end();
+    void before_consumer(const std::string& id,U64 ticket);
+    void after_consumer(U64 ticket);
+    void run_end(U64 terminal);
+    Json hashes() const {return evidence_->summary();}
     Json result(bool final) const;
     const Json& events() const {return events_;}
 private:
     struct Ticket {Tile tile;std::string key;bool launched=false,triggered=false,attached=false;};
     struct Parent {std::string key;U64 offered;bool complete=false;};
     void consume(const std::string& row,bool tile);
-    void event(const char* type,const std::string& key={});
+    void event(const char* type,const std::string& key={},const Json& fields=Json::object());
     std::vector<CostRow> rows_;size_t cursor_=0;
     U64 origin_,now_,epoch_=0,compute_=0,wait_=0,parents_=0,reuses_=0;
     std::function<void(U64)> advance_;
     bool active_=false;
     std::optional<Ticket> tile_;std::optional<Parent> pending_;
     std::set<std::string> ready_;
+    std::map<std::string,U64> ready_parents_;
+    std::set<std::string> attached_;
+    std::string consumer_;
+    U64 consumer_ticket_=0,event_seq_=0;
+    std::shared_ptr<Evidence> evidence_;
+    bool retain_events_,finished_=false;
     Json events_=Json::array();
 };
 }

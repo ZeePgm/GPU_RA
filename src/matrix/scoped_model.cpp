@@ -159,6 +159,15 @@ J execute(const std::string& action,const Flags& f) {
     }
     const auto profile=profiling::acquire_profile(needs.at("identity"),f.path("--compute-table"),{},{});
     auto costs=cost_rows(profile.at("rows"));const U hold=core::number(f.get("--host-hold-ns","0"));
+    core::TraceOptions trace;
+    trace.run=std::getenv("GPU_RA_RUN_ID")?std::getenv("GPU_RA_RUN_ID"):"local";
+    trace.header={{"compute_compatibility_hash",needs.at("compatibility_sha256")},{"compute_table_sha256",needs.at("table_sha256")},
+        {"native_witness",needs.at("numerical_reference")},{"logical_inventory_hash",inv.at("logical_inventory_hash")},
+        {"model_sha256",d.at("model").at("sha256")},{"scope",d.at("scope")},{"tile_plan",needs.at("tile_plan")}};
+    if(args.mode=="record") {
+        if(f.get("--trace-scope","")!="target" || !f.has("--trace-dir")) core::fail("NONCANONICAL_OR_INVALID_FIELD",2);
+        trace.directory=f.path("--trace-dir");
+    }else if(f.has("--trace-dir") || f.has("--trace-scope")) core::fail("NONCANONICAL_OR_INVALID_FIELD",2);
     std::unique_ptr<core::RegionSession> region;
     TileOwner* target=nullptr;
 #ifdef GPU_RA_TILES_GATED
@@ -166,11 +175,11 @@ J execute(const std::string& action,const Flags& f) {
     if(tile) {
         const auto cfg=read(media);page_service::PlatformConfig c{cfg.at("pages_per_block"),cfg.at("blocks_per_bank"),cfg.at("max_events_per_batch")};
         const auto& s=m.weights->inventory->inventory.storages().at(*m.weights->selected.begin());
-        gated=std::make_unique<TileOwner>(reinterpret_cast<const void*>(s.address),s.valid,s.logical,s.id,c,std::move(costs),pair.site,hold,false,out);
+        gated=std::make_unique<TileOwner>(reinterpret_cast<const void*>(s.address),s.valid,s.logical,s.id,c,std::move(costs),pair.site,hold,false,out,trace);
         target=gated.get();
     }
 #endif
-    if(!tile) region=std::make_unique<core::RegionSession>(media,bindings(*m.weights),std::move(costs),hold);
+    if(!tile) region=std::make_unique<core::RegionSession>(media,bindings(*m.weights),std::move(costs),hold,trace);
     start_collector();
     ScopedGraph graph(m,tile,false,true,collector.get(),&profile.at("rows"),region.get(),target);
     const auto actual=graph.run(args,true);
@@ -193,10 +202,7 @@ J execute(const std::string& action,const Flags& f) {
                 ++ntiles;
             }
         }
-        for(const auto& e:measured.at("events")) if(e.at("event")=="PTX_PAGE_TRIGGERED") {
-            if(!actual_pages[e.at("epoch").get<std::string>()].insert(e.at("dependency").get<std::string>()).second)
-                core::fail("DUPLICATE_COMPLETION",6);
-        }
+        actual_pages=measured.at("served_pages_by_epoch").get<decltype(actual_pages)>();
         if(actual_pages!=expected_pages || core::number(measured.at("tiles"))!=ntiles) core::fail("MISSING_SERVICE_EVIDENCE",6);
         auto& t=measured["target"];t.update(J{{"valid",true},{"target_gpu_media_time_ps",t.at("elapsed_ps")},
             {"compute_activity_ps",t.at("compute_ps")},{"target_native_reference_ps",t.at("compute_ps")},{"target_media_effect_ps",t.at("exposed_media_wait_ps")},

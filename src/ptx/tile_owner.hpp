@@ -8,10 +8,11 @@ class TileOwner {
 public:
     using U64=core::U64;
     TileOwner(const void* vram,U64 valid,U64 logical,std::string storage,page_service::PlatformConfig,
-              std::vector<core::CostRow> rows,U64 source_site,U64 hold_ns,bool probe,std::filesystem::path evidence={});
+              std::vector<core::CostRow> rows,U64 source_site,U64 hold_ns,bool probe,std::filesystem::path evidence={},core::TraceOptions trace={});
     ~TileOwner();
     void begin(U64 epoch);
     void compute(const std::string& boundary);
+    void consumer(const std::string& occurrence,bool begin);
     void arm(const core::Tile& planned);
     void submitted(void* stream);
     void done(const std::string& row);

@@ -11,6 +11,7 @@ extern "C" {
 #include <fstream>
 #include <limits>
 #include <mutex>
+#include <cstdio>
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -79,6 +80,7 @@ struct Collector::Impl {
     std::vector<Span> spans;
     std::string failure;
     U64 begin_timestamp=0;
+    std::array<U64,3> counts{};
     std::uint32_t device,context=0;
     unsigned enabled=0;
     bool listening=false;
@@ -115,7 +117,12 @@ struct Collector::Impl {
     template<class Record>void collect(const CUpti_Activity* raw) {
         const auto* rec=reinterpret_cast<const Record*>(raw);
         validate_records(0,device,context,rec->deviceId,rec->contextId);
-        if(rec->start<begin_timestamp || rec->end<=rec->start) error("PROFILE_INVALID_INTERVAL");
+        if(rec->start<begin_timestamp || rec->end<=rec->start) {
+            std::fprintf(stderr,"CUPTI interval rejected kind=%u correlation=%u begin_ns=%llu start_ns=%llu end_ns=%llu\n",
+                static_cast<unsigned>(raw->kind),rec->correlationId,static_cast<unsigned long long>(begin_timestamp),
+                static_cast<unsigned long long>(rec->start),static_cast<unsigned long long>(rec->end));
+            error("PROFILE_INVALID_INTERVAL");
+        }
         spans.emplace_back(U64(rec->start),U64(rec->end));
     }
     static void CUPTIAPI complete(CUcontext ctx,std::uint32_t stream,std::uint8_t* buffer,size_t,size_t valid) noexcept {
@@ -126,9 +133,9 @@ struct Collector::Impl {
                 CUpti_Activity* r=nullptr;CUptiResult rc;
                 while((rc=s->next(buffer,valid,&r))==CUPTI_SUCCESS) {
                     if(!s->listening) continue;
-                    if(r->kind==kinds[0]) s->collect<KernelRecord>(r);
-                    else if(r->kind==kinds[1]) s->collect<CUpti_ActivityMemcpy6>(r);
-                    else if(r->kind==kinds[2]) s->collect<CUpti_ActivityMemset4>(r);
+                    if(r->kind==kinds[0]) {s->collect<KernelRecord>(r);++s->counts[0];}
+                    else if(r->kind==kinds[1]) {s->collect<CUpti_ActivityMemcpy6>(r);++s->counts[1];}
+                    else if(r->kind==kinds[2]) {s->collect<CUpti_ActivityMemset4>(r);++s->counts[2];}
                 }
                 if(rc!=CUPTI_ERROR_MAX_LIMIT_REACHED) error("CUPTI_RECORD_DECODE_FAILED");
                 size_t n=0;ok(s->dropped(ctx,stream,&n));validate_records(n,s->device,s->context,s->device,s->context);
@@ -142,19 +149,22 @@ Collector::Collector(const std::filesystem::path& p,const std::string& sha,unsig
     impl_(std::make_unique<Impl>(p,sha,api,dev,ctx)) {}
 Collector::~Collector()=default;
 std::uint32_t Collector::context_id() const {return impl_->context;}
-void Collector::begin() {
+void Collector::flush_idle() {
     auto& s=*impl_;
     {std::lock_guard<std::mutex> guard(s.mutex);if(s.listening) error("PROFILE_WINDOW_OVERLAP");}
     // Account for records generated between two framework windows while the listener is closed.
     ok(s.flush(0));
     std::lock_guard<std::mutex> guard(s.mutex);if(s.listening) error("PROFILE_WINDOW_OVERLAP");
     if(!s.failure.empty()) throw ActivityError(s.failure);
-    s.spans.clear();ok(s.timestamp(&s.begin_timestamp));s.listening=true;
+}
+void Collector::begin() {
+    flush_idle();auto& s=*impl_;std::lock_guard<std::mutex> guard(s.mutex);
+    s.spans.clear();s.counts={};ok(s.timestamp(&s.begin_timestamp));s.listening=true;
 }
 ActivityWindow Collector::end_after_framework_sync() {
     auto& s=*impl_;ok(s.flush(0));
     std::lock_guard<std::mutex> guard(s.mutex);if(!s.listening) error("PROFILE_WINDOW_OVERLAP");s.listening=false;
     if(!s.failure.empty()) throw ActivityError(s.failure);
-    return {s.spans.size(),union_ps(s.spans),0};
+    return {s.spans.size(),union_ps(s.spans),0,s.counts[0],s.counts[1],s.counts[2]};
 }
 }
