@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "kind": "completed-trace-retention",
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p3-release-003",
+  "status": "completed",
+  "completed_utc": "2026-12-02T03:25:50.209307+00:00",
+  "plan_sha256": "8c36835c74859435b5c363b9369a4fc1a4f59f5bc100d7cf4322918b3db8a490",
+  "plan_commit": "1c47d159cd218b59f14d95c3fcea1c81dc9ce807",
+  "cleanup_code_commit": "76e67df6b69e74578af72065dde6f54ea6b9d9c9",
+  "cleanup_tool_sha256": {
+    "retention.py": "2a7f8845ea0050bd9282b72a7753e769f5ba79625cc633a3f68cdc3051838f36",
+    "experiment.py": "cc274431730c97d0a36a606d4ab3b6a29ee27c7ed6edfd2c74ff1c157f9fbc54",
+    "data_paths.py": "bdaf0aabd2b17cfb9564c67607b5c49eca78fccf900ed10157b5c549ab1b4f82"
+  },
+  "removed_files": 3,
+  "removed_bytes": 53541334,
+  "retained_files": 344,
+  "retained_bytes": 117412435,
+  "retained_inventory_sha256": "fe0a5d5213d5639911b1220b538f49710b4744d747e9757f5c68cae469b94e69",
+  "full_payload_present": false,
+  "full_raw_trace_recheck_available": false,
+  "original_manifest_unchanged": true
+}
