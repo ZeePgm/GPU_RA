@@ -116,6 +116,7 @@ Inventory::Inventory(std::string model,std::vector<View> views):model_(std::move
             s.valid=v.root_bytes; s.address=v.device_base; s.generation=v.generation; storages_.push_back(std::move(s));
         }
         auto& s=storages_.at(it->second);
+        if(!s.views.empty() && s.views.front().loaded_origin!=v.loaded_origin) fail("UNKNOWN_ALIAS_OVERLAP",3);
         if(!v.root_key.empty() && v.root_key!=s.key) fail("UNKNOWN_ALIAS_OVERLAP",3);
         s.views.push_back(std::move(v));
     }
@@ -125,7 +126,19 @@ Inventory::Inventory(std::string model,std::vector<View> views):model_(std::move
     for(auto& s:storages_) {
         if(!keys.insert(s.key).second) fail("UNKNOWN_ALIAS_OVERLAP",3);
         s.logical=base; s.reserved=align(s.valid,32768); base=add(base,s.reserved);
-        s.id=hash({{"canonical_key",s.key},{"layout","source_weight_bytes_v1"},{"model_sha256",model_},
+        const auto& origin=s.views.front().loaded_origin;
+        if(!origin.is_null()){
+            if(origin.at("logical_key")!=s.key || origin.at("checkpoint_identity")!=model_ ||
+               number(origin.at("valid_bytes"))!=s.valid) fail("INVALID_LOADED_ORIGIN",2);
+            auto kind=origin.at("layout");
+            if(kind=="loaded_weight_bytes_v1"){
+                const auto sha=origin.at("runtime_content_sha256").get<std::string>();
+                if(sha.size()!=64 || sha.find_first_not_of("0123456789abcdef")!=std::string::npos ||
+                   origin.at("tensor_key").get<std::string>().empty() || origin.at("transform_id").get<std::string>().empty() ||
+                   !origin.contains("runtime_dtype") || !origin.contains("checkpoint_dtype")) fail("INVALID_LOADED_ORIGIN",2);
+            }else if(kind!="loaded_allocation_metadata_v1") fail("INVALID_LOADED_ORIGIN",2);
+            s.id=hash(origin);
+        }else s.id=hash({{"canonical_key",s.key},{"layout","source_weight_bytes_v1"},{"model_sha256",model_},
                    {"source_offset",std::to_string(s.file_base)},{"valid_bytes",std::to_string(s.valid)}});
     }
     for(size_t i=0;i<storages_.size();++i) for(size_t j=0;j<i;++j) {
@@ -144,6 +157,7 @@ Json Inventory::describe(bool bindings) const {
         for(const auto& v:s.views) views.push_back({{"tensor_id",v.name},{"name",v.name},{"storage_id",s.id},
             {"offset",std::to_string(v.offset)},{"extent",std::to_string(v.extent)},{"dtype",v.dtype},
             {"shape",strings(v.shape)},{"strides_bytes",strings(v.strides)},{"contiguous",v.contiguous}});
+        if(!root.loaded_origin.is_null()) logical.back()["origin"]=root.loaded_origin;
         if(bindings) bound.push_back({{"storage_id",s.id},{"binding_id",s.id+"@"+std::to_string(s.address)},
             {"generation",std::to_string(s.generation)},{"device",std::to_string(root.device)},{"device_base",std::to_string(s.address)},
             {"valid_extent",std::to_string(s.valid)},{"provenance","loaded framework tensor and CUDA pointer attributes"}});
@@ -151,6 +165,8 @@ Json Inventory::describe(bool bindings) const {
     Json layout={{"layout","stable_weight_storage_32k_v1"},{"model_sha256",model_},{"storages",logical}};
     Json result={{"schema","gpu_ra.inventory.v1"},{"model_sha256",model_},{"logical_inventory_hash",hash(layout)},{"logical",layout},{"views",views},
                  {"adapter_inventory_hash",hash({{"logical_inventory_hash",hash(layout)},{"views",views}})}};
+    if(std::any_of(storages_.begin(),storages_.end(),[](const auto& s){return !s.views.front().loaded_origin.is_null();}))
+        result["schema"]="gpu_ra.inventory.v2";
     if(bindings) result["bindings"]=bound;
     return result;
 }

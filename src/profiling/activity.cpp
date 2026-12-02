@@ -88,6 +88,8 @@ struct Collector::Impl {
     CUpti_SubscriberHandle subscriber=nullptr;
     std::mutex mutex;
     std::vector<Span> spans;
+    std::vector<ActivityDetail> detail;
+    bool keep_detail=false;
     std::string failure;
     U64 begin_timestamp=0;
     std::array<U64,3> counts{};
@@ -154,6 +156,18 @@ struct Collector::Impl {
             error(!entered.count(rec->correlationId)?"PROFILE_ACTIVITY_WINDOW_MISMATCH":"PROFILE_INVALID_INTERVAL");
         }
         spans.emplace_back(U64(rec->start),U64(rec->end));
+        if(keep_detail) {
+            if(detail.size()>=100000) error("PROFILE_ACTIVITY_AUDIT_LIMIT");
+            ActivityDetail d{rec->correlationId,rec->deviceId,rec->contextId,rec->streamId,
+                             U64(rec->start),U64(rec->end),raw->kind==kinds[0]?"kernel":raw->kind==kinds[1]?"memcpy":"memset",{}};
+            if(raw->kind==kinds[0]) {
+                auto k=reinterpret_cast<const KernelRecord*>(raw);
+                d.name=k->name?k->name:"";
+                d.grid[0]=k->gridX;d.grid[1]=k->gridY;d.grid[2]=k->gridZ;
+                d.block[0]=k->blockX;d.block[1]=k->blockY;d.block[2]=k->blockZ;
+            }
+            detail.push_back(std::move(d));
+        }
     }
     static void CUPTIAPI complete(CUcontext ctx,std::uint32_t stream,std::uint8_t* buffer,size_t,size_t valid) noexcept {
         auto* s=current.load();
@@ -196,7 +210,17 @@ void Collector::flush_idle() {
 }
 void Collector::begin() {
     flush_idle();auto& s=*impl_;std::lock_guard<std::mutex> guard(s.mutex);
-    s.spans.clear();s.paths.clear();s.entered.clear();s.counts={};ok(s.timestamp(&s.begin_timestamp));s.listening=true;
+    s.spans.clear();s.paths.clear();s.detail.clear();s.entered.clear();s.counts={};ok(s.timestamp(&s.begin_timestamp));s.listening=true;
+}
+void Collector::enable_details(bool enabled) {
+    auto& s=*impl_;std::lock_guard<std::mutex> guard(s.mutex);
+    if(s.listening) error("PROFILE_WINDOW_OVERLAP");
+    s.keep_detail=enabled;
+}
+std::vector<ActivityDetail> Collector::details() const {
+    auto& s=*impl_;std::lock_guard<std::mutex> guard(s.mutex);
+    if(s.listening) error("PROFILE_WINDOW_OVERLAP");
+    return s.detail;
 }
 ActivityWindow Collector::end_after_framework_sync() {
     auto& s=*impl_;ok(s.flush(0));

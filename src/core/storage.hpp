@@ -31,6 +31,7 @@ struct View {
     std::vector<U64> shape, strides;
     bool contiguous=true, readonly=true;
     int device=0;
+    Json loaded_origin=nullptr;
 };
 struct Storage {
     std::string key, id;
