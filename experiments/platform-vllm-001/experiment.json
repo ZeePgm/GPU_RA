@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "title": "vLLM Linux SM89 platform acceptance r1",
+  "purpose": "Validate the real vLLM embedding, EventLab completion, numerical witnesses and public replay",
+  "version": "platform",
+  "base_ref": "feat/Platform",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "branch": "codex/exp-platform-vllm-001",
+  "source_prefix": ".",
+  "created_utc": "2026-12-02T14:09:30.378108+00:00",
+  "baseline_manifests": [
+    {
+      "path": "provenance/project-layout-manifest.json",
+      "bytes": 929724,
+      "sha256": "d9a3d099f8e4b503535b648e982217dc8ab502ed97bc0063da86d00eb40819e0"
+    },
+    {
+      "path": "DATASETS.json",
+      "bytes": 44644,
+      "sha256": "a8bdbb8e000c7611d0e11919579536636185858d80084c0bada6419df2224985"
+    }
+  ]
+}

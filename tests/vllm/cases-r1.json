@@ -1,0 +1,1291 @@
+{
+  "schema": "gpu_ra.vllm_acceptance_catalog.proposed.v1",
+  "revision": "vllm-r1",
+  "language": "zh-CN",
+  "status": "PROPOSED_NOT_IMPLEMENTED",
+  "intended_use": "拟议的新 vLLM runner 输入；本文件不被现有 scripts/verify-platform.ps1 原样接受，不表示这些命令或能力已经实现。",
+  "current_revision_activity": {
+    "source_code_changes": "0",
+    "new_gpu_runs": "0",
+    "scope": "本次计划文件编制；历史分支实现和历史实验不计入这两个数值。"
+  },
+  "baseline": {
+    "repository": "ZeePgm/GPU_RA",
+    "branch": "feat/Platform",
+    "inspected_commit": "1893f524117f30946624160ddb691db5f0d6fe61",
+    "inspected_tree": "eb17c9ab70b18886837f1fa226de957eb4bb0cda",
+    "historical_delivery_commit": "e81898e5b76c5f183e6d309c3af8cea8fa599a5e",
+    "verified_relationship": {
+      "status": "ahead",
+      "ahead_by": "22",
+      "behind_by": "0",
+      "merge_base": "e81898e5b76c5f183e6d309c3af8cea8fa599a5e"
+    },
+    "governance_bootstrap_commit": null,
+    "execution_candidate_commit": null,
+    "policy": "1893f524 是本计划的只读审计锚点。platform 版本登记等准备改动先形成可追溯 bootstrap 提交，再从含该实现的 feat/Platform 基线派生新实验；bootstrap 和真实执行 A 分别登记，不声称与审计锚点字节相同。",
+    "existing_acceptance_revision": "v2-erratum-1",
+    "existing_linux_reported_result": "26/26；跨 TF32 对照有效且关系为 DIFFERENT，不作为本轮数值相等门槛。",
+    "historical_evidence_policy": "保留原执行/报告/清理身份；部分历史逐区间预算轨迹已批准清理，仅按实际保留材料声明可复核范围。"
+  },
+  "implementation_route": {
+    "id": "A",
+    "name": "vLLM 原生模型执行中的 GPU_RA 受控 embedding PTX 路径",
+    "model_entry": "LLM.generate，经真实调度器和GPU worker；仅包装选中layer的quant_method.embedding，保留原生forward的.long()及后续真实模型输出流。",
+    "gpu_bridge": "独立 CUDA bridge，抽取并复用现有 TileOwner/page-service/TargetClock 路径；不把 ggml-cuda 或 libllama 作为 vLLM worker 的运行依赖。",
+    "kernel_loading": "一对 CUDA runtime .so：同源、同参数、同 tile 和同步组织的 native 模块与 PTX 改写模块；记录编译输入/PTX/加载产物及实际 launch 身份。",
+    "public_c_abi": "include/gpu_ra/platform_c.h v1 保持；已有 PyTorch F1 不被改造成 GPU bridge，也不据其 Host fixture 宣称真实设备接入。",
+    "no_requirement": "不要求改写 stock ATen embedding 的自然并行内核；stock vLLM 作为语义参考，不作为串行 tile 成本来源。",
+    "suggested_new_paths": [
+      "src/adapters/vllm/cli.py",
+      "src/adapters/vllm/worker.py",
+      "src/adapters/vllm/inventory.py",
+      "src/adapters/vllm/plan.py",
+      "src/adapters/vllm/bridge.py",
+      "src/adapters/vllm/witness.py",
+      "src/adapters/vllm/bridge.cpp",
+      "src/adapters/vllm/kernels/embedding_f16_i64.cu",
+      "include/gpu_ra/cuda_bridge_c.h",
+      "adapters/vllm/CMakeLists.txt",
+      "tests/vllm/cases-r1.json",
+      "tests/vllm/acceptance.py",
+      "scripts/verify-vllm.ps1"
+    ],
+    "path_status": "上述为建议新增落点，实施时可在保持职责与身份可追溯的前提下调整；不是分支现有文件。",
+    "owner_and_initialization": "同一PTX请求只创建一个TileOwner/backend/TargetClock；native-audit/native-calibrate接受未冻结计划且不创建媒体后端或目标时钟。正式PTX要求READY计划及匹配成本。",
+    "profile_bridge": "非tile窗口由worker调用native collector接口，tile窗口在C++循环内部采集；一次预热与三次样本的回执交公共acquire_profile/reducer，不另写Python中位数或时钟算法。",
+    "epoch_statistics": "新增TileOwner owner线程只读snapshot包装TargetClock::result(false)，前后快照形成阶段差值，并与正式epoch事件核对；不推进后端、不改变事件。",
+    "dispatch_guard": "实际worker模型执行线程使用selected-storage TorchDispatchMode guard；stock passthrough审计，controlled在转发前拒绝无许可的选中数据读取，追踪别名；raw CUDA bridge另由票据和绑定验证覆盖。",
+    "bootstrap_rule": "platform映射先进入new实际检出的维护提交G，子工作树的experiment.py也必须认识platform；之后再new --version platform，不仅修改外层脚本。"
+  },
+  "runtime_lock": {
+    "status": "PENDING_REAL_ENVIRONMENT_PREPARATION",
+    "planned_endpoint": "biglittle2",
+    "planned_os": "Linux",
+    "planned_gpu": "RTX 6000 Ada",
+    "planned_sm": "89",
+    "tensor_parallel_size": "1",
+    "pipeline_parallel_size": "1",
+    "model_implementation": "vllm",
+    "eager": true,
+    "cuda_graphs": false,
+    "speculative_decoding": false,
+    "prefix_caching": false,
+    "async_scheduling": false,
+    "selected_tf32_override": "0",
+    "chunked_prefill_policy": "关闭chunked prefill，token预算容纳完整32-token Prefill；仍以真实调度回执确认一次完整Prefill step。",
+    "vllm_version": null,
+    "vllm_source_commit": null,
+    "torch_version": null,
+    "torch_cuda_build": null,
+    "cuda_driver_version": null,
+    "cuda_runtime_libraries": null,
+    "cuda_toolkit_and_ptxas": null,
+    "cupti_library_and_decoder": null,
+    "attention_backend": null,
+    "kv_dtype": null,
+    "python_executable": null,
+    "installed_products_manifest": null,
+    "compatibility_policy": "在独立vLLM环境中登记实际版本、加载库和worker身份，不原地升级旧F1环境，不将Torch CUDA构建号等同于本机Toolkit或驱动版本。",
+    "required_before_gpu": "静态依赖、编译产品、配置及设备身份在新GPU操作前固定；进程context/实际加载模块和binding随C04/C05初始化采集，在选中读取前验证。null表示待采集，不是通配许可。",
+    "chunked_prefill": false,
+    "max_num_seqs": "1",
+    "lora": false,
+    "weight_offload": false,
+    "planned_kv_dtype": "float16"
+  },
+  "model": {
+    "repository": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "revision": "fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+    "architecture": "LlamaForCausalLM",
+    "selected_weight": "model.embed_tokens.weight",
+    "selection": "完整底层逻辑存储及其别名闭包",
+    "checkpoint_dtype": "bfloat16",
+    "runtime_dtype": "float16",
+    "hidden_size": "2048",
+    "vocabulary_size": "32000",
+    "tie_word_embeddings": false,
+    "required_runtime_checks": [
+      "实际embedding与lm_head底层存储独立",
+      "所选有效区域行连续，stride为4096字节",
+      "有效字节数为131072000，额外allocation padding单独登记",
+      "GPU物理地址与逻辑HBF地址分别登记，页号由storage-relative offset计算",
+      "运行时F16内容身份在加载/转换后取得"
+    ],
+    "expected_valid_bytes": "131072000",
+    "expected_valid_mib": "125",
+    "expected_logical_pages": "32000",
+    "checkpoint_file_hashes": null,
+    "selected_runtime_fp16_sha256": null,
+    "identity_policy": "checkpoint/shard/tensor来源、BF16到FP16转换和运行字节身份分别记录；不得将checkpoint SHA冒充运行FP16字节SHA，不伪造GGUF file_offset。"
+  },
+  "workload": {
+    "input_format": "raw prompt_token_ids",
+    "prompt_token_ids": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115
+    ],
+    "add_bos": false,
+    "apply_chat_template": false,
+    "prompt_token_count": "32",
+    "distinct_prompt_token_count": "16",
+    "greedy": true,
+    "output_token_count": "2",
+    "ignore_eos": true,
+    "early_stop": "禁用会使请求提前结束的stop字符串/stop token和其他提前终止条件；以真实调度与输出回执核验。",
+    "expected_epochs": [
+      {
+        "epoch": "1",
+        "phase": "prefill",
+        "model_input_tokens": "32",
+        "input_source": "固定prompt_token_ids",
+        "produces": "y0",
+        "kv_valid_positions": "0..31"
+      },
+      {
+        "epoch": "2",
+        "phase": "decode",
+        "model_input_tokens": "1",
+        "input_source": "本次Prefill真实生成的y0",
+        "produces": "y1",
+        "kv_valid_positions": "0..32"
+      }
+    ],
+    "decode_input_policy": "native审计可以提供计划的预期y0；受控运行必须使用自身真正产生的y0，禁止强制回灌预录token以维持预期页或成本身份。",
+    "final_generated_token_not_reconsumed": true,
+    "expected_final_valid_kv_tokens": "33",
+    "numerical_witnesses": "每阶段实际采样位置完整词表logits、两输出token、按逻辑token位置对齐的所有层已写入有效K/V；排除未初始化块padding。"
+  },
+  "kernel_contract": {
+    "capability_proposed": "vllm.embedding_f16_i64_serial_tile.v1",
+    "source_dtype": "f16",
+    "index_dtype": "i64",
+    "destination_dtype": "f16",
+    "destination_layout": "连续[token_occurrence,2048]，由后续真实vLLM模型消费",
+    "grid": [
+      "1",
+      "1",
+      "1"
+    ],
+    "block": [
+      "32",
+      "1",
+      "1"
+    ],
+    "managed_load_bytes_per_valid_lane": "2",
+    "managed_loads_per_valid_lane": "1",
+    "maximum_elements_per_tile": "32",
+    "stream_policy": "指定worker设备与stream；一次仅一个目标tile在途，tile完成及成本提交后才发射下一tile。",
+    "source_role_policy": "先证明PTX load来自选中权重源操作数，再在每个有效lane读取前检查ticket/generation/实际地址/页号；不对token读取或输出写入套用权重检查。",
+    "ready_fast_path_policy": "已READY页仍验证当前tile许可及地址，不能跳过来源/范围检查。",
+    "actual_gpu_index_policy": "kernel仍从实际GPU I64 token读取行号，计划中的host token只用于独立oracle与核对。",
+    "native_pair_policy": "真正未插桩同源模块，不使用root=null的插桩快路径冒充native。",
+    "input_binding_point": "选中layer的quant_method.embedding，位于TP=1 VocabParallelEmbedding.forward的input_.long()之后；原始worker输入可为I32，bridge实参必须为真实I64 GPU Tensor。",
+    "index_conversion_policy": "保留原生.long()并归入embedding前prefix一次；manifest登记原始/转换后dtype与派生关系。冻结版本若缺转换，由adapter在native/PTX配对路径各规范化一次；已有I64不新增转换，不强转指针。"
+  },
+  "access_and_clock": {
+    "access_semantics": "page_first_touch_per_epoch_v1",
+    "clock_mode": "ptx_serial_tile_target_v1",
+    "wait_policy": "ready_only_v1",
+    "epoch_policy": "epoch1和epoch2各自重置页就绪资格；同一请求的EventLab介质状态、后台事件和目标绝对时钟跨epoch延续。",
+    "independent_run_initialization": "base-record与hold-record分别从相同初始化状态开始，不共享上次运行遗留的ready或后端状态。",
+    "target_arrival": "before_tile冻结A_i=T；只有真实device trigger抵达并完成核对后才向EventLab提交该逻辑arrival。",
+    "completion_and_compute": "冷页完成于R_i，READY发布并且真实tile完成后消费冻结C_i；冷页T=R_i+C_i，复用页T=T+C_i。 消费C_i时TargetClock既有回调已经推进后端；done后不得再次推进计算。",
+    "target_equation": "target_elapsed_ps = sum(frozen_tile_compute_ps) + sum(frozen_other_window_compute_ps) + sum(cold_completion_ps-cold_arrival_ps)",
+    "compute_cost_meaning": "匹配native GPU活动成本，包含实际显存读取、索引和写出；tile前缀按既有合同折叠，不称为纯ALU成本。",
+    "target_report_name": "指定vLLM受控分段配置下的模型GPU执行与介质目标时间",
+    "excluded_from_target": [
+      "Host hold、轮询、日志和CUPTI flush耗时",
+      "模型下载、加载、初始化及预热",
+      "单独标识的logits/KV诊断拷贝和其他观测活动",
+      "未纳入合同的CPU排队、分词、调度和结果返回"
+    ],
+    "other_windows": "范围外GPU活动有互斥窗口及实际同步/依赖边界，窗口内使用既有活动区间并集；父embedding窗口不能重复计入tile成本。",
+    "reporting": "实际墙钟始终报告。未建立的target用null与原因；不得写0，不得把局部embedding时间命名为完整模型目标时间。",
+    "prefix_index_conversion": "worker I32到embedding I64的真实转换活动归入prefix窗口一次，不作为诊断活动排除。",
+    "phase_statistics": "新增TileOwner owner线程只读snapshot包装TargetClock::result(false)，前后快照形成阶段差值，并与正式epoch事件核对；不推进后端、不改变事件。"
+  },
+  "expected_counts": {
+    "qualifying_condition": "worker确认32000×2048的FP16有效存储、行连续、无额外选中消费者；采用本目录规定的tile与epoch合同。",
+    "prefill": {
+      "tiles": "2048",
+      "cold_page_parent_requests": "16",
+      "source_f16_elements": "65536",
+      "ready_tile_reuses": "2032"
+    },
+    "decode": {
+      "tiles": "64",
+      "cold_page_parent_requests": "1",
+      "source_f16_elements": "2048",
+      "ready_tile_reuses": "63"
+    },
+    "total": {
+      "tiles": "2112",
+      "cold_page_parent_requests": "17",
+      "actual_source_loads": "67584",
+      "ready_reuses": "2095"
+    },
+    "initialization": {
+      "selected_logical_pages": "32000",
+      "policy": "预算按完整选中有效存储初始化；内部EventLab事件数单独实测，不等同于页父请求数。"
+    },
+    "calibration": {
+      "collector_off_warmup_requests": "1",
+      "formal_sample_requests": "3",
+      "tile_executions": "8448",
+      "formal_tile_cupti_windows": "6336",
+      "other_windows": "按冻结窗口计划另计，warmup不创建逐tile CUPTI窗口。"
+    },
+    "cold_page_oracle": "Prefill相对页集合恰为{100,...,115}；Decode页为本次y0。每epoch清ready，所以Decode即使重复prompt token也有1个冷页父请求。",
+    "count_distinctions": "逻辑冷页父请求、内部介质事件、tile、lane源load、token occurrence分别计数；初始化/预热/校准不混入正式READ统计。"
+  },
+  "planned_gpu_budget": {
+    "real_model_requests": [
+      {
+        "purpose": "stock vLLM native audit",
+        "count": "1"
+      },
+      {
+        "purpose": "未插桩受控tile native audit",
+        "count": "1"
+      },
+      {
+        "purpose": "collector-off校准预热",
+        "count": "1"
+      },
+      {
+        "purpose": "CUPTI正式校准",
+        "count": "3"
+      },
+      {
+        "purpose": "base-record",
+        "count": "1"
+      },
+      {
+        "purpose": "hold-record",
+        "count": "1"
+      }
+    ],
+    "total_real_model_requests": "8",
+    "not_a_hard_limit": true,
+    "correction_policy": "缺陷修复、身份变化或具体未解释风险只补受影响证据；新增运行使用新ID并记录原因，不为凑预算保留错误结果，不自动重跑全部8次。",
+    "short_gpu_fixtures": "C04/C09及C11实际受影响的既有短回归另计；不是8次真实模型请求的一部分。",
+    "required_runtime_budget_record": "用既有预热/初始化回执估计6336个正式窗口与32000页初始化的墙钟和事件预算，不凭文档伪造实测时长。",
+    "short_fixture_calibration": "C04先以新native短fixture做collector-off预热与三采样，生成适用成本，再PTX/hold；不得借旧F32表或等待C06。每请求192 tiles，校准合计768次tile执行/576正式tile窗口，另计短fixture预算。"
+  },
+  "trace_contract": {
+    "schema": "gpu_ra.trace.v1",
+    "event_vocabulary_id": "platform_target_events_v2",
+    "adapter_semantics": "gpu_ra.platform_v2.1",
+    "canonical_events": [
+      "INITIALIZATION",
+      "EPOCH_BEGIN",
+      "CONSUMER_ADMITTED",
+      "TILE_ARMED",
+      "TILE_LAUNCHED",
+      "PTX_PAGE_TRIGGERED",
+      "READ_SUBMITTED",
+      "READ_COMPLETED",
+      "READY_PUBLISHED",
+      "READY_DEPENDENCY",
+      "TILE_GPU_COMPLETED",
+      "COMPUTE_CONSUMED",
+      "TILE_COMPLETED",
+      "CONSUMER_COMPLETED",
+      "EPOCH_END",
+      "RUN_END"
+    ],
+    "reuse_policy": "沿用公共事件名、投影、hash和回放；vLLM provenance保存在明确的绑定/来源字段或配套manifest中，不无声改变旧事件语义。",
+    "official_records": [
+      "base-record",
+      "hold-record"
+    ],
+    "mutations_policy": "只在派生副本做负例；原始记录、header/footer、manifest和seal不修改。"
+  },
+  "result_semantics": {
+    "per_case_states": [
+      "not_run",
+      "blocked",
+      "executed",
+      "reused"
+    ],
+    "per_case_verdicts": [
+      "passed",
+      "failed",
+      "inconclusive"
+    ],
+    "capabilities": [
+      "framework_entry",
+      "ptx_access",
+      "scope_coverage",
+      "numerical_equivalence",
+      "target_clock",
+      "replay"
+    ],
+    "complete_delivery": "所有适用的必须项通过或具有有效复用证据；真实PTX/范围/数值/target/replay分别成立。",
+    "partial_delivery": "target或其他能力未建立时逐项保存已完成证据，整体不得声称完整交付；失败不自动抹去独立成立的其他能力。",
+    "dependency_semantics": "dependencies表示证据依赖；除C12以外，必要前提失败阻止依赖该前提的GPU动作或结论，不阻止独立静态评审、修复和其他无关case。",
+    "old_p0_policy": "不要求vLLM与llama.cpp或不同TF32身份逐字节相同；比较配对受控身份。",
+    "native_repeat_policy": "优先利用C06已有采样运行的逐阶段witness建立native自一致性，不另立稳定性P0或额外全模型矩阵。"
+  },
+  "cases": [
+    {
+      "id": "VLLM-C01",
+      "title": "平台基线登记、统一入口及环境锁",
+      "execution": "CPU / static",
+      "dependencies": [],
+      "required_if": {
+        "always": true
+      },
+      "procedure": [
+        "确认1893f524审计锚点、现行勘误和历史证据保留边界。",
+        "作为明确bootstrap改动登记platform→feat/Platform，保留v1/v2/v3映射；同步治理文件并将bootstrap提交进入新实验实际基线。",
+        "在隔离临时Git库验证new/start/finish/verify及旧版本行为；随后正式创建codex/exp-ID。",
+        "实现framework路由和独立vLLM adapter启动前缀/环境；锁定实际依赖和加载产品；以下命令为未来实现目标而非现有接口承诺：native-audit→plan→calibrate→run-plan→replay。"
+      ],
+      "checks": [
+        {
+          "id": "C01-baseline",
+          "description": "审计锚点和bootstrap/候选A分开登记，未伪造历史来源",
+          "expected": true
+        },
+        {
+          "id": "C01-governance",
+          "description": "platform映射可被新建工作树内自己的experiment.py识别，旧v1-v3保持",
+          "expected": true
+        },
+        {
+          "id": "C01-entry",
+          "description": "CPU路由检查覆盖vLLM与旧llama入口，错误framework/产品身份被拒绝",
+          "expected": true
+        },
+        {
+          "id": "C01-lock",
+          "description": "GPU前解释器/依赖环境/已知设备与库锁完成；新模块产物在C03补充、实际worker核验在C05完成，不以null作通配；未升级旧F1环境",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "baseline-and-bootstrap.json",
+        "workflow-cpu-check.json",
+        "entry-routing-check.json",
+        "environment-lock.json"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "新的GPU运行登记",
+          "vLLM入口能力声明"
+        ],
+        "preserves": [
+          "历史平台结果",
+          "独立代码评审"
+        ],
+        "action": "修复具体治理或路由缺口，不触发历史GPU重跑。"
+      },
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "VLLM-C02",
+      "title": "运行权重来源、完整存储及绑定合同",
+      "execution": "CPU schema/origin checks + worker initialization shared with C05",
+      "dependencies": [
+        "VLLM-C01"
+      ],
+      "required_if": {
+        "always": true
+      },
+      "procedure": [
+        "定义HF checkpoint/shard/tensor与转换后的runtime F16 origin，保持旧source_weight_bytes_v1身份兼容。",
+        "在真实worker加载及转换完成后登记全部必要metadata，选择完整embedding底层存储及别名闭包；正式epoch内禁止未经登记的迁移/写入。",
+        "以token ID和布局独立生成页oracle；检查lm_head存储独立、实际FP16字节身份和padding，不依赖PTX命中反推清单。"
+      ],
+      "checks": [
+        {
+          "id": "C02-origin",
+          "description": "HF revision固定，checkpoint文件身份与runtime FP16 SHA分别登记",
+          "expected": true
+        },
+        {
+          "id": "C02-storage",
+          "description": "有效存储与行布局",
+          "expected": {
+            "valid_bytes": "131072000",
+            "rows": "32000",
+            "columns": "2048",
+            "row_stride_bytes": "4096"
+          }
+        },
+        {
+          "id": "C02-binding",
+          "description": "worker实际binding、device、generation及别名/输出头独立性有证据",
+          "expected": true
+        },
+        {
+          "id": "C02-oracle",
+          "description": "Prefill独立预期页为100..115，Decode来自真实y0；加载和初始化不计正式READ",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "model-origin.json",
+        "worker-inventory.json",
+        "binding-manifest.json",
+        "expected-footprint.json"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "完整范围声明",
+          "依赖错误布局的tile执行"
+        ],
+        "preserves": [
+          "治理/构建证据"
+        ],
+        "action": "修正origin/binding或明确实际缺口，不缩小所选存储掩盖问题。"
+      },
+      "execution_sharing": {
+        "preflight_schema_checks_before": "VLLM-C03",
+        "runtime_binding_observations_from": "VLLM-C05",
+        "extra_real_model_requests": "0",
+        "policy": "C02最终binding判定复用C05在实际worker初始化、首次正式读取之前采集的登记证据。C03/C04不依赖C02最终binding verdict，避免循环前置。"
+      },
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "VLLM-C03",
+      "title": "I64索引/F16输出的成对PTX产物与source-role检查",
+      "execution": "CPU / build inspection",
+      "dependencies": [
+        "VLLM-C01"
+      ],
+      "required_if": {
+        "always": true
+      },
+      "procedure": [
+        "构建受控embedding native/PTX runtime .so对，保留编译输入、未改写PTX、改写PTX、site map和加载产品清单。",
+        "kernel读取转换后真实GPU I64索引，输出F16；gate只作用于已证明的权重source load。绑定点及原生.long()见kernel_contract，转换成本只进入prefix一次。",
+        "核查加载和dispatch约定可把真实worker导向指定模块；保留stock语义参考，不要求stock ATen PTX。"
+      ],
+      "checks": [
+        {
+          "id": "C03-pair",
+          "description": "native模块未插桩，PTX模块同源同tile同同步；root=null不能当native",
+          "expected": true
+        },
+        {
+          "id": "C03-types",
+          "description": "索引/源/输出与launch合同",
+          "expected": {
+            "index": "i64",
+            "source": "f16",
+            "destination": "f16",
+            "grid": [
+              "1",
+              "1",
+              "1"
+            ],
+            "block": [
+              "32",
+              "1",
+              "1"
+            ]
+          }
+        },
+        {
+          "id": "C03-source-role",
+          "description": "所有受管source load站点均映射，token load和输出store不误标；READY快路径也验证",
+          "expected": true
+        },
+        {
+          "id": "C03-load-proof",
+          "description": "实际加载产物、entry和launch身份可在C04/C05关联，静态检查未冒充已执行",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "paired-module-manifest.json",
+        "source-role-map.json",
+        "ptx-rewrite-check.json",
+        "load-contract.json"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "真实PTX能力声明"
+        ],
+        "preserves": [
+          "合法metadata和原生语义审计"
+        ],
+        "action": "修复具体编译/角色/加载连接，不自动转为区域就绪并宣称PTX完成。"
+      },
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "VLLM-C04",
+      "title": "两行真实GPU短fixture",
+      "execution": "short GPU",
+      "dependencies": [
+        "VLLM-C03"
+      ],
+      "required_if": {
+        "always": true
+      },
+      "procedure": [
+        "先用新native模块生成该两行fixture的几何/窗口计划，经1次collector-off预热及3次CUPTI采样取得自身适用成本。native阶段不要求已有冻结表；不得借旧I32/F32成本或等待C06。",
+        "使用两行连续F16权重、I64索引[0,0,1]、F16输出，经新bridge执行真实native与PTX模块。",
+        "对照独立按索引复制参考，核查source load/页请求/READY复用及输出继续可读。",
+        "可复用既有短fixture的采集和协议逻辑，避免完整模型用于定位基本kernel错误。",
+        "使用短fixture自身READY计划做base与20ms hold；这些运行和576个正式tile窗口单独计数，不增加主模型8次预算。"
+      ],
+      "checks": [
+        {
+          "id": "C04-counts",
+          "description": "单epoch fixture预期",
+          "expected": {
+            "tiles": "192",
+            "cold_page_parent_requests": "2",
+            "actual_source_loads": "6144",
+            "ready_reuses": "190"
+          }
+        },
+        {
+          "id": "C04-output",
+          "description": "native、PTX及独立逐元素gather输出逐字节一致",
+          "expected": true
+        },
+        {
+          "id": "C04-causal",
+          "description": "真实device trigger关联实际加载模块和source站点，完成后读取继续",
+          "expected": true
+        },
+        {
+          "id": "C04-profile",
+          "description": "新短fixture成本来自匹配的未插桩I64/F16/F16模块，profile身份及READY计划通过；与模型成本独立",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "short-fixture-result.json",
+        "short-fixture-output-witness.json",
+        "short-fixture-device-receipt.json",
+        "short-fixture-compute-profile.json",
+        "short-fixture-ready-plan.json",
+        "short-fixture-hold-receipt.json"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "依赖新bridge的主模型执行"
+        ],
+        "preserves": [
+          "CPU/构建来源证据"
+        ],
+        "action": "只在短fixture定位桥接、类型、索引和页协议错误。"
+      },
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "VLLM-C05",
+      "title": "真实worker的stock与受控native审计",
+      "execution": "real model GPU: 2 requests",
+      "dependencies": [
+        "VLLM-C01",
+        "VLLM-C03",
+        "VLLM-C04"
+      ],
+      "required_if": {
+        "always": true
+      },
+      "procedure": [
+        "实际worker初始化时先完成C02的运行存储登记和准入；任何绑定错误在正式选中读取前阻止执行，产生共享C02证据，不另起inventory模型请求。",
+        "从统一入口分别运行一次stock vLLM和一次未插桩受控tile vLLM，两者均通过LLM.generate与真实worker。",
+        "采集worker实际模型类、模块、完整选中存储消费者、两step调度、真实y0回灌以及阶段witness。",
+        "生成父embedding消费者到tile子发射映射；stock和tiled不要求原始launch列表相同。",
+        "binding manifest登记worker原始token buffer和quant_method.embedding实参的dtype/派生关系；保留.long()转换并纳入prefix。安装worker线程selected-storage guard，原生审计走passthrough模式。"
+      ],
+      "checks": [
+        {
+          "id": "C05-request",
+          "description": "实际阶段及KV范围",
+          "expected": {
+            "prefill_input_tokens": "32",
+            "decode_input_tokens": "1",
+            "outputs": "2",
+            "kv_after_prefill": "32",
+            "kv_final": "33"
+          }
+        },
+        {
+          "id": "C05-native-implementation",
+          "description": "实际模型为锁定vLLM原生实现，登记和hook发生在执行worker",
+          "expected": true
+        },
+        {
+          "id": "C05-consumers",
+          "description": "清单独立于PTX命中日志，允许分派域与实际消费者能逐项对账",
+          "expected": true
+        },
+        {
+          "id": "C05-semantic",
+          "description": "stock和tiled embedding输出逐字节一致，完整模型witness按预先声明比较合同报告",
+          "expected": true
+        },
+        {
+          "id": "C05-binding-conversion",
+          "description": "转换后的I64来自真实worker输入，未强转I32指针；转换与guard落点可审计，受控配对成本包含转换一次",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "stock-audit.json",
+        "tiled-native-audit.json",
+        "consumer-coverage-plan.json",
+        "native-witness-index.json"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "该真实请求的范围/数值/成本计划"
+        ],
+        "preserves": [
+          "短fixture PTX证据"
+        ],
+        "action": "区分模型路径、替换语义和参考问题，禁止强制预录y0。"
+      },
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "VLLM-C06",
+      "title": "原生成本冻结与参考自一致性",
+      "execution": "real model GPU: 4 requests",
+      "dependencies": [
+        "VLLM-C02",
+        "VLLM-C04",
+        "VLLM-C05"
+      ],
+      "required_if": {
+        "always": true
+      },
+      "procedure": [
+        "按同源未插桩受控模块执行1次collector-off预热和3次正式CUPTI采样。",
+        "记录每tile及其他窗口的活动、同步、flush和身份；每个成本按3次对应窗口取中位数。",
+        "顺便复用这3次正式执行的逐阶段输出witness检查同配置native自一致性；生成冻结表及READY计划。",
+        "native会话不要求已冻结成本；worker返回窗口回执及witness，公共acquire_profile/reducer完成归约，tile收集在C++内部，prefix包含实际索引转换。"
+      ],
+      "checks": [
+        {
+          "id": "C06-budget",
+          "description": "执行与窗口数量",
+          "expected": {
+            "warmup_requests": "1",
+            "formal_sample_requests": "3",
+            "tile_executions": "8448",
+            "formal_tile_windows": "6336"
+          }
+        },
+        {
+          "id": "C06-windows",
+          "description": "tile窗口匹配、无丢记录、无未归属跨界活动；其他窗口按区间并集计一次",
+          "expected": true
+        },
+        {
+          "id": "C06-profile",
+          "description": "成本表身份含vLLM/module/shape/输入/分段/collector/CUPTI；真正native，无当前受控墙钟补行",
+          "expected": true
+        },
+        {
+          "id": "C06-repeat",
+          "description": "已有采样内对应阶段完整native witness稳定；不额外设置跨框架或跨TF32相等门槛",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "compute-profile.json",
+        "calibration-window-summary.json",
+        "native-repeat-witness.json",
+        "ready-plan.json"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "目标时间有效性声明",
+          "使用不匹配成本的正式target执行"
+        ],
+        "preserves": [
+          "已成立的真实读取/范围事实"
+        ],
+        "action": "只补缺失窗口或定位确定性/身份问题；不事后放宽比较阈值。"
+      },
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "VLLM-C07",
+      "title": "真实base-record执行",
+      "execution": "real model GPU: 1 request",
+      "dependencies": [
+        "VLLM-C05",
+        "VLLM-C06"
+      ],
+      "required_if": {
+        "always": true
+      },
+      "procedure": [
+        "使用冻结READY计划与成本表，通过统一入口运行真实PTX受控请求并同时生成正式record。",
+        "核查两阶段实际source读取、冷页父请求、READY复用、完整数值witness和范围外成本归属。",
+        "报告prefill/decode的冻结计算、暴露等待和墙钟，不以record开销推进目标时钟。"
+      ],
+      "checks": [
+        {
+          "id": "C07-counts",
+          "description": "正式总量",
+          "expected": {
+            "tiles": "2112",
+            "cold_page_parent_requests": "17",
+            "actual_source_loads": "67584",
+            "ready_reuses": "2095"
+          }
+        },
+        {
+          "id": "C07-phase-counts",
+          "description": "各阶段冷页与tile",
+          "expected": {
+            "prefill_tiles": "2048",
+            "prefill_cold": "16",
+            "decode_tiles": "64",
+            "decode_cold": "1"
+          }
+        },
+        {
+          "id": "C07-scope",
+          "description": "冻结分派域内所有实际选中消费者覆盖，缺口为零",
+          "expected": true
+        },
+        {
+          "id": "C07-values",
+          "description": "embedding及匹配tiled-native的完整logits/KV逐字节一致，token与真实y0链路一致",
+          "expected": true
+        },
+        {
+          "id": "C07-target",
+          "description": "target有效且满足frozen_compute+exposed_wait，profile游标和依赖全部闭合",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "base-record/result.json",
+        "base-record/witness-index.json",
+        "base-record/trace/header.json",
+        "base-record/trace/footer.json"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "完整交付状态"
+        ],
+        "preserves": [
+          "独立成立的接入/覆盖分项"
+        ],
+        "action": "按实际失败能力定位，完整记录保留。"
+      },
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "VLLM-C08",
+      "title": "所有冷页延迟READY的真实hold-record",
+      "execution": "real model GPU: 1 request",
+      "dependencies": [
+        "VLLM-C07"
+      ],
+      "required_if": {
+        "always": true
+      },
+      "procedure": [
+        "从与base相同初始化状态运行同一计划/成本表，在每个已由设备触发且EventLab已完成的冷页父请求上延迟20000000ns发布READY。",
+        "记录已发射消费者在READY前未完成、发布后完成的因果证据；service owner不被等待线程持锁阻塞。",
+        "本次运行同时作为第二份正式record，不另外启动同义held-record主模型请求。"
+      ],
+      "checks": [
+        {
+          "id": "C08-hold-policy",
+          "description": "所有正式冷页父请求应用hold",
+          "expected": {
+            "duration_ns": "20000000",
+            "parent_count": "17"
+          }
+        },
+        {
+          "id": "C08-wait-proof",
+          "description": "device trigger、EventLab completion、READY和GPU completion可关联；总墙钟变慢不单独作为依赖证明",
+          "expected": true
+        },
+        {
+          "id": "C08-invariance",
+          "description": "与base具有相同target、目标语义hash、完整数值witness和正式访问计数",
+          "expected": true
+        },
+        {
+          "id": "C08-wall",
+          "description": "分别报告实际墙钟和hold；不要求墙钟增量精确等于340ms",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "hold-record/result.json",
+        "hold-record/hold-receipts.json",
+        "hold-record/witness-index.json",
+        "hold-record/trace/header.json",
+        "hold-record/trace/footer.json"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "Host开销不污染target的验收"
+        ],
+        "preserves": [
+          "base已成立的独立能力"
+        ],
+        "action": "定位实际等待/发布或时钟污染；不把Host耗时补入target。"
+      },
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "VLLM-C09",
+      "title": "范围准入与错误绑定拒绝",
+      "execution": "CPU + short GPU only where necessary",
+      "dependencies": [
+        "VLLM-C03",
+        "VLLM-C04",
+        "VLLM-C05"
+      ],
+      "required_if": {
+        "always": true
+      },
+      "procedure": [
+        "在真实worker执行线程的selected-storage dispatch guard中测试合法别名、缺失消费者许可、错误绑定、绕过选中method的F.embedding(alias)等未知选中读取，以及未选权重正常对照；bridge原始CUDA launch由自身gate验证。",
+        "缺失许可测试保留可信的storage范围表；不能同时删除选中身份使负例变为未选路径。",
+        "短GPU fixture在第一个tile注入实际索引逃出所选范围的故障，核查pre-load拒绝、故障tile及整个consumer源读取为0；不重复完整模型。"
+      ],
+      "checks": [
+        {
+          "id": "C09-admission",
+          "description": "已知分派域内缺许可/错误绑定/未知选中consumer在读取前拒绝并定位",
+          "expected": true
+        },
+        {
+          "id": "C09-alias",
+          "description": "合法别名遵循同一storage身份；未选权重正常分派",
+          "expected": true
+        },
+        {
+          "id": "C09-launch",
+          "description": "Host拒绝对应消费者launch为0；设备故障在第一个tile注入，故障tile及该consumer source load为0。",
+          "expected": true
+        },
+        {
+          "id": "C09-boundary",
+          "description": "绕过该域的不透明外部读取列为具体scope缺口，不声称任意裸指针都可全局拦截",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "admission-negative-receipts.json",
+        "alias-and-unselected-controls.json",
+        "short-device-fault-receipt.json"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "范围完整性/拒绝能力声明"
+        ],
+        "preserves": [
+          "明确受控正例的设备证据"
+        ],
+        "action": "补齐具体入口或收紧公开支持配置，不静默原生放行所选未知路径。"
+      },
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "VLLM-C10",
+      "title": "公共回放与两类损坏记录拒绝",
+      "execution": "offline CPU",
+      "dependencies": [
+        "VLLM-C07",
+        "VLLM-C08"
+      ],
+      "required_if": {
+        "always": true
+      },
+      "procedure": [
+        "使用同一公共Host回放器分别回放base-record和hold-record；重建后端请求/完成/依赖和目标时间。",
+        "派生副本一：修改header/profile或关联身份但不匹配封套，确认artifact层拒绝。",
+        "派生副本二：在测试工具中构造封套自洽但缺READ_COMPLETED的事件流，使其真正进入语义reducer并因缺完成拒绝；保持原记录和封存身份不变。"
+      ],
+      "checks": [
+        {
+          "id": "C10-positive",
+          "description": "两份正式记录均独立回放，target与原记录及彼此一致",
+          "expected": true
+        },
+        {
+          "id": "C10-artifact-negative",
+          "description": "header/profile身份错配在artifact层拒绝",
+          "expected": {
+            "rejected": true,
+            "layer": "artifact"
+          }
+        },
+        {
+          "id": "C10-semantic-negative",
+          "description": "封套自洽的缺完成副本进入语义层后拒绝，不用hash失败冒充依赖检查",
+          "expected": {
+            "rejected": true,
+            "layer": "semantic",
+            "expected_error": "MISSING_COMPLETION"
+          }
+        },
+        {
+          "id": "C10-reuse",
+          "description": "仍为公共replay实现，未新增vLLM专属时间重算器或另一套事件词汇",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "replay-base.json",
+        "replay-held.json",
+        "mutation-manifest.json",
+        "negative-artifact.json",
+        "negative-missing-completion.json"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "对应记录的独立回放声明"
+        ],
+        "preserves": [
+          "现场独立成立的设备/数值证据"
+        ],
+        "action": "修复具体记录或reducer缺口；仅离线重验可解决的问题不新增GPU请求。"
+      },
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "VLLM-C11",
+      "title": "按公共改动选择的既有短tile/F1回归与证据复用",
+      "execution": "CPU evidence review; conditional short GPU/F1",
+      "dependencies": [
+        "VLLM-C01",
+        "VLLM-C03"
+      ],
+      "required_if": {
+        "always_for_change_review": true,
+        "gpu_only_if": "实际公共组件/设备协议/ABI/事件或运行依赖变化影响已有能力"
+      },
+      "procedure": [
+        "列出本轮公共文件/ABI/事件/设备协议及运行依赖的差异，建立逐能力影响表。",
+        "未受影响能力引用原回执、执行提交、组件产物身份和保留证据；不伪造当前candidate_commit。",
+        "受影响的page-service/TileOwner改动补既有短tile回归；影响F1所用公共核心/回放时补最小F1或Host合同检查。",
+        "不修改原29条catalog、erratum和历史receipt，不把全部P0-P4重跑设为默认前置。"
+      ],
+      "checks": [
+        {
+          "id": "C11-impact",
+          "description": "每处公共改动关联具体影响与对应验证或不受影响证据",
+          "expected": true
+        },
+        {
+          "id": "C11-abi",
+          "description": "platform_c v1 ABI与F1调用合同保持，除非另行明确版本化变更",
+          "expected": true
+        },
+        {
+          "id": "C11-reuse",
+          "description": "历史复用保留旧运行身份且适用性可核验；source/运行依赖变更不冒充相同",
+          "expected": true
+        },
+        {
+          "id": "C11-regression",
+          "description": "所有实际受影响能力的最小回归通过；未受影响不强制GPU重跑",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "change-impact.json",
+        "reused-evidence-index.json",
+        "affected-regression-results.json"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "受影响的既有能力兼容声明"
+        ],
+        "preserves": [
+          "未受影响历史能力和新框架独立证据"
+        ],
+        "action": "按影响补验；禁止改历史阈值/清单或将旧receipt重标为当前commit。"
+      },
+      "status": "planned_not_executed"
+    },
+    {
+      "id": "VLLM-C12",
+      "title": "分项交付、报告提交与可追溯核验",
+      "execution": "CPU / reporting",
+      "dependencies": [
+        "VLLM-C01",
+        "VLLM-C02",
+        "VLLM-C03",
+        "VLLM-C04",
+        "VLLM-C05",
+        "VLLM-C06",
+        "VLLM-C07",
+        "VLLM-C08",
+        "VLLM-C09",
+        "VLLM-C10",
+        "VLLM-C11"
+      ],
+      "required_if": {
+        "always_for_delivery_or_partial_report": true
+      },
+      "procedure": [
+        "汇总每项已执行/复用/受阻状态，分别给出framework_entry、ptx_access、scope、numerical、target、replay结论。",
+        "finish生成报告B与清单，报告引用真正执行A；提交后verify，按实际证据保留情况说明核验范围。",
+        "回填路线图，使用VLLM前缀避免覆盖PLAT-P0..P4旧台账；完整交付与阶段性部分交付分别标记。",
+        "本case可以在其他case失败后执行报告收尾，不把依赖项未通过当作无法记录失败的理由。"
+      ],
+      "checks": [
+        {
+          "id": "C12-status",
+          "description": "各能力结论与对应证据一致；target未建立时为null+原因且overall不是完整通过",
+          "expected": true
+        },
+        {
+          "id": "C12-traceability",
+          "description": "报告B引用执行A，verify报告已提交，原始/保留证据状态准确",
+          "expected": true
+        },
+        {
+          "id": "C12-scope",
+          "description": "公开能力准确限定本模型、完整选中存储、两阶段及受控embedding配置",
+          "expected": true
+        },
+        {
+          "id": "C12-no-relabel",
+          "description": "不把受控替换说成透明ATen PTX支持，不把未执行计划说成实测",
+          "expected": true
+        }
+      ],
+      "evidence": [
+        "case-matrix.json",
+        "capability-status.json",
+        "README.md",
+        "experiment-verify.json",
+        "roadmap-update"
+      ],
+      "failure_impact": {
+        "blocks": [
+          "正式完整交付的宣告"
+        ],
+        "preserves": [
+          "所有有效中间成果及失败记录"
+        ],
+        "action": "修正报告/身份或准确发布部分交付，不为报告完整性虚构GPU结果。"
+      },
+      "execution_dependency_policy": "available_evidence_no_pass_gate",
+      "status": "planned_not_executed"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S01",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/AGENTS.md",
+      "supports": "工作树/提交A与B/数据与报告治理"
+    },
+    {
+      "id": "S02",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/reproduction/experiment.py",
+      "supports": "目前只支持v1-v3映射，platform为拟新增"
+    },
+    {
+      "id": "S03",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/scripts/gpu-ra.ps1",
+      "supports": "现有统一入口和公共trace回放路由"
+    },
+    {
+      "id": "S04",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/scripts/verify-platform.ps1",
+      "supports": "现有固定PLAT-P0..P4、29条catalog及配对运行"
+    },
+    {
+      "id": "S05",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/src/core/storage.cpp",
+      "supports": "存储区间/别名/逻辑页与旧来源身份"
+    },
+    {
+      "id": "S06",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/src/core/target_clock.cpp",
+      "supports": "正整数epoch、单tile/首次触页目标时钟"
+    },
+    {
+      "id": "S07",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/src/ptx/tile_owner.cpp",
+      "supports": "拟抽取复用的真实page服务与GPU完成路径"
+    },
+    {
+      "id": "S08",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/src/core/evidence.cpp",
+      "supports": "公共事件词汇与artifact完整性"
+    },
+    {
+      "id": "S09",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/src/core/replay.cpp",
+      "supports": "公共后端重放、目标依赖及MISSING_COMPLETION拒绝"
+    },
+    {
+      "id": "S10",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/src/profiling/calibration.cpp",
+      "supports": "冻结采样与成本表基础"
+    },
+    {
+      "id": "S11",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/include/gpu_ra/platform_c.h",
+      "supports": "保留的v1公共C ABI"
+    },
+    {
+      "id": "S12",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/tests/platform/cases-v2-erratum-1.json",
+      "supports": "既有P0勘误与分组验收口径"
+    },
+    {
+      "id": "S13",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/reports/v1-platform-v2-linux-001/linux-v2-erratum-1.md",
+      "supports": "26/26及历史保留证据状态"
+    },
+    {
+      "id": "S14",
+      "kind": "pinned_model",
+      "url": "https://huggingface.co/TinyLlama/TinyLlama-1.1B-Chat-v1.0/blob/fe8a4ea1ffedaf415f4da2f062534de366a451e6/config.json",
+      "supports": "2048维、32000词表、不绑定和BF16默认"
+    },
+    {
+      "id": "S15",
+      "kind": "model_revision_lookup",
+      "url": "https://huggingface.co/api/models/TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+      "supports": "本次核查取得模型revision；运行仍固定S14 revision"
+    },
+    {
+      "id": "S16",
+      "kind": "design_reference_not_runtime_lock",
+      "url": "https://docs.vllm.ai/en/stable/api/vllm/model_executor/layers/vocab_parallel_embedding/",
+      "supports": "当前公开embedding分派；实际版本以environment-lock和worker审计为准"
+    },
+    {
+      "id": "S17",
+      "kind": "design_reference_not_runtime_lock",
+      "url": "https://github.com/vllm-project/vllm/blob/main/vllm/v1/worker/gpu/input_batch.py",
+      "supports": "上游worker token缓冲为I32；转换到I64的实际hook位置见S16，实施仍锁定真实版本。"
+    },
+    {
+      "id": "S18",
+      "kind": "pinned_repository",
+      "url": "https://github.com/ZeePgm/GPU_RA/blob/1893f524117f30946624160ddb691db5f0d6fe61/configs/platform-v1/ptx.json",
+      "supports": "直接复用的EventLab PTX配置，区间峰值约束见S07。"
+    }
+  ],
+  "backend_contract": {
+    "config_path": "configs/platform-v1/ptx.json",
+    "config_commit": "1893f524117f30946624160ddb691db5f0d6fe61",
+    "backend": "eventlab",
+    "pages_per_block": "4",
+    "blocks_per_bank": "262144",
+    "max_events_per_batch": "2000000000",
+    "existing_interval_peak_events_limit": "100000",
+    "existing_interval_peak_rounds_limit": "100000",
+    "identity_policy": "文件hash、解析options及EventLab子树绑定计划/记录；base与hold相同，本轮不扫描后端参数。",
+    "budget_policy": "沿用既有observer，在本轮必要初始化与执行中保存累计/峰值/墙钟；页数不是内部事件数，2e9不是区间peak。"
+  },
+  "stages": [
+    {
+      "id": "VLLM-S0",
+      "cases": [
+        "VLLM-C01"
+      ],
+      "partial_cases": [
+        "VLLM-C02"
+      ],
+      "goal": "治理/路由/origin及能力格式"
+    },
+    {
+      "id": "VLLM-S1",
+      "cases": [
+        "VLLM-C03",
+        "VLLM-C04"
+      ],
+      "goal": "成对产物、真实CUDA bridge及短fixture自有校准"
+    },
+    {
+      "id": "VLLM-S2",
+      "cases": [
+        "VLLM-C02",
+        "VLLM-C05",
+        "VLLM-C06"
+      ],
+      "goal": "真实worker审计、存储绑定、主模型成本与READY计划"
+    },
+    {
+      "id": "VLLM-S3",
+      "cases": [
+        "VLLM-C07",
+        "VLLM-C08",
+        "VLLM-C09"
+      ],
+      "goal": "base/hold、数值、完整范围及拒绝"
+    },
+    {
+      "id": "VLLM-S4",
+      "cases": [
+        "VLLM-C10",
+        "VLLM-C11"
+      ],
+      "goal": "公共回放及按影响回归"
+    },
+    {
+      "id": "VLLM-S5",
+      "cases": [
+        "VLLM-C12"
+      ],
+      "goal": "正式或部分报告与可追溯交付"
+    }
+  ]
+}
