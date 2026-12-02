@@ -36,7 +36,7 @@ def run_fixture(root):
              "hold_ns":str(hold),"run_id":tag,"trace":str(dest/"trace"),"evidence":str(dest),
              "plan":plan,"profile":str(root/"profile.json")}
         bridge.open(cfg)
-        output=torch.empty_like(weight.new_empty((3,2048)))
+        output=weight.new_empty((3,2048))
         actual_ids=torch.tensor([1,0,1],device=weight.device,dtype=torch.int64) if wrong else ids
         torch.cuda.synchronize()
         try:
