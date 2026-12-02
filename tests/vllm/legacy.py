@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -36,6 +37,10 @@ def execute(args):
         (d/"libgpu-ra-activity.so").symlink_to(candidate/"libgpu-ra-activity.so")
         exe=d/"gpu-ra-tile-regression"
         flags=["-std=c++17","-O2","-pthread",f'-DGPU_RA_VARIANT="{variant}"']
+        for macro,library in (("LLAMA","libllama.so"),("CUDA","libggml-cuda.so")):
+            dynamic=subprocess.check_output(["readelf","-d",old/library],text=True)
+            soname=re.search(r"\(SONAME\).*\[([^\]]+)\]",dynamic).group(1)
+            flags.append(f'-DGPU_RA_{macro}_SONAME="{soname}"')
         for sub in ("src/ptx","src/ptx/include","src/core","src/common","src/profiling","include",
                     "third_party/hbf-eventlab/include"):
             flags+=["-I",str(ROOT/sub)]
