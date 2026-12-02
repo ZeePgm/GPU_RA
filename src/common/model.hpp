@@ -1,4 +1,5 @@
 #pragma once
+#include <iostream>
 #include "platform_support.hpp"
 #include "hbflab/platform.hpp"
 #include <hash/hash.h>
@@ -207,8 +208,17 @@ struct Model {
 #ifdef GPU_RA_MATRIX_PROFILE
             logits_hashes.push_back(digest(std::string_view(reinterpret_cast<const char*>(l),size_t(n)*sizeof(float))));
 #ifdef GPU_RA_SCOPED_MODEL
-            if(!o.expected_numerics.is_null() && logits_hashes.back()!=o.expected_numerics.at("logits_sha256").at(i))
+            if(!o.expected_numerics.is_null() && logits_hashes.back()!=o.expected_numerics.at("logits_sha256").at(i)) {
+                if(!o.verify.empty()) {
+                    std::ofstream mismatch(o.verify/("mismatched-logits-"+std::to_string(i)+".f32"),std::ios::binary);
+                    mismatch.exceptions(std::ios::failbit|std::ios::badbit);
+                    mismatch.write(reinterpret_cast<const char*>(l),n*sizeof(float));
+                    mismatch.close();
+                }
+                std::cerr<<"Logits mismatch at epoch "<<i<<", expected "<<o.expected_numerics.at("logits_sha256").at(i)
+                         <<", observed "<<logits_hashes.back()<<", observed argmax "<<(std::max_element(l,l+n)-l)<<'\n';
                 core::fail("LOGITS_OR_TOKEN_MISMATCH",7);
+            }
 #endif
 #endif
             if(witness && !o.verify.empty()) {

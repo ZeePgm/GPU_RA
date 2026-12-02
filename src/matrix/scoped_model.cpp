@@ -101,7 +101,11 @@ J execute(const std::string& action,const Flags& f) {
         check_hash(as_path(needs.at("audit")),needs.at("audit_sha256"));
         if(core::hash(needs.at("identity"))!=needs.at("compatibility_sha256")) core::fail("PLAN_IDENTITY_MISMATCH",5);
         for(auto it=pair.identity.begin();it!=pair.identity.end();++it)
-            if(needs.at("identity").at(it.key())!=it.value()) core::fail("PROFILE_IDENTITY_MISMATCH",5);
+            if(needs.at("identity").at(it.key())!=it.value()) {
+                std::cerr<<"Frozen execution identity differs at "<<it.key()<<": expected="<<needs.at("identity").at(it.key())
+                         <<" actual="<<it.value()<<'\n';
+                core::fail("PROFILE_IDENTITY_MISMATCH",5);
+            }
         if(sampling && needs.at("status")!="NEEDS_CALIBRATION") core::fail("PROFILE_IDENTITY_MISMATCH",5);
         if(controlled) {
             if(needs.at("status")!="READY") core::fail("NEEDS_CALIBRATION",3);
@@ -136,7 +140,9 @@ J execute(const std::string& action,const Flags& f) {
         const auto profile=profiling::acquire_profile(needs.at("identity"),{},out/"compute-profile.json",[&](bool collect,unsigned pass) {
             if(collect) start_collector();
             ScopedGraph graph(m,tile,false,false,collect?collector.get():nullptr,nullptr);
-            const auto actual=graph.run(args,!collect);
+            J actual;
+            try {actual=graph.run(args,!collect);}
+            catch(...) {std::cerr<<"Native calibration pass "<<pass<<" collector="<<collect<<'\n';throw;}
             if(actual.at("witness")!=needs.at("numerical_reference")) core::fail("NATIVE_BASELINE_UNSTABLE",7);
             if(graph.geometries!=needs.at("tile_plan")) core::fail("TILE_PLAN_MISMATCH",8);
             return J{{"collector_enabled",collect},{"index",std::to_string(pass)},{"rows",graph.rows},

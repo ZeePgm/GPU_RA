@@ -100,6 +100,10 @@ TileProducts resolve_tile_products(const fs::path& cupti,const J& fixture) {
         {"cupti_sha256",file_sha256(cupti)},{"cupti_api",std::to_string(profiling::header_api())},{"device_uuid",uuid},
         {"device",dp.name},{"sm",std::to_string(dp.major*10+dp.minor)},{"driver",std::to_string(driver)},
         {"runtime",std::to_string(runtime)},{"tf32","0"},{"pdl",false},{"segmentation",profile},{"arithmetic","scalar_f16_f32"}};
+#ifdef _WIN32
+    const char* workspace=std::getenv("CUBLAS_WORKSPACE_CONFIG");
+    id["cublas_workspace_config"]=workspace ? workspace : "unset";
+#endif
     return {id,gate,core::number(gate.at("site"))};
 }
 core::Json tile_probe(int argc,char** argv) {

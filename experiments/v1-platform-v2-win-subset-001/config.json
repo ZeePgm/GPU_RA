@@ -16,7 +16,8 @@
       "PLAT-P2-REGION-W",
       "PLAT-P2-PTX-W"
     ],
-    "hold_ns": 20000000
+    "hold_ns": 20000000,
+    "target_cublas_workspace": ":4096:8"
   },
   "acceptance": {
     "revision": "v2-erratum-1",

@@ -27,6 +27,13 @@ foreach($pair in @(@('ptx',$Ptx),@('ptx-access',$PtxDetail),@('matrix',$Matrix),
  $entries[$slot]=[ordered]@{binary=$binary;capabilities=$cap;products=@($products)}
 }
 if($entries.Count -eq 0){throw 'Supply at least one built adapter'}
+if($IsWindows -and $ScopedNative -and $ScopedTarget){
+ $collectors=@(@($ScopedNative,$ScopedTarget) | ForEach-Object {
+     $dll=Join-Path (Split-Path -Parent $_) 'gpu-ra-activity.dll'
+     (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash
+ })
+ if($collectors[0] -cne $collectors[1]){throw 'Scoped native and controlled probes require byte-identical CUPTI collectors'}
+}
 $target=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
 [void][IO.Directory]::CreateDirectory($target)
 $path=Join-Path $target 'adapters.local.json'

@@ -22,6 +22,12 @@ if ($IsWindows -and $Endpoint -ceq 'windows-sm120a') {
     $settings=Get-Content -Raw -LiteralPath $configFile | ConvertFrom-Json -AsHashtable
     if ($settings.parameters.tf32_override -cne '0') {throw 'Expected the fixed local native baseline'}
     $env:NVIDIA_TF32_OVERRIDE=$settings.parameters.tf32_override
+    if ($Stage -ceq 'PLAT-P2') {
+        $workspace=$settings.parameters.target_cublas_workspace
+        if($workspace -cne ':4096:8'){throw 'Unexpected local cuBLAS workspace policy'}
+        $env:CUBLAS_WORKSPACE_CONFIG=$workspace
+    }
+    $env:VSCMD_SKIP_SENDTELEMETRY='1'
     $env:PYTHONUTF8='1'
     $env:VSLANG='1033'
     $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
