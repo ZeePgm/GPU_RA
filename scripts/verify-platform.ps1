@@ -17,6 +17,17 @@ $catalogPath=Join-Path $root 'tests/platform/cases-v2.json'
 $local=Get-Content -Raw -LiteralPath $Manifest | ConvertFrom-Json -AsHashtable
 $record=Get-Content -Raw -LiteralPath $env:GPU_RA_RUN_RECORD | ConvertFrom-Json -AsHashtable
 $python=$record.host.python_executable
+if ($IsWindows -and $Endpoint -ceq 'windows-sm120a') {
+    $configFile=Join-Path $root ("experiments/" + $record.experiment_id + "/config.json")
+    $settings=Get-Content -Raw -LiteralPath $configFile | ConvertFrom-Json -AsHashtable
+    if ($settings.parameters.tf32_override -cne '0') {throw 'Expected the fixed local native baseline'}
+    $env:NVIDIA_TF32_OVERRIDE=$settings.parameters.tf32_override
+    $env:PYTHONUTF8='1'
+    $env:VSLANG='1033'
+    $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+    $vs=& $vswhere -latest -version '[17.0,18.0)' -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    & (Join-Path $vs 'Common7/Tools/Launch-VsDevShell.ps1') -Arch amd64 -HostArch amd64 -SkipAutomaticLocation | Out-Null
+}
 $policy=Join-Path $root 'tests/platform/acceptance_rules.py'
 $resolved=& $python $policy catalog
 if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve versioned acceptance rules' }
@@ -37,11 +48,16 @@ $Entry=(Resolve-Path -LiteralPath $Entry).Path
 $Manifest=(Resolve-Path -LiteralPath $Manifest).Path
 $ids=@($Case -split ',' | Where-Object { $_ })
 $cases=@($catalog.cases | Where-Object { $_.stage -ceq $Stage -and $Endpoint -cin $_.endpoints -and (-not $ids.Count -or $_.id -cin $ids) })
-if ($ids.Count) {Assert-That ($ids.Count -eq $cases.Count) 'Unknown, duplicate or inapplicable case selection'}
+if ($ids.Count) {
+    Assert-That ($ids.Count -eq $cases.Count) 'Unknown, duplicate or inapplicable case selection'
+    $selected=@{}; foreach($item in $cases){$selected[$item.id]=$item}
+    $cases=@(foreach($id in $ids){$selected[$id]})
+}
 Assert-That ($catalog.cases.Count -eq 29 -and $cases.Count -gt 0) 'Invalid catalog, endpoint or case selection'
 [void][IO.Directory]::CreateDirectory($out)
 $receipt=[ordered]@{schema='gpu_ra.stage_receipt.v2';experiment_id=$record.experiment_id;run_id=$record.run_id;stage=$Stage;endpoint=$Endpoint;candidate_commit=$record.code_commit;catalog_sha256=Hash $catalogPath;manifest_sha256=Hash $Manifest;cases=@()}
 $passed=@{}
+$verifiedWindowsHooks=$null
 $receipt.acceptance_revision=$catalog.acceptance_revision
 $receipt.acceptance_rules_sha256=Hash (Join-Path $root 'tests/platform/cases-v2-erratum-1.json')
 foreach ($ref in @($local.prior_receipts | Where-Object { $_ })) {
@@ -49,6 +65,20 @@ foreach ($ref in @($local.prior_receipts | Where-Object { $_ })) {
     Assert-That ($prior.acceptance_rules_sha256 -ceq $receipt.acceptance_rules_sha256) 'Prior receipt uses a different acceptance revision'
     Assert-That ((Hash $ref.path) -ceq $ref.sha256 -and $prior.candidate_commit -ceq $record.code_commit -and $prior.experiment_id -ceq $record.experiment_id -and $prior.endpoint -ceq $Endpoint -and $prior.catalog_sha256 -ceq $receipt.catalog_sha256) 'Prior receipt identity differs'
     foreach ($p in $prior.cases) { if ($p.state -cin @('executed','reused') -and $p.verdict -ceq 'passed') { $passed[$p.case_id]=$p.dependency_fingerprint } }
+    if($IsWindows -and $prior.stage -ceq 'PLAT-P1') {
+        $hook=@($prior.cases | Where-Object { $_.case_id -ceq 'PLAT-P1-HOOK-REVIEW' -and $_.verdict -ceq 'passed' })
+        $marker=@($prior.cases | Where-Object { $_.case_id -ceq 'PLAT-P1-ADMISSION' -and $_.verdict -ceq 'passed' })
+        if($hook.Count -eq 1 -and $marker.Count -eq 1) {
+            $file=Join-Path (Split-Path -Parent $ref.path) 'PLAT-P1-HOOK-REVIEW/hook-manifest.json'
+            Assert-That ((Hash $file) -ceq $hook[0].result.hook_manifest_sha256) 'Prior review content differs'
+            foreach($variant in 'result','ptx-native','native') {
+                $product=Join-Path $local.build_root "$variant/bin/ggml-cuda.dll"
+                Assert-That ((Hash $product) -ceq $hook[0].result.products[$variant].sha256) 'Prior review uses another Windows module'
+            }
+            Assert-That ($marker[0].result.selected.refused_subdispatch_launches -ceq '0' -and $marker[0].result.unselected.subdispatch_launches -ceq '1') 'Prior CUDA admission probes differ'
+            $verifiedWindowsHooks=@{stage_sha256=$ref.sha256;hook_manifest_sha256=Hash $file;source_run=$prior.run_id}
+        }
+    }
 }
 function Invoke-Recorded([string]$Name,[string]$Exe,[string[]]$Argv,[switch]$Json,[int]$ExpectedExit=0) {
     $stdout=Join-Path $caseDir "$Name.stdout"
@@ -65,12 +95,16 @@ function Invoke-Entry([string]$Name,[string[]]$Argv) {
     Invoke-Recorded $Name $pwsh (@('-NoProfile','-File',$Entry)+$Argv) -Json
 }
 $p1Helper=Join-Path $root 'tests/platform/inspect_p1.py'
+function Get-CuptiLibrary {
+    if($IsWindows){return (Resolve-Path -LiteralPath $local.cupti_library).Path}
+    return (Get-Item -LiteralPath (Join-Path $local.cuda_root 'lib64/libcupti.so')).ResolveLinkTarget($true).FullName
+}
 function Invoke-ModelTarget($Item,[bool]$WithHold) {
     $isTile=$Item.profile.clock -ceq 'ptx_serial_tile_target_v1'
     $adapter=if($isTile){'ptx'}else{'region'}
     $config=(Resolve-Path -LiteralPath $(if($isTile){'configs/platform-v1/ptx.json'}else{'configs/platform-v1/region.ini'})).Path
     $model=$local[$Item.model.ToLowerInvariant()]
-    $cupti=(Get-Item -LiteralPath (Join-Path $local.cuda_root 'lib64/libcupti.so')).ResolveLinkTarget($true).FullName
+    $cupti=Get-CuptiLibrary
     $scopeId=if($Item.scope.ref){$Item.scope.ref}else{$Item.scope.by_endpoint[$Endpoint]}
     $scope=@{};foreach($key in $catalog.scopes[$scopeId].Keys){$scope[$key]=$catalog.scopes[$scopeId][$key]};$scope.phases=@('prefill','decode')
     $work=@{};foreach($key in $catalog.workloads.LLAMA_TWO_STEP.Keys){$work[$key]=$catalog.workloads.LLAMA_TWO_STEP[$key]};$work.prompt_file=(Resolve-Path -LiteralPath 'examples/prompt.txt').Path
@@ -105,7 +139,25 @@ function Invoke-ModelTarget($Item,[bool]$WithHold) {
         Assert-That ($result.target_valid -and $result.scope_status -ceq 'COMPLETE_FOR_EXECUTED_SCOPE' -and $result.required_exercised -ceq 'ALL_REQUIRED' -and
             $result.epochs.Count -eq 2 -and $result.profile_cursor -ceq $cal.rows -and [uint64]$t.elapsed_ps -eq ([uint64]$t.compute_ps+[uint64]$t.exposed_media_wait_ps) -and
             $t.pending -ceq '0' -and ($isTile -or $t.parent_reads_completed -ceq '2')) 'Model scope, numerical witness or target equation failed'
+        if($isTile) {
+            $cold=0
+            foreach($epoch in $r.verified_pages_by_epoch.Keys) {
+                $expected=@($r.verified_pages_by_epoch[$epoch])
+                $served=@($r.served_pages_by_epoch[$epoch])
+                Assert-That ($expected.Count -gt 0 -and ($expected -join '|') -ceq ($served -join '|')) 'Tile page set differs'
+                $cold+=$expected.Count
+            }
+            Assert-That ($r.verified_pages_by_epoch.Count -eq 2 -and $r.served_pages_by_epoch.Count -eq 2 -and
+                $cold -eq [uint64]$t.parent_reads_completed -and [uint64]$t.ready_reuses -gt 0 -and
+                [uint64]$r.tiles -eq ($cold+[uint64]$t.ready_reuses) -and [uint64]$r.actual_source_loads -ge [uint64]$r.tiles) 'Incomplete first-touch, reuse or tile consumption'
+        }
         if($leg -ceq 'held') {
+            $baseExecution=$results.base.execution
+            $baseClock=if($isTile){$baseExecution.target}else{$baseExecution}
+            foreach($field in 'semantic_request_hash','semantic_completion_hash','tile_dependency_hash') {
+                Assert-That ($baseExecution.hashes[$field] -ceq $r.hashes[$field]) "Hold changed $field"
+            }
+            Assert-That ($baseClock.elapsed_ps -ceq $t.elapsed_ps) 'Hold changed target elapsed time'
             Assert-That ($results.base.execution.semantic_sha256 -ceq $r.semantic_sha256 -and $r.holds.Count -eq [uint64]$t.parent_reads_completed -and
                 @($r.holds|Where-Object {[uint64]$_.observed_ns -lt 20000000}).Count -eq 0) 'Host hold changed target or lacked per-read observations'
         }
@@ -135,7 +187,8 @@ if ($Stage -cin @('PLAT-P1','PLAT-P2','PLAT-P3','PLAT-P4')) {
     [void](Invoke-Entry 'ptx-resolve' @('contract-test','resolve-media','ptx','configs/platform-v1/ptx.json'))
     [void](Invoke-Entry 'region-resolve' @('contract-test','resolve-media','region','configs/platform-v1/region.ini'))
     $prereq=Invoke-Recorded 'prerequisites' $python @($p1Helper,'dependencies-current','--manifest',$Manifest,'--output',$caseDir) -Json
-    if($Stage -cin @('PLAT-P2','PLAT-P3','PLAT-P4') -and @($cases|Where-Object {$_.requires.prior_case_refs -contains 'PLAT-P1-ADMISSION'}).Count) {
+    if($verifiedWindowsHooks){$current.prior_windows_hooks=$verifiedWindowsHooks}
+    elseif($Stage -cin @('PLAT-P2','PLAT-P3','PLAT-P4') -and @($cases|Where-Object {$_.requires.prior_case_refs -contains 'PLAT-P1-ADMISSION'}).Count) {
         $dir=Join-Path $caseDir 'hook-review';[void][IO.Directory]::CreateDirectory($dir)
         [void](Invoke-Recorded 'hook-review' $python @($p1Helper,'review','--manifest',$Manifest,'--output',$dir) -Json)
         $inside=Invoke-Recorded 'marker-in' $pwsh @('-NoProfile','-File',$Entry,'contract-test','admission','selected_unknown') -ExpectedExit 3 -Json
@@ -230,24 +283,25 @@ foreach ($item in $cases) {
                     Assert-That ($outside.marker_after -ceq '1' -and $outside.subdispatch_launches -ceq '1' -and -not $outside.expanded_selected_scope) 'Unselected GPU marker mismatch'
                     $current.result=@{selected=$inside;unselected=$outside}
                 }
-                'PLAT-P1-M0-L' {
+                {$_ -cin @('PLAT-P1-M0-L','PLAT-P1-M0-W')} {
+                    $scopeId=$item.scope.ref
                     $modelArgs=@('--model',$local.m0,'--prompt-file','examples/prompt.txt','--max-new-tokens','2','--media-config','configs/platform-v1/ptx.json')
                     $inventory=Join-Path $caseDir 'inventory'
                     $inv=Invoke-Entry 'enumerate' @('inventory','--model',$local.m0,'--output',$inventory)
                     foreach($leg in 'native','native-repeat') {
-                        [void](Invoke-Entry $leg (@('native-audit','--catalog',$catalogPath,'--scope-id','S-L','--output',(Join-Path $caseDir $leg))+$modelArgs))
+                        [void](Invoke-Entry $leg (@('native-audit','--catalog',$catalogPath,'--scope-id',$scopeId,'--output',(Join-Path $caseDir $leg))+$modelArgs))
                     }
                     $ref=Invoke-Recorded 'fixed-reference' $python @($p1Helper,'compare-native','--manifest',$Manifest,'--output',$caseDir) -Json
                     $current.fixed_tf32_reference=$ref
                     Save-Json $current (Join-Path $caseDir 'native-reference-receipt.json')
                     $planDir=Join-Path $caseDir 'plan'
-                    $plan=Invoke-Entry 'plan' @('plan','--inventory',(Join-Path $inventory 'inventory.json'),'--catalog',$catalogPath,'--scope-id','S-L','--native',(Join-Path $caseDir 'native'),'--output',$planDir)
+                    $plan=Invoke-Entry 'plan' @('plan','--inventory',(Join-Path $inventory 'inventory.json'),'--catalog',$catalogPath,'--scope-id',$scopeId,'--native',(Join-Path $caseDir 'native'),'--output',$planDir)
                     $resDir=Join-Path $caseDir 'controlled'
                     $got=Invoke-Entry 'controlled' (@('run-plan','--plan',(Join-Path $planDir 'plan.json'),'--output',$resDir)+$modelArgs)
                     $budget=Get-Content -Raw -LiteralPath (Join-Path $resDir 'initialization-budget.json') | ConvertFrom-Json -AsHashtable -Depth 32
                     $launches=@($got.epochs.dispatch.events | ForEach-Object { $_ } | Where-Object { $_.kind -ceq 'launch' } | ForEach-Object { $_.path } | Sort-Object -Unique)
-                    $want=@('llama.binbcast_weight.v1','llama.convert_f16_f32.v1','llama.getrows_weight.v1','llama.mmvf_f16.v1')
-                    Assert-That (($launches -join ',') -ceq ($want -join ',')) 'Four required actual capability families were not all exercised'
+                    $want=@(($item.expected.checks | Where-Object { $_.id -ceq 'actual_capability_families' }).expected | Sort-Object -Unique)
+                    Assert-That (($launches -join ',') -ceq ($want -join ',')) 'Actual CUDA capability families differ from the endpoint case'
                     Assert-That ($got.drained -and $got.scope_status -ceq 'COMPLETE_FOR_EXECUTED_SCOPE' -and $got.epochs.Count -eq 2 -and -not $got.target_valid -and $null -eq $got.target_gpu_media_time_ps) 'Incomplete execution or inappropriate live target'
                     Assert-That ($budget.prefix_intervals.Count -eq 256 -and $budget.initialization_write_parents -ceq $budget.reservation_pages -and $budget.max_events_per_batch -ceq '2000000000' -and [uint64]$budget.peak_events_per_tick -le 100000 -and [uint64]$budget.peak_rounds_per_tick -le 100000) 'Initialization or interval budget evidence incomplete'
                     $current.result=@{inventory=$inv;reference=$ref;plan_sha256=$plan.plan_sha256;tokens=$got.tokens;capabilities=$launches;
@@ -258,7 +312,7 @@ foreach ($item in $cases) {
                     $current.result=Invoke-Entry 'region-clock' @('contract-test','clock',$catalogPath,'configs/platform-v1/region.ini')
                     Assert-That ($current.result.status -ceq 'passed' -and $current.result.C04.Count -eq 7) 'Incomplete clock fixture evidence'
                 }
-                'PLAT-P2-REGION-L' { $current.result=Invoke-ModelTarget $item $true }
+                {$_ -cin @('PLAT-P2-REGION-L','PLAT-P2-REGION-W')} { $current.result=Invoke-ModelTarget $item $true }
                 'PLAT-P3-REGION-RECORD' { $current.result=Invoke-ModelTarget $item $false }
                 'PLAT-P3-PTX-TARGET-RECORD' { $current.result=Invoke-ModelTarget $item $false }
                 'PLAT-P3-ABI' {
@@ -267,7 +321,7 @@ foreach ($item in $cases) {
                 'PLAT-P3-EVIDENCE' {
                     $current.result=Invoke-Recorded 'evidence' $python @('tests/platform/host_contract.py','evidence','--build',(Resolve-Path $local.build_root).Path,'--output',$caseDir,'--catalog',$catalogPath) -Json
                 }
-                'PLAT-P2-PTX-L' { $current.result=Invoke-ModelTarget $item $true }
+                {$_ -cin @('PLAT-P2-PTX-L','PLAT-P2-PTX-W')} { $current.result=Invoke-ModelTarget $item $true }
                 'PLAT-P4-M1-REGION' { $current.result=Invoke-ModelTarget $item $false }
                 {$_ -cin @('PLAT-P4-TORCH-B1','PLAT-P4-TORCH-B8','PLAT-P4-TORCH-GUARD')} {
                     $torchRoot=(Resolve-Path -LiteralPath $local.torch_env).Path
@@ -281,7 +335,7 @@ foreach ($item in $cases) {
                         Assert-That ($expected.Count -eq 1 -and $expected[0].sha256 -ceq (Hash $actualPath)) "F1 regenerated input differs from the registered snapshot for $asset"
                     }
                     $batch=if($item.id -ceq 'PLAT-P4-TORCH-B8'){'8'}else{'1'}
-                    $cupti=(Get-Item -LiteralPath (Join-Path $local.cuda_root 'lib64/libcupti.so')).ResolveLinkTarget($true).FullName
+                    $cupti=Get-CuptiLibrary
                     $argv=@('src/adapters/torch/linear.py','--batch',$batch,'--weight',$weight,'--config',(Resolve-Path 'configs/platform-v1/region.ini').Path,
                         '--build',(Resolve-Path $local.build_root).Path,'--cupti',$cupti,'--environment',(Join-Path $torchRoot 'environment.json'),'--output',(Join-Path $caseDir 'torch'))
                     if($item.id -ceq 'PLAT-P4-TORCH-GUARD'){$argv+='--guard'}
@@ -319,7 +373,7 @@ foreach ($item in $cases) {
                     }
                 }
                 'PLAT-P2-COLLECTOR' {
-                    $cupti=(Get-Item -LiteralPath (Join-Path $local.cuda_root 'lib64/libcupti.so')).ResolveLinkTarget($true).FullName
+                    $cupti=Get-CuptiLibrary
                     $current.result=Invoke-Entry 'collector' @('contract-test','collector',$catalogPath,$cupti)
                     $collectorPath=Join-Path $local.build_root 'ptx-native/bin/libgpu-ra-activity.so'
                     Invoke-Recorded 'dependencies' 'ldd' @($collectorPath)
@@ -344,7 +398,7 @@ foreach ($item in $cases) {
                         $current.result.PTC02.initialization_write_parents -ceq '16' -and $current.result.PTC01.target.target_gpu_media_time_ps -ceq '105000') 'PTX clock evidence differs from the frozen contract'
                 }
                 'PLAT-P2-PTX-PROFILE' {
-                    $cupti=(Get-Item -LiteralPath (Join-Path $local.cuda_root 'lib64/libcupti.so')).ResolveLinkTarget($true).FullName
+                    $cupti=Get-CuptiLibrary
                     $probeArgs=@($catalogPath,'configs/platform-v1/ptx.json',$cupti)
                     $review=Join-Path $caseDir 'hook-review'
                     [void][IO.Directory]::CreateDirectory($review)

@@ -101,7 +101,12 @@ struct Collector::Impl {
         flush(lib.get<decltype(flush)>("cuptiActivityFlushAll")),disable(lib.get<decltype(disable)>("cuptiActivityDisable")),
         timestamp(lib.get<decltype(timestamp)>("cuptiGetTimestamp")),unsubscribe(lib.get<decltype(unsubscribe)>("cuptiUnsubscribe")),device(dev) {
         auto version=lib.get<decltype(&cuptiGetVersion)>("cuptiGetVersion");
-#ifndef _WIN32
+#ifdef _WIN32
+        std::vector<wchar_t> loaded(32768);
+        DWORD length=GetModuleFileNameW(lib.handle,loaded.data(),static_cast<DWORD>(loaded.size()));
+        if(!length || length>=loaded.size() || !std::filesystem::equivalent(path,std::wstring(loaded.data(),length)))
+            error("CUPTI_LIBRARY_IDENTITY_MISMATCH");
+#else
         Dl_info loaded{};if(!dladdr(reinterpret_cast<void*>(version),&loaded) ||
             !std::filesystem::equivalent(path,loaded.dli_fname)) error("CUPTI_LIBRARY_IDENTITY_MISMATCH");
 #endif

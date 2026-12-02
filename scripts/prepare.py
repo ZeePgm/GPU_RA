@@ -19,6 +19,13 @@ def git(directory, *args, capture=False, env=None):
     ).stdout
 
 
+def tile_layers():
+    layers = ["platform-tile", "platform-kernel-names"]
+    if os.name == "nt":
+        layers.append("platform-sm120a-getrows")
+    return layers
+
+
 def verify(directory, platform_v2=False, tiles=False):
     if git(directory, "rev-parse", "HEAD", capture=True).strip() != COMMIT:
         raise ValueError("Unexpected llama.cpp commit")
@@ -37,7 +44,7 @@ def verify(directory, platform_v2=False, tiles=False):
         if platform_v2 and expected != identity["tree"]:
             raise ValueError("Unexpected integrated llama.cpp tree")
         if tiles:
-            for name in ("platform-tile", "platform-kernel-names"):
+            for name in tile_layers():
                 overlay = PATCH.with_name(name + ".patch")
                 layer = json.loads(PATCH.with_name(name + ".identity.json").read_bytes())
                 if not platform_v2 or expected != layer["base_tree"] or hashlib.sha256(overlay.read_bytes()).hexdigest() != layer["patch_sha256"]:
@@ -68,8 +75,8 @@ def prepare(destination, repository, platform_v2=False, tiles=False):
         if platform_v2:
             git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH.with_name("platform-v2.patch")))
         if tiles:
-            git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH.with_name("platform-tile.patch")))
-            git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH.with_name("platform-kernel-names.patch")))
+            for name in tile_layers():
+                git(tree, "apply", "--index", "--whitespace=nowarn", str(PATCH.with_name(name + ".patch")))
         verify(tree, platform_v2, tiles)
         os.rename(tree, destination)
 

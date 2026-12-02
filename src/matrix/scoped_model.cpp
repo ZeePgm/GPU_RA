@@ -217,11 +217,21 @@ J execute(const std::string& action,const Flags& f) {
     return compact;
 }
 }
-int main(int argc,char** argv) try {
+static int command_main(int argc,char** argv) try {
     require(argc>=2,"Scoped model action required");
     if(std::string(argv[1])=="capabilities"){
-        std::cout<<J({{"method","scoped-model"},{"variant",GPU_RA_VARIANT},{"clocks",{"serialized_target_v1","ptx_serial_tile_target_v1"}}}).dump()<<'\n';return 0;
+        J result={{"method","scoped-model"},{"variant",GPU_RA_VARIANT},{"clocks",{"serialized_target_v1","ptx_serial_tile_target_v1"}}};
+#ifdef _WIN32
+        result["loaded_modules"]=loaded_windows_modules();
+#endif
+        std::cout<<result.dump()<<'\n';return 0;
     }
     std::cout<<execute(argv[1],Flags(argc,argv)).dump()<<'\n';return 0;
 }catch(const core::Error& err){std::cerr<<J({{"status","failed"},{"error_code",err.code},{"error_category",err.category},{"exit_code",std::to_string(err.exit_code)}}).dump()<<'\n';return err.exit_code;}
 catch(const std::exception& ex){std::cerr<<J({{"status","failed"},{"error",ex.what()}}).dump()<<'\n';return 1;}
+
+#ifdef _WIN32
+int wmain(int argc,wchar_t** args) {return gpu_ra::windows_main(argc,args,command_main);}
+#else
+int main(int argc,char** argv) {return command_main(argc,argv);}
+#endif

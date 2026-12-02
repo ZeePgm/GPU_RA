@@ -11,6 +11,9 @@
 extern "C" {
 __device__ void* GPU_RA_PAGE_STATE = nullptr;
 
+#ifdef _WIN32
+__declspec(dllexport)
+#endif
 cudaError_t GPU_RA_PAGE_BIND(void* state) {
     return cudaMemcpyToSymbol(GPU_RA_PAGE_STATE, &state, sizeof(state));
 }

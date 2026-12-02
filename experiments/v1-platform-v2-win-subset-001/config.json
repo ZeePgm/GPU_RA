@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-win-subset-001",
+  "parameters": {
+    "source_commit": "c9fe3faff492b52b8f6efccd1e1d4fe1c398af6e",
+    "endpoint": "windows-sm120a",
+    "model": "M0",
+    "workload": "LLAMA_TWO_STEP",
+    "tf32_override": "0",
+    "scopes": [
+      "S-G10",
+      "S-E"
+    ],
+    "case_ids": [
+      "PLAT-P1-M0-W",
+      "PLAT-P2-REGION-W",
+      "PLAT-P2-PTX-W"
+    ],
+    "hold_ns": 20000000
+  },
+  "acceptance": {
+    "revision": "v2-erratum-1",
+    "native": "same endpoint and arithmetic, complete finite logits and KV byte equality",
+    "live": "scope, per-epoch first touch, two native dispatch families, drain",
+    "targets": "matched frozen local CUPTI and exact base/hold target and dependency identities",
+    "embedding": "matched unsliced/sliced, one verified F16 load site; complete SM120a PDL inspection"
+  }
+}

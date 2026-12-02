@@ -578,7 +578,11 @@ static int command_main(int argc,char** argv) {
             std::cout<<gpu_ra::replay_trace(fs::u8path(argv[3]),file_sha256(loaded_module(Module::cuda)),file_sha256(loaded_module()))<<std::endl;
             return 0;
         }
-        if(argc==2 && std::string(argv[1])=="capabilities"){std::cout<<capabilities().dump(2)<<'\n';return 0;}
+        if(argc==2 && std::string(argv[1])=="capabilities"){auto result=capabilities();
+#ifdef _WIN32
+            result["loaded_modules"]=loaded_windows_modules();
+#endif
+            std::cout<<result.dump(2)<<'\n';return 0;}
         require(argc>=2 && (std::string(argv[1])=="run" || std::string(argv[1])=="contract-test"
 #ifdef GPU_RA_PLATFORM_V2
                 || std::string(argv[1])=="run-plan" || std::string(argv[1])=="native-audit"

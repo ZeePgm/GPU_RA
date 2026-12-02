@@ -1,0 +1,10 @@
+{
+  "endpoint": "windows-sm120a",
+  "build_root": "E:/gpu-ra/build/windows-sm120a",
+  "platform_tiles": true,
+  "m0": "E:/models/Qwen3-0.6B-F16.gguf",
+  "cuda_root": "D:/tools/cuda-13.0.2",
+  "cupti_library": "D:/tools/cuda-13.0.2/lib/cupti64_2025.3.1.dll",
+  "cuobjdump": "D:/tools/cuda-13.0.2/bin/cuobjdump.exe",
+  "nvdisasm": "D:/tools/cuda-13.0.2/bin/nvdisasm.exe"
+}

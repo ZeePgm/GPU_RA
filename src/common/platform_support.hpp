@@ -80,6 +80,19 @@ inline fs::path loaded_module(Module module = Module::executable) {
 #endif
 }
 #ifdef _WIN32
+inline Json loaded_windows_modules() {
+    Json modules=Json::object();
+    for (const wchar_t* name : {L"llama.dll", L"ggml.dll", L"ggml-base.dll", L"ggml-cuda.dll", L"gpu-ra-activity.dll"}) {
+        HMODULE module=GetModuleHandleW(name);
+        if (!module) continue;
+        std::vector<wchar_t> path(32768);
+        DWORD length=GetModuleFileNameW(module,path.data(),static_cast<DWORD>(path.size()));
+        require(length && length<path.size(),"cannot resolve Windows dependency");
+        fs::path file(std::wstring(path.data(),length));
+        modules[file.filename().u8string()]=file.u8string();
+    }
+    return modules;
+}
 inline int windows_main(int argc,wchar_t** wide,int (*command)(int,char**)) {
     std::vector<std::string> strings;
     strings.reserve(argc);

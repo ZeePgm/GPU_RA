@@ -18,6 +18,9 @@ def save(path, value):
 
 
 def dependencies(man,out):
+    if man["endpoint"]=="windows-sm120a":
+        from windows_evidence import dependencies as windows_dependencies
+        return windows_dependencies(man,out)
     eid=load(os.environ["GPU_RA_RUN_RECORD"])["experiment_id"]
     decision_path=ROOT/"experiments"/eid/"baseline/fixed-tf32-decision.json"
     decision=load(decision_path)
@@ -55,6 +58,16 @@ def excerpt(raw,token,path):
     return {"path":path.name,"start_line":first+1,"end_line":last,"sha256":sha(path)}
 
 
+def compiler_args(line,response=False):
+    if os.name=="nt":
+        import sys
+        if str(ROOT/"ptx") not in sys.path:
+            sys.path.insert(0,str(ROOT/"ptx"))
+        from compile_cuda import win_argv
+        return win_argv("nvcc "+line)[1:] if response else win_argv(line)
+    return shlex.split(line)
+
+
 def effective_args(args,directory,ancestors=()):
     full=[]
     argv=iter(args)
@@ -70,7 +83,7 @@ def effective_args(args,directory,ancestors=()):
         for ref in refs.split(","):
             file=(directory/ref).resolve()
             check(file not in ancestors,"recursive NVCC option file")
-            full.extend(effective_args(shlex.split(file.read_text()),directory,(*ancestors,file)))
+            full.extend(effective_args(compiler_args(file.read_text(encoding="utf-8-sig").replace("\n"," "),True),directory,(*ancestors,file)))
     return full
 
 
@@ -82,13 +95,22 @@ def reviewed_commands(build,variant):
         name=Path(row["file"])
         if name.suffix!=".cu" or "ggml-cuda.dir" not in row.get("command",str(row.get("arguments",""))):
             continue
-        command=row.get("arguments") or shlex.split(row["command"])
+        command=row.get("arguments") or compiler_args(row["command"])
         args=effective_args(command,Path(row["directory"]))
         check(any(a in ("-DGPU_RA_DISABLE_PDL","-DGPU_RA_DISABLE_PDL=1") for a in args),"PDL provenance missing for "+str(name))
         if variant in ("result","ptx-native"):
             check(any(a in ("-DGPU_RA_PROJECTION_PARTITION","-DGPU_RA_PROJECTION_PARTITION=1") for a in args),"missing partition")
         raw_args[str(name)]=args
-        rows[str(name)]=[a.replace(str(build/variant),"<variant>") for a in args if a!="-DGPU_RA_PASSTHROUGH"]
+        canonical=[]
+        it=iter(args)
+        for arg in it:
+            if arg=="--keep-dir":
+                next(it)
+                continue
+            if arg in ("--keep","-DGPU_RA_PASSTHROUGH","-DGPU_RA_PASSTHROUGH=1"):
+                continue
+            canonical.append(arg.replace("\\","/").replace((build/variant).as_posix(),"<variant>"))
+        rows[str(name)]=canonical
     check(len(rows)>20,"incomplete ggml-cuda compilation database")
     return rows,raw_args
 
@@ -98,7 +120,7 @@ def review(man,out):
     ids=load(ROOT/"patches/platform-v2.identity.json");cat=load(CATALOG)["hook_review_contract"]
     candidate_tree=ids["tree"]
     if man.get("platform_tiles",False):
-        for name in ("platform-tile","platform-kernel-names"):
+        for name in (["platform-tile","platform-kernel-names"]+(["platform-sm120a-getrows"] if os.name=="nt" else [])):
             overlay=load(ROOT/"patches"/(name+".identity.json"))
             check(overlay["base_tree"]==candidate_tree and sha(ROOT/"patches"/(name+".patch"))==overlay["patch_sha256"],"overlay drift "+name)
             candidate_tree=overlay["tree"]
@@ -122,7 +144,7 @@ def review(man,out):
           "read_write_alias_scope":"actual data address and extent checked against current selected runtime bindings",
           "error_return_chain":"dispatch callback -> typed host rejection or scheduler status -> graph compute failure -> llama_process -> structured entry status",
           "native_audit_behavior":"shared host callback logs selected paths in native_passthrough without opening page service",
-          "positive_negative_probe_or_inherited_claim":["PLAT-P1-ADMISSION","PLAT-P1-M0-L"]}
+          "positive_negative_probe_or_inherited_claim":["PLAT-P1-ADMISSION","PLAT-P1-M0-W" if os.name=="nt" else "PLAT-P1-M0-L"]}
         artifacts.append(row)
     cuda_src=(llama/(CUDA+"ggml-cuda.cu")).read_text()
     for marker in ['catch(const gpu_ra_rejected&) { return false; }','if(!ok) return false;',
@@ -136,21 +158,22 @@ def review(man,out):
     for variant,slot in [("result","ptx"),("ptx-native","ptx-native"),("native","matrix")]:
         rows,args=reviewed_commands(build,variant);compiled[variant]=rows;args_by[variant]=args
         file=out/(variant+".commands.json");save(file,args)
-        product=Path(registry[slot]["binary"]).parent/"libggml-cuda.so"
+        product=Path(registry[slot]["binary"]).parent/("ggml-cuda.dll" if os.name=="nt" else "libggml-cuda.so")
         products[variant]={"path":str(product.resolve()),"sha256":sha(product),"cuda_units":len(rows),"commands_sha256":sha(file)}
         # Re-run the compiler preprocessor on a real TU with its actual response files and defines.
-        cu=next(k for k in args if k.endswith("/getrows.cu"))
+        cu=next(k for k in args if Path(k).name=="getrows.cu")
         argv=args[cu]; pp=[];i=0
         while i<len(argv):
-            if argv[i] in ("-o","-MF","-MT","-MQ"):i+=2;continue
-            if argv[i] in ("-MD","-MMD","-c","-forward-unknown-to-host-compiler"):i+=1;continue
+            if argv[i] in ("-o","-MF","-MT","-MQ","--keep-dir"):i+=2;continue
+            if argv[i] in ("-MD","-MMD","-c","--keep","-forward-unknown-to-host-compiler"):i+=1;continue
             pp.append(argv[i]);i+=1
-        nv=next(i for i,x in enumerate(pp) if Path(x).name=="nvcc")
+        nv=next(i for i,x in enumerate(pp) if Path(x).stem.lower()=="nvcc")
         output=run(*pp[nv:],"-E",cwd=build/variant)
         check(len(output)>1000 and b"common.cuh" in output,"preprocessing failed to include common.cuh")
         preprocessed[variant]={"source":cu,"bytes":len(output),"sha256":hashlib.sha256(output).hexdigest(),"common_cuh_sha256":sha(common)}
     check(compiled["result"]==compiled["ptx-native"],"effective native and controlled compile commands differ outside permitted options")
-    controlled=run("nm","-D",products["result"]["path"]);native=run("nm","-D",products["ptx-native"]["path"])
+    symbol_cmd=("dumpbin","/NOLOGO","/EXPORTS") if os.name=="nt" else ("nm","-D")
+    controlled=run(*symbol_cmd,products["result"]["path"]);native=run(*symbol_cmd,products["ptx-native"]["path"])
     receipts={}
     for p in (build/"result").rglob("platform-ptx/*/manifest.json"):
         m=load(p); unit=m["unit"];symbol=("gpu_ra_page_bind_"+unit).encode()
@@ -171,8 +194,11 @@ def review(man,out):
               all(b"gpu_ra_probe_getrows" in d and b"gpu_ra_bind_tiles" in d for d in (controlled,native)),"tile module or device gate export mismatch")
         manifest["serial_getrows"]={"before_tree":ids["tree"],"after_tree":candidate_tree,"source_sha256":sha(llama/(CUDA+"getrows.cu")),
              "dispatch_source_sha256":sha(ROOT/"src/ptx/serial_getrows.cuh"),"source_site":marked[0],"matching_native_and_timed":True}
+    if os.name=="nt":
+        from windows_evidence import device_evidence
+        manifest["sm120a_device_evidence"]=device_evidence(man,build,products,out)
     save(out/"hook-manifest.json",manifest)
-    lines=["# Linux SM89 dispatch 源码审查","","| Hook | 固定源码位置 | 调用者 | 修改前 | 修改后 |","|---|---|---|---|---|"]
+    lines=["# "+man["endpoint"]+" dispatch 源码审查","","| Hook | 固定源码位置 | 调用者 | 修改前 | 修改后 |","|---|---|---|---|---|"]
     for h in artifacts:
         key=h["hook_id"];lines.append(f'| {key} | {h["actual_source_path"]} / {h["actual_function"]} | {h["caller"]} | [{key}.before.txt]({key}.before.txt) | [{key}.after.txt]({key}.after.txt) |')
     lines+=["","各处的补丁、片段 SHA-256、原生与受控模块、预处理输入及输出身份保存在 hook-manifest.json。拒绝返回链在框架层转成失败状态，数值与实际发射另由 GPU 用例检验。"]
