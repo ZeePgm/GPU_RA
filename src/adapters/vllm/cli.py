@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
-from src.adapters.vllm.common import CAP,PROMPT,ROOT,canonical,environment,expect,paired_witness,read,sha,write
+from src.adapters.vllm.common import CAP,PROMPT,ROOT,canonical,environment,expect,paired_witness,public_fields,read,sha,write
 from src.adapters.vllm.bridge import Bridge,make_plan
 
 
@@ -23,6 +23,7 @@ def build_plan(args,case,env):
                 native_reference=str(audit/"request-0"),required_consumers=["1/embedding","2/embedding"])
     if args.compute_table:
         profile=read(args.compute_table)
+        Bridge(env).offline("check_profile",identity=identity,input=str(Path(args.compute_table).resolve()))
         expect(profile["identity"]==identity and [r["boundary"] for r in profile["rows"]]==plan["boundaries"],"PROFILE_IDENTITY_MISMATCH")
         plan.update(status="READY",profile_sha256=sha(args.compute_table),profile_file=str(Path(args.compute_table).resolve()))
     write(args.output/"plan.json",plan)
@@ -43,7 +44,7 @@ def main():
     args=parser.parse_args()
     args.output=args.output.resolve()
     plan=read(args.plan) if args.plan else {}
-    case=read(args.case) if args.case else plan["case"]
+    case=public_fields(read(args.case)) if args.case else plan["case"]
     expect(case["framework"]=="vllm" and case["capability"]==CAP,"FRAMEWORK_MISMATCH")
     args.output.mkdir(parents=True,exist_ok=False)
     env=environment()

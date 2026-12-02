@@ -20,7 +20,7 @@ def execute(args,case,plan,env):
     configure_worker()
     from vllm import LLM,SamplingParams
     params=case["parameters"]
-    expect(params["prompt_token_ids"]==PROMPT and params["revision"]==env["model_revision"] and
+    expect(list(map(int,params["prompt_token_ids"]))==PROMPT and params["revision"]==env["model_revision"] and
            params["attention_backend"]=="FLASH_ATTN" and params["vllm_version"]==env["packages"]["vllm"],"CONFIGURATION_MISMATCH")
     kind={"inventory":"inventory","native-audit":args.reference,"calibrate":"calibrate","run-plan":"ptx"}[args.command]
     if kind in ("ptx","calibrate"):

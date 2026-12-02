@@ -121,6 +121,8 @@ class Worker(GPUWorker):
         self.accesses=[]
         self.serial=None
         self.plan=self.job.get("plan",{})
+        self.diagnostic_s=0.0
+        self.initialize_s=0.0
         if self.job["kind"]!="stock":
             calibrate=self.job["kind"]=="calibrate"
             mode="ptx" if self.job["kind"]=="ptx" else "calibrate" if calibrate and self.request_counter>0 else "native"
@@ -129,8 +131,10 @@ class Worker(GPUWorker):
                 "run_id":self.job["id"],"trace":str(self.reqdir/"trace"),"evidence":str(self.reqdir),
                 "plan":self.plan,"profile":self.plan.get("profile_file","")}
             self.serial=self.bridge
+            started=time.monotonic()
             self.serial.open(settings)
             self.serial.call("bind",**self.bound)
+            self.initialize_s=time.monotonic()-started
         self.identity={"framework":"vllm","capability":CAP,"case":self.job["case_hash"],"env":sha(os.environ["GPU_RA_VLLM_ENV"]),
               "adapter_sources":{p.name:sha(p) for p in sorted(Path(__file__).parent.glob("*.py"))},
               "inventory":self.inventory["logical_inventory_hash"],"storage":self.bound["storage"],
@@ -161,10 +165,12 @@ class Worker(GPUWorker):
         expect(self.upstream is not None and ids.dtype==torch.int64 and ids.is_contiguous(),"INDEX_CONVERSION_MISMATCH")
         output=torch.empty((len(ids),2048),device=ids.device,dtype=torch.float16) if self.serial else None
         self.end_window("prefix")
+        diagnostic_start=time.monotonic()
         actual=ids.detach().cpu().tolist()
         expect(actual==self.phase["inputs"],"SCHEDULED_GPU_IDS_MISMATCH")
         self.phase["arguments"]={"upstream":self.upstream,"i64_ptr":str(ids.data_ptr()),"dtype":str(ids.dtype),
                                  "stream":str(torch.cuda.current_stream().cuda_stream),"source":self.bound["base"]}
+        self.diagnostic_s+=time.monotonic()-diagnostic_start
         self.permit=True
         try:
             if self.serial:
@@ -177,7 +183,9 @@ class Worker(GPUWorker):
                 self.phase["stock_gpu_kernels"]=[e.name for e in profiler.events() if str(e.device_type).endswith("CUDA")]
                 expect(self.phase["stock_gpu_kernels"],"NATIVE_CONSUMER_KERNEL_UNOBSERVED")
         finally:self.permit=False
+        diagnostic_start=time.monotonic()
         expect(self.store_tensor("embedding",output)==raw_bytes(self.oracle[actual]),"EMBEDDING_ORACLE_MISMATCH")
+        self.diagnostic_s+=time.monotonic()-diagnostic_start
         self.start_window("model")
         return output
 
@@ -193,6 +201,7 @@ class Worker(GPUWorker):
             # A small, genuine unselected GPU read must still dispatch.
             test=self.model.lm_head.weight[0,:16].clone()
             expect(test.numel()==16,"UNSELECTED_CONTROL_REJECTED")
+            self.negative.append({"case":"unselected_lm_head","forwarded":True,"elements":str(test.numel())})
         self.accesses=[]
         torch.cuda.synchronize()
 
@@ -219,7 +228,9 @@ class Worker(GPUWorker):
         self.end_window("model")
         state=self.model_runner.execute_model_state
         expect(state is not None and list(state.logits.shape)==[1,32000],"FULL_VOCAB_LOGITS_MISSING")
+        diagnostic_start=time.monotonic()
         self.store_tensor("logits",state.logits)
+        self.diagnostic_s+=time.monotonic()-diagnostic_start
         return result
 
     def canonical_kv(self):
@@ -246,7 +257,9 @@ class Worker(GPUWorker):
         if self.serial:self.serial.call("end")
         expect(result.req_ids==[self.request_id] and len(result.sampled_token_ids[0])==1,"SAMPLING_MISMATCH")
         self.phase["sample"]=int(result.sampled_token_ids[0][0])
+        diagnostic_start=time.monotonic()
         self.canonical_kv()
+        self.diagnostic_s+=time.monotonic()-diagnostic_start
         self.phases.append(self.phase);self.phase=None
         if self.epoch==2:
             witness={"phases":self.phases}
@@ -256,6 +269,7 @@ class Worker(GPUWorker):
                 try:device=self.serial.call("finish")
                 finally:self.serial.close()
             write(self.root/f"worker-{self.request_counter}.json",{"identity":self.identity,"binding":{k:v for k,v in self.bound.items() if k!="base"},
-                  "reference":self.job["kind"],"dispatch":self.accesses,"negative":self.negative,"device":device})
+                  "reference":self.job["kind"],"dispatch":self.accesses,"negative":self.negative,"device":device,
+                  "initialization_wall_s":self.initialize_s,"diagnostic_wall_s":self.diagnostic_s})
             self.request_counter+=1;self.epoch=0
         return result

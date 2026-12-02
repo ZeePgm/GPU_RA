@@ -29,7 +29,7 @@ def run_fixture(root):
               "bridge":env["bridge"]["sha256"],"indices":["0","0","1"],"weights":binding["storage"],"collector":env["cupti"]["sha256"]}
     media={k:str(v) for k,v in read(ROOT/"configs/platform-v1/ptx.json").items()}
     plan=make_plan(bridge,identity,binding,[[0,0,1]],media,False)
-    def execute(tag,mode,hold=0,wrong=False):
+    def execute(tag,mode,hold=0,wrong=False,storage=None,generation=1):
         dest=root/tag
         dest.mkdir()
         cfg={"mode":mode,"pair":env["pair"],"cupti":env["cupti"],"keep_activities":tag=="sample1",
@@ -42,7 +42,7 @@ def run_fixture(root):
         try:
             bridge.call("bind",**binding)
             bridge.call("begin",epoch="1",tokens=["0","0","1"])
-            with torch.cuda.stream(stream): bridge.embedding(weight,actual_ids,output,stream,binding["storage"],1)
+            with torch.cuda.stream(stream): bridge.embedding(weight,actual_ids,output,stream,storage or binding["storage"],generation)
             bridge.call("end")
             result=bridge.call("finish")
             raw=output.cpu().contiguous().numpy().tobytes()
@@ -74,9 +74,18 @@ def run_fixture(root):
         execute("wrong-index","ptx",wrong=True)
     except ValueError as err:
         fault=read(root/"wrong-index/device-fault.json")
-        expect(str(err)=="TILE_PLAN_MISMATCH" and fault["actual_loads"]=="0" and fault["ticket"]=="1","WRONG_FAULT")
+        expect(str(err)=="TILE_PLAN_MISMATCH" and fault["actual_loads"]=="0" and fault["ticket"]=="1"
+               and fault["kernel_launches"]=="1","WRONG_FAULT")
         results["wrong_index"]={"error":str(err),"fault":fault}
     else: raise ValueError("WRONG_INDEX_ACCEPTED")
+    for label,kwargs in (("wrong-storage",{"storage":"different-storage"}),("wrong-generation",{"generation":2})):
+        try:execute(label,"ptx",**kwargs)
+        except ValueError as err:
+            fault=read(root/label/"device-fault.json")
+            expect(str(err)=="STORAGE_BINDING_MISMATCH" and fault["kernel_launches"]=="0"
+                   and fault["actual_loads"]=="0","BAD_BINDING_REACHED_GPU")
+            results[label]={"error":str(err),"fault":fault}
+        else:raise ValueError("BAD_BINDING_ACCEPTED")
     write(root/"fixture-verdict.json",{"status":"passed","profile_sha256":plan["profile_sha256"],"results":results})
     print(json.dumps({"status":"passed","results":results}))
 

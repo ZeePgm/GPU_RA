@@ -32,6 +32,17 @@ def canonical(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
 
 
+def public_fields(value):
+    """The shared trace/plan identity encodes numbers as decimal strings."""
+    if type(value) is int:
+        return str(value)
+    if isinstance(value,list):
+        return [public_fields(item) for item in value]
+    if isinstance(value,dict):
+        return {k:public_fields(item) for k,item in value.items()}
+    return value
+
+
 def expect(condition, code):
     if not condition:
         raise ValueError(code)

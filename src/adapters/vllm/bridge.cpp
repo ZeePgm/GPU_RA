@@ -79,7 +79,7 @@ struct Module {
 struct Session {
     const std::thread::id thread=std::this_thread::get_id();
     std::string mode,storage,epoch,open_window,consumer;
-    U base=0,valid=0,columns=0,generation=0,logical=0;
+    U base=0,valid=0,columns=0,generation=0,logical=0,launches=0;
     int device=-1;CUcontext ctx=nullptr;
     J config,rows=J::array(),details=J::array(),phases=J::array(),before,phase_ids;
     bool active=false,embedded=false,failed=false,closed=false;
@@ -209,6 +209,7 @@ struct Session {
             if(owner)owner->arm(k);
             begin_window(k.id);
             cuda_ok(module.launch(t.weight,t.indices,t.output,k.token,k.first,columns,unsigned(k.lanes),stream));
+            ++launches;
             if(owner)owner->submitted(stream);
             cuda_ok(cudaStreamSynchronize(stream));
             end_window(k.id,true);
@@ -230,7 +231,8 @@ extern "C" int gpu_ra_cuda_call_v1(void* s,const gpu_ra_cuda_args_v1* a,const ch
 extern "C" int gpu_ra_cuda_embedding_v1(void* s,const gpu_ra_cuda_tensors_v1* t,const char** out){
     return protect(out,[&]{version(t);require(s,"MISSING_CONSUMER_TICKET");auto& sess=*static_cast<Session*>(s);
         try{return sess.embedding(*t);}catch(...){sess.failed=true;if(sess.owner){
-            auto diagnostic=sess.owner->fault_state();std::ofstream f(fs::path(sess.config.at("evidence").get<std::string>())/"device-fault.json");f<<diagnostic.dump(2);}
+            auto diagnostic=sess.owner->fault_state();diagnostic["kernel_launches"]=std::to_string(sess.launches);
+            std::ofstream f(fs::path(sess.config.at("evidence").get<std::string>())/"device-fault.json");f<<diagnostic.dump(2);}
             throw;}});
 }
 extern "C" int gpu_ra_cuda_close_v1(void* s,const char** out){
@@ -247,6 +249,10 @@ extern "C" int gpu_ra_cuda_offline_v1(const gpu_ra_cuda_args_v1* a,const char** 
         if(x.at("op")=="profile"){
             return pr::acquire_profile(x.at("identity"),{},x.at("output").get<std::string>(),[&](bool enabled,unsigned i){
                 return enabled?x.at("samples").at(i):x.at("warmup");});
+        }
+        if(x.at("op")=="check_profile"){
+            auto p=pr::acquire_profile(x.at("identity"),x.at("input").get<std::string>(),{},{});
+            return {{"identity_sha256",p.at("identity_sha256")},{"rows_sha256",p.at("rows_sha256")}};
         }
         if(x.at("op")=="inventory"){
             std::vector<c::View> views;
