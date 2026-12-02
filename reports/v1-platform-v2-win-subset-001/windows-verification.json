@@ -1,0 +1,161 @@
+{
+  "experiment_id": "v1-platform-v2-win-subset-001",
+  "endpoint": "Windows x64 RTX 5070",
+  "verified_utc": "2026-12-02T12:44:51.929557+00:00",
+  "report_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+  "initial_execution_commit": "f02c09309d555ee2fe15d481106afb3d05ce14f7",
+  "final_execution_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+  "verification_mode": "full",
+  "report_committed_for_all_runs": true,
+  "full_payload_present_for_all_runs": true,
+  "run_count": 6,
+  "files_verified": 564,
+  "bytes_verified": 296506149,
+  "model_cases": [
+    {
+      "case": "PLAT-P1-M0-W",
+      "weight": "blk.10.ffn_gate.weight",
+      "run": "win-p1-release-001",
+      "verdict": "passed",
+      "case_receipt_sha256": "d2dc0cf92238ca0058ecc4f3b0962891cc5671c0b427bf742aa39a7bc6beb08b"
+    },
+    {
+      "case": "PLAT-P2-REGION-W",
+      "weight": "blk.10.ffn_gate.weight",
+      "run": "win-p2-release-001",
+      "verdict": "passed",
+      "case_receipt_sha256": "72cfea16e59ae0aebe9f62d18c777fa14266cd6ad218c5cdda6763f38f6ba9e5"
+    },
+    {
+      "case": "PLAT-P2-PTX-W",
+      "weight": "token_embd.weight",
+      "run": "win-p2-release-001",
+      "verdict": "passed",
+      "case_receipt_sha256": "37bd7c79dd14e1b2e755d8bf7899d48dc4eb5145427647b6ac6690e806443235"
+    }
+  ],
+  "run_verdicts": {
+    "win-p1-001": "passed",
+    "win-p2-001": "failed",
+    "win-region-recheck-001": "failed",
+    "win-region-workspace-001": "passed",
+    "win-p1-release-001": "passed",
+    "win-p2-release-001": "passed"
+  },
+  "verify_outputs": [
+    {
+      "status": "pass",
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-p1-001",
+      "code_commit": "f02c09309d555ee2fe15d481106afb3d05ce14f7",
+      "current_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_committed": true,
+      "files": 119,
+      "bytes": 24253471,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    },
+    {
+      "status": "pass",
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-p2-001",
+      "code_commit": "f02c09309d555ee2fe15d481106afb3d05ce14f7",
+      "current_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_committed": true,
+      "files": 83,
+      "bytes": 50667406,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    },
+    {
+      "status": "pass",
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-region-recheck-001",
+      "code_commit": "f02c09309d555ee2fe15d481106afb3d05ce14f7",
+      "current_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_committed": true,
+      "files": 50,
+      "bytes": 20959139,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    },
+    {
+      "status": "pass",
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-region-workspace-001",
+      "code_commit": "f02c09309d555ee2fe15d481106afb3d05ce14f7",
+      "current_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_committed": true,
+      "files": 71,
+      "bytes": 39683126,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    },
+    {
+      "status": "pass",
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-p1-release-001",
+      "code_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+      "current_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_committed": true,
+      "files": 119,
+      "bytes": 24271717,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    },
+    {
+      "status": "pass",
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-p2-release-001",
+      "code_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+      "current_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_commit": "1cf1e5fb8a8e57723ce40aef94935827c6b8f210",
+      "report_committed": true,
+      "files": 122,
+      "bytes": 136671290,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    }
+  ],
+  "optional_cleanup_at_verification": {
+    "action_taken": false,
+    "files": [
+      {
+        "run_id": "win-p1-001",
+        "path": "data/PLAT-P1-M0-W/controlled/budget-intervals.jsonl",
+        "bytes": 604310,
+        "sha256": "df3dff69a77b4ad6c0ee043c9cb7ffccd9540d345b1a7763f73dd9bf20566508"
+      },
+      {
+        "run_id": "win-p1-release-001",
+        "path": "data/PLAT-P1-M0-W/controlled/budget-intervals.jsonl",
+        "bytes": 604320,
+        "sha256": "a41858c8015b7c9818a559325fdc29dea84bd3f6f760eb16b7bf60f5b7e1de72"
+      },
+      {
+        "run_id": "win-p2-release-001",
+        "path": "data/PLAT-P2-PTX-W/base/budget-intervals.jsonl",
+        "bytes": 26469650,
+        "sha256": "db47b9747efc3e9636b84dac4c9f455c9d6cfed4a72c07e3125f2adfd8f2d22a"
+      },
+      {
+        "run_id": "win-p2-release-001",
+        "path": "data/PLAT-P2-PTX-W/held/budget-intervals.jsonl",
+        "bytes": 26469845,
+        "sha256": "b5378feec9a3a51bc057be080c3511e223c1025340ad62cb31e4b16ca3d26fe6"
+      }
+    ],
+    "bytes": 54148125
+  }
+}
