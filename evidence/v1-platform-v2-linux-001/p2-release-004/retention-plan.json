@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "kind": "approved-trace-retention",
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p2-release-004",
+  "created_utc": "2026-12-02T03:24:59.584973+00:00",
+  "approval": {
+    "source": "explicit_user_message",
+    "text": "清理"
+  },
+  "manifest_sha256": "26c306e542a9edb9dc8f0887393595b6311cc9472a32a4daa6026980b4ffeda0",
+  "report_sha256": "38388ed9b1675c830dc3afc7e7aba08c1130b18660b2410bed76ecd76c3780a2",
+  "full_verification_before_cleanup": {
+    "status": "pass",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "run_id": "p2-release-004",
+    "code_commit": "551b417c56f0497e90b396008afa43b70f29f8ed",
+    "current_commit": "4fcf4fc56f370d1814cbd954d11eb4a4dc86fa12",
+    "report_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+    "report_committed": true,
+    "files": 260,
+    "bytes": 145601641,
+    "mode": "full",
+    "full_payload_present": true,
+    "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+  },
+  "remove": [
+    {
+      "path": "data/PLAT-P2-PTX-L/base/budget-intervals.jsonl",
+      "bytes": 26469031,
+      "sha256": "eea6ce322042c0177d7556ce25cda84b5ea1621b59244950351869b32c921421"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-L/held/budget-intervals.jsonl",
+      "bytes": 26469061,
+      "sha256": "1b24e27063ac4d44b5f300c5448b9e77ad28f47f9091c09979f70b855cfbfcfa"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-PROFILE/base/budget-intervals.jsonl",
+      "bytes": 3698,
+      "sha256": "b56ca844d5dea67501ced80ac74a224d7bff7e8bf932245c48b71634ffae22e7"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-PROFILE/held/budget-intervals.jsonl",
+      "bytes": 3699,
+      "sha256": "eb4d872ab5ec4cd8df0cdfd0336d9246c691e676906a4c604618663aabb6de03"
+    }
+  ],
+  "remove_bytes": 52945489,
+  "retained_inventory_sha256": "a5e3f9e103faa56c9be2a083dfcafe288fb2013e6254fd506e54c0bcc3ee7be0",
+  "scope_after_cleanup": "Per-interval budget rows cannot be rechecked. Replay records and complete outputs remain verifiable.",
+  "budget_proposal": {
+    "commit": "e81898e5b76c5f183e6d309c3af8cea8fa599a5e",
+    "path": "reports/v1-platform-v2-linux-001/linux-cleanup-candidates.json",
+    "sha256": "21c2c138c5fd99ecc59c03cfab53fa560f16320f0abecc6dbf420d2c0ae1899b",
+    "run_root": "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001"
+  }
+}

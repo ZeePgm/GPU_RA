@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "kind": "approved-trace-retention",
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p3-release-003",
+  "created_utc": "2026-12-02T03:25:02.751297+00:00",
+  "approval": {
+    "source": "explicit_user_message",
+    "text": "清理"
+  },
+  "manifest_sha256": "04503014f01f48e96dac99cff6739b801ec622ccb9104122b596dd1bdc17ea34",
+  "report_sha256": "86d1c29e82b09168272e88010bdb20afb6d54f9afd16201de492d8bc55b46367",
+  "full_verification_before_cleanup": {
+    "status": "pass",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "run_id": "p3-release-003",
+    "code_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+    "current_commit": "4fcf4fc56f370d1814cbd954d11eb4a4dc86fa12",
+    "report_commit": "e66c9234e720c69e756186ec06cdd8d73a027fd9",
+    "report_committed": true,
+    "files": 347,
+    "bytes": 170953769,
+    "mode": "full",
+    "full_payload_present": true,
+    "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+  },
+  "remove": [
+    {
+      "path": "data/PLAT-P3-PTX-RECORD/controlled/budget-intervals.jsonl",
+      "bytes": 603267,
+      "sha256": "c2ae22c971bd6bf58a918a9e122195574db820ac09c315d982158529e1a8d38e"
+    },
+    {
+      "path": "data/PLAT-P3-PTX-TARGET-RECORD/base/budget-intervals.jsonl",
+      "bytes": 26469034,
+      "sha256": "ae860a057200aab8cf8c54cd27f7961de87ec5125ee1135c0d44ac374330bffa"
+    },
+    {
+      "path": "data/PLAT-P3-PTX-TARGET-RECORD/recorded/budget-intervals.jsonl",
+      "bytes": 26469033,
+      "sha256": "68a5e9f4b2ba3dd3869147d197c293e830c97e092daca10249f636032213e574"
+    }
+  ],
+  "remove_bytes": 53541334,
+  "retained_inventory_sha256": "fe0a5d5213d5639911b1220b538f49710b4744d747e9757f5c68cae469b94e69",
+  "scope_after_cleanup": "Per-interval budget rows cannot be rechecked. Replay records and complete outputs remain verifiable.",
+  "budget_proposal": {
+    "commit": "e81898e5b76c5f183e6d309c3af8cea8fa599a5e",
+    "path": "reports/v1-platform-v2-linux-001/linux-cleanup-candidates.json",
+    "sha256": "21c2c138c5fd99ecc59c03cfab53fa560f16320f0abecc6dbf420d2c0ae1899b",
+    "run_root": "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001"
+  }
+}

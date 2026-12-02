@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "kind": "approved-trace-retention",
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p4-m1-torch-001",
+  "created_utc": "2026-12-02T03:25:06.009913+00:00",
+  "approval": {
+    "source": "explicit_user_message",
+    "text": "清理"
+  },
+  "manifest_sha256": "0a205427c2576e4e6957de4d9d029aede6543451f4ad15e56b350fa236a8df02",
+  "report_sha256": "df8214e9e49a9aa8f908a134fab2e7c25744ba10340248d7b365230222842595",
+  "full_verification_before_cleanup": {
+    "status": "pass",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "run_id": "p4-m1-torch-001",
+    "code_commit": "395c280a8fccd1a96f7ed7051ebc0b308c2af7a4",
+    "current_commit": "4fcf4fc56f370d1814cbd954d11eb4a4dc86fa12",
+    "report_commit": "4d6d29e325928ccada816089376581c540a686e5",
+    "report_committed": true,
+    "files": 274,
+    "bytes": 227736063,
+    "mode": "full",
+    "full_payload_present": true,
+    "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+  },
+  "remove": [
+    {
+      "path": "data/PLAT-P4-M1-PTX/controlled/budget-intervals.jsonl",
+      "bytes": 55565900,
+      "sha256": "afdd168d09ad5f188f97cf5c86daf875d78f08dd97f99244dc282a9f7c976668"
+    },
+    {
+      "path": "data/PLAT-P4-M1-PTX-TARGET/base/budget-intervals.jsonl",
+      "bytes": 53110146,
+      "sha256": "d0196786c655fdd8dd55a38e48a0a8bb7314ad2c0eee3dfed3eebae40f27ccd5"
+    }
+  ],
+  "remove_bytes": 108676046,
+  "retained_inventory_sha256": "803c324ddc6b9ae7a794c446dbec8590c1ef24a051733eee6443e3b73cbf16d9",
+  "scope_after_cleanup": "Per-interval budget rows cannot be rechecked. Replay records and complete outputs remain verifiable.",
+  "budget_proposal": {
+    "commit": "e81898e5b76c5f183e6d309c3af8cea8fa599a5e",
+    "path": "reports/v1-platform-v2-linux-001/linux-cleanup-candidates.json",
+    "sha256": "21c2c138c5fd99ecc59c03cfab53fa560f16320f0abecc6dbf420d2c0ae1899b",
+    "run_root": "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001"
+  }
+}

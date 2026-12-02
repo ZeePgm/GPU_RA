@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "kind": "approved-trace-retention",
+  "experiment_id": "v1-platform-v2-linux-001",
+  "run_id": "p1-stable-002",
+  "created_utc": "2026-12-02T03:24:56.393860+00:00",
+  "approval": {
+    "source": "explicit_user_message",
+    "text": "清理"
+  },
+  "manifest_sha256": "d392aba2e4ff8db789eb949960dd712280629a1b9bf0430535bdf47195214d1b",
+  "report_sha256": "072620380320f74690814779a0643922a3f4c2e1e83f397b0f82f20ec50eaa53",
+  "full_verification_before_cleanup": {
+    "status": "pass",
+    "experiment_id": "v1-platform-v2-linux-001",
+    "run_id": "p1-stable-002",
+    "code_commit": "4d6d29e325928ccada816089376581c540a686e5",
+    "current_commit": "4fcf4fc56f370d1814cbd954d11eb4a4dc86fa12",
+    "report_commit": "1b360d955ce7a99b9dfecc67fef4c64ed3762a2a",
+    "report_committed": true,
+    "files": 123,
+    "bytes": 51396261,
+    "mode": "full",
+    "full_payload_present": true,
+    "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+  },
+  "remove": [
+    {
+      "path": "data/PLAT-P1-M0-L/controlled/budget-intervals.jsonl",
+      "bytes": 27692117,
+      "sha256": "af1d54ca661fe34fda1e488d4a0aebe059da4ddf04f994fd5b48080ff1fd425c"
+    }
+  ],
+  "remove_bytes": 27692117,
+  "retained_inventory_sha256": "fc63356c6bd10e7eb2ff783da564084603ad511ab274fc6fc729464b2db1f246",
+  "scope_after_cleanup": "Per-interval budget rows cannot be rechecked. Replay records and complete outputs remain verifiable.",
+  "budget_proposal": {
+    "commit": "e81898e5b76c5f183e6d309c3af8cea8fa599a5e",
+    "path": "reports/v1-platform-v2-linux-001/linux-cleanup-candidates.json",
+    "sha256": "21c2c138c5fd99ecc59c03cfab53fa560f16320f0abecc6dbf420d2c0ae1899b",
+    "run_root": "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001"
+  }
+}
