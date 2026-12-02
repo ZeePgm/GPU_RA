@@ -12,12 +12,12 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from src.adapters.vllm.common import ROOT,expect,read,write
 
 
-def replay(path,code=None):
+def replay(path,code=None,expected_target=True):
     args=["pwsh","-NoProfile","-File",str(ROOT/"scripts/gpu-ra.ps1"),"replay","--trace",str(path)]
     proc=subprocess.run(args,capture_output=True,text=True)
     output=json.loads((proc.stderr if proc.returncode else proc.stdout).strip().splitlines()[-1])
     if code:expect(proc.returncode and output.get("error_code")==code,"WRONG_REPLAY_REFUSAL "+str(output))
-    else:expect(proc.returncode==0 and output["replay_complete"] and output["target_valid"],"REPLAY_FAILED "+str(output))
+    else:expect(proc.returncode==0 and output["replay_complete"] and output["target_valid"] is expected_target,"REPLAY_FAILED "+str(output))
     return output
 
 

@@ -12,6 +12,38 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from src.adapters.vllm.common import ROOT,environment,expect,product,read,write
 
 
+def historical_replay(root):
+    from replay import replay
+    results={}
+    for name in ("REGION","PTX"):
+        prior=root/("PLAT-P3-"+name+"-RECORD")
+        expected=json.loads((prior/"replay.stdout").read_text().strip().splitlines()[-1])
+        result=replay(prior/"trace",expected_target=expected["target_valid"])
+        expect(result==expected,"HISTORICAL_REPLAY_RESULT_MISMATCH_"+name)
+        results[name]=result
+    return results
+
+
+def recover(args):
+    prior=args.reuse.resolve()
+    dest=args.output.resolve()
+    dest.mkdir(parents=True,exist_ok=False)
+    base=read(prior/"base/result.json")
+    hold=read(prior/"hold/result.json")
+    fault=read(prior/"wrong-index/fault.json")
+    f1=read(prior/"f1/result.json")
+    expect(base["status"]==hold["status"]==f1["status"]=="passed" and base["target"]==hold["target"]
+           and base["semantic_sha256"]==hold["semantic_sha256"] and base["witness_sha256"]==hold["witness_sha256"]
+           and int(hold["event_not_ready"])==2 and fault["actual_loads"]=="0" and fault["device_fault"]=="1","LEGACY_REGRESSION_FAILED")
+    results={"prior_run":product(prior.parent/"run.json"),"historical_replay":historical_replay(args.historical),
+             "legacy":{"variants":{v:product(args.build_output/v/"bin/gpu-ra-tile-regression") for v in ("ptx-native","result")},
+                       "base":{k:v for k,v in base.items() if k not in ("events","budget_prefix")},
+                       "hold":{k:v for k,v in hold.items() if k not in ("events","budget_prefix")},"wrong_index":fault},
+             "f1":f1}
+    write(dest/"regression-check.json",results)
+    print(json.dumps({"status":"passed","source":str(prior),"historical":list(results["historical_replay"])}))
+
+
 def execute(args):
     dest=args.output.resolve()
     dest.mkdir(parents=True,exist_ok=False)
@@ -88,8 +120,7 @@ def execute(args):
     proc=subprocess.run(cmd,capture_output=True,text=True)
     (dest/"f1.log").write_text(proc.stdout+proc.stderr)
     expect(proc.returncode==0,"F1_SMOKE_FAILED: "+proc.stderr[-700:])
-    from replay import replay
-    previous={name:replay(args.historical/("PLAT-P3-"+name+"-RECORD")/"trace") for name in ("REGION","PTX")}
+    previous=historical_replay(args.historical)
     results={"historical_replay":previous,"legacy":{"variants":{k:product(v) for k,v in bins.items()},"base":base,"hold":hold,"wrong_index":fault},
              "f1":read(dest/"f1/result.json"),"build_commands":history,"f1_command":cmd}
     write(dest/"regression-check.json",results)
@@ -98,5 +129,7 @@ def execute(args):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    for opt in ("output","build-output","historical","release","f1-python","f1-weight","f1-environment"):p.add_argument("--"+opt,type=Path,required=True)
-    execute(p.parse_args())
+    for opt in ("output","build-output","historical"):p.add_argument("--"+opt,type=Path,required=True)
+    for opt in ("reuse","release","f1-python","f1-weight","f1-environment"):p.add_argument("--"+opt,type=Path)
+    options=p.parse_args()
+    (recover if options.reuse else execute)(options)
