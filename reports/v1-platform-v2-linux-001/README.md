@@ -78,6 +78,8 @@ P3 首轮在 Prefill 的第三个节点 `MUL/attn_norm-0` 拒绝了原生成本�
 
 ## 证据与日志
 
-所有 22 个已封存运行均通过完整核验，共 3,374 个文件、1,693,297,674 字节。每个报告均有提交 B。按运行计，14 次通过，8 次失败，包含修复前的试验。前表的 25 / 26 按 Linux 固定用例计数。另对 9 个模型用例的两份完整 logits 与 KV、2 个 PyTorch 用例的全部输出文件做了逐字节交叉复核。Linux 原始数据在 `/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001/`。[全量核验](linux-full-verification.json)
+清理前，22 个已封存运行均通过完整核验，共 3,374 个文件、1,693,297,674 字节。每个报告均有提交 B。按运行计，14 次通过，8 次失败，包含修复前的试验。前表的 25 / 26 按 Linux 固定用例计数。另对 9 个模型用例的两份完整 logits 与 KV、2 个 PyTorch 用例的全部输出文件做了逐字节交叉复核。Linux 原始数据在 `/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001/`。[清理前全量核验](linux-full-verification.json)
 
-当前保留全部原始文件。拟清理范围为成功运行中 23 个逐区间预算日志 `budget-intervals.jsonl`，合计 513,409,153 字节（489.63 MiB），等待用户批准。完整 logits、KV、回放记录及其分块、成本表、配置、模型、共享输入、失败运行和封存锚点均列入保留范围。[逐文件路径、字节及 SHA-256](linux-cleanup-candidates.json)
+经用户批准，清理计划 `1c47d159` 已执行。10 次成功运行中的 23 个 `budget-intervals.jsonl` 已删除，共 513,409,153 字节（489.63 MiB）。这些日志中的原始预算轨迹已无法逐区间复算。完整 logits、KV、回放记录及分块、成本表、模型、配置和共享输入均保留。[逐文件路径、字节数和 SHA-256](linux-cleanup-candidates.json)
+
+清理后共核验 3,351 个运行文件、1,179,888,521 字节。上述 10 次运行的保留证据均通过 `verify --retained`，报告和清理结果均已提交。其余 12 次运行通过全量核验，其中包括全部 8 次失败运行。原运行报告、数据清单和封存锚点均已核对。[清理后逐运行核验](linux-retention-verification.json)
