@@ -1,0 +1,660 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "v1-platform-v2-win-subset-001",
+  "run_id": "win-p2-release-001",
+  "version": "v1",
+  "code_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+  "code_tree": "308f3d466222cb5c0213a361192c6a6567379ad6",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/v1-platform-v2-win-subset-001/win-p2-release-001"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 910,
+      "sha256": "a469b64c3241ca11794dac6feab70dd2e2bfbf6deaa4b4ca4101a7311634c93f"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/acceptance-evidence.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/acceptance-evidence.stdout",
+      "bytes": 1269,
+      "sha256": "d3cf47d3d7e8e864bf60e66e6d370e8d410187c40bf0f5aa9bc60ef700021b33"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/base/budget-intervals.jsonl",
+      "bytes": 26469650,
+      "sha256": "db47b9747efc3e9636b84dac4c9f455c9d6cfed4a72c07e3125f2adfd8f2d22a"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/base/dispatch.json",
+      "bytes": 464277,
+      "sha256": "1eb06155bddcc7f8e984280e41001f77ee3685cc453f1a4f83acece27c672105"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/base/initialization-budget.json",
+      "bytes": 117524,
+      "sha256": "0a7aad7c11debf5596a98aec80c61b2d459df2e5647c023e51ca82327f08f7b9"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/base/kv.bin",
+      "bytes": 5162204,
+      "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/base/logits-0.f32",
+      "bytes": 607744,
+      "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/base/logits-1.f32",
+      "bytes": 607744,
+      "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/base/result.json",
+      "bytes": 39658,
+      "sha256": "a533f913d6f8d03882e635dc57f1a5cf0bdae0befe3ac6ad577b601498a0ef46"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/base.stderr",
+      "bytes": 200360,
+      "sha256": "14fc67419ad6af1c871b1acb8d49a9b60ef42214d2d986e84c04cf1f90b20a97"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/base.stdout",
+      "bytes": 7191,
+      "sha256": "b645fc5b9b48478b627c00ef32c35d6e49e087339d19a45605f84b1244500f5f"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/calibrate.stderr",
+      "bytes": 633809,
+      "sha256": "e11d2d1eea7a5a61ae6c1fda2ef760c8074138a4f6ca4341b96fb576afd5ae0d"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/calibrate.stdout",
+      "bytes": 363,
+      "sha256": "468e1278d38d94491ce34417571ad4005a272f5676567c5faac5ba92917c495f"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/case.json",
+      "bytes": 2233,
+      "sha256": "f1788656cc66bfe37ec4593d872b7757da5e257ce2607c8ce365ee7dd6a20671"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/for-calibration/plan.json",
+      "bytes": 291007,
+      "sha256": "e27b761745a0ea557d1773423b7849173f17e9e0040fa4445fa539ac7f46307b"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/held/budget-intervals.jsonl",
+      "bytes": 26469845,
+      "sha256": "b5378feec9a3a51bc057be080c3511e223c1025340ad62cb31e4b16ca3d26fe6"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/held/dispatch.json",
+      "bytes": 464277,
+      "sha256": "1eb06155bddcc7f8e984280e41001f77ee3685cc453f1a4f83acece27c672105"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/held/initialization-budget.json",
+      "bytes": 117524,
+      "sha256": "b834a3a5e3d05a38c774e3fe556ab8d465a88ddaca7e99a71edbe7b5c681e275"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/held/kv.bin",
+      "bytes": 5162204,
+      "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/held/logits-0.f32",
+      "bytes": 607744,
+      "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/held/logits-1.f32",
+      "bytes": 607744,
+      "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/held/result.json",
+      "bytes": 44308,
+      "sha256": "3c4344ce8bd743b898a08d83bf593503925b3910ede13f2d4f0715276b46843e"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/held.stderr",
+      "bytes": 200360,
+      "sha256": "207cd084e9b5bd9174a581b8c45fae8a247b70ceff4c0fe40ab7f16b9b556e4c"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/held.stdout",
+      "bytes": 10108,
+      "sha256": "14a8cb93d3dc74650ca3655c7902b0d7c505ebdfff4ea3c4b9b02d3ef7ef6423"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native/audit.json",
+      "bytes": 289536,
+      "sha256": "4bc6abd6e74ec302c0574b1f8f5b78785776029e55e74b78aa304d4a0f00ad9e"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native/dispatch.json",
+      "bytes": 2413,
+      "sha256": "c9decbec412a21a188817ae91f0af4145f7d82266cd7e4d711b12ad005c52004"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native/inventory.json",
+      "bytes": 412671,
+      "sha256": "86dbe7be6909fd2e94824b7f135b3af9b15708a0b4b1e0f87dd33dd3763ee6ae"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native/kv.bin",
+      "bytes": 5162204,
+      "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native/logits-0.f32",
+      "bytes": 607744,
+      "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native/logits-1.f32",
+      "bytes": 607744,
+      "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native-repeat/audit.json",
+      "bytes": 289536,
+      "sha256": "4bc6abd6e74ec302c0574b1f8f5b78785776029e55e74b78aa304d4a0f00ad9e"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native-repeat/dispatch.json",
+      "bytes": 2413,
+      "sha256": "c9decbec412a21a188817ae91f0af4145f7d82266cd7e4d711b12ad005c52004"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native-repeat/inventory.json",
+      "bytes": 412671,
+      "sha256": "86dbe7be6909fd2e94824b7f135b3af9b15708a0b4b1e0f87dd33dd3763ee6ae"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native-repeat/kv.bin",
+      "bytes": 5162204,
+      "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native-repeat/logits-0.f32",
+      "bytes": 607744,
+      "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native-repeat/logits-1.f32",
+      "bytes": 607744,
+      "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native-repeat.stderr",
+      "bytes": 200360,
+      "sha256": "30bd2a63581f870b0c5f4ab58e396125ac80c7235e0e6753ce8886304cbd7d6e"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native-repeat.stdout",
+      "bytes": 592,
+      "sha256": "9d155d7d8289d071a9302a954bbdd941991de7b28c5e29fdcca2e9ccec287732"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native.stderr",
+      "bytes": 200360,
+      "sha256": "41e6ae767ddc2488cdbecf1d717f30af60d2ad08fee6780ae6613befabf2cd87"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/native.stdout",
+      "bytes": 592,
+      "sha256": "47ee35312234f9bde55f769e302f63fdf6dae1897c8dbd145eab83163fb54087"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/plan-for-calibration.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/plan-for-calibration.stdout",
+      "bytes": 196,
+      "sha256": "2e38eb528054162b37d4c82311babb27d664c2bdf068766f88c7ccfef17b86fa"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/plan-ready.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/plan-ready.stdout",
+      "bytes": 184,
+      "sha256": "f6f66f1c46bed8def68805ff7999935e5ac6867cce8fb49624535ee9c16b4035"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/profile/calibration.json",
+      "bytes": 420,
+      "sha256": "b9ea457c869b37fac57e559950f42ca635ccc4bcd9813c0bbdbf8a4050de8765"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/profile/compute-profile.json",
+      "bytes": 7384187,
+      "sha256": "8b28bb0a78690cfb4dc17aba2ce9f30d56674008668554ef521d132c2eb4ec7e"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/profile/kv.bin",
+      "bytes": 5162204,
+      "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/profile/logits-0.f32",
+      "bytes": 607744,
+      "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/profile/logits-1.f32",
+      "bytes": 607744,
+      "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/ready/plan.json",
+      "bytes": 291081,
+      "sha256": "1f9b4a7824772928e88976ed239975656e59ea55bb5174007730c343ce8a74da"
+    },
+    {
+      "path": "data/PLAT-P2-PTX-W/receipt.json",
+      "bytes": 38082,
+      "sha256": "37bd7c79dd14e1b2e755d8bf7899d48dc4eb5145427647b6ac6690e806443235"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/acceptance-evidence.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/acceptance-evidence.stdout",
+      "bytes": 1257,
+      "sha256": "5954a06667ca0dbf739ed303dac34bdebdb3d212da6dcd37bb3000cdead90a9c"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/base/dispatch.json",
+      "bytes": 10779,
+      "sha256": "8cfce541ee6b1c933c5825d83bade1c4f73db2082170b090e8471cd174ac6a54"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/base/kv.bin",
+      "bytes": 5162204,
+      "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/base/logits-0.f32",
+      "bytes": 607744,
+      "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/base/logits-1.f32",
+      "bytes": 607744,
+      "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/base/result.json",
+      "bytes": 3141,
+      "sha256": "184faaf78e0029ea9faa17d4efff40c210c98d4e5dd7c0ce4b18a2e88cccb288"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/base.stderr",
+      "bytes": 200360,
+      "sha256": "6953e5f91f5dea60bcb354cec5a0f7ae12912e55a56265dbb14d5c6e5ac2ddc7"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/base.stdout",
+      "bytes": 2038,
+      "sha256": "a3690a46dad484981b619e6922a6f51aa06aa284e0febfcc80d1a5415d0e2c81"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/calibrate.stderr",
+      "bytes": 633809,
+      "sha256": "01b4caf252a6804805807bfc78809e73a68834426c50747816475f9b2bc08889"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/calibrate.stdout",
+      "bytes": 214,
+      "sha256": "8d5fc0ea0cdafdc01ffd1e4c7a98da4b2b4205a44147a47fafe5750a10899006"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/case.json",
+      "bytes": 2022,
+      "sha256": "cdc199e0e7f3a36fdcc184c810f33caeb7113b7999f4c969afd168a7eae188df"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/for-calibration/plan.json",
+      "bytes": 6438,
+      "sha256": "4f191f29d86c1d82815e2ed7ab6971a1dd724e908c0d84db282c8b5def902b16"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/held/dispatch.json",
+      "bytes": 10779,
+      "sha256": "8cfce541ee6b1c933c5825d83bade1c4f73db2082170b090e8471cd174ac6a54"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/held/kv.bin",
+      "bytes": 5162204,
+      "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/held/logits-0.f32",
+      "bytes": 607744,
+      "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/held/logits-1.f32",
+      "bytes": 607744,
+      "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/held/result.json",
+      "bytes": 3537,
+      "sha256": "7bf46d82d09f1bbcabf3801bab6414d487ef824f0d2aae0fac21fef08bb844c1"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/held.stderr",
+      "bytes": 200360,
+      "sha256": "bcc34ddf945b6a921353852e9c286f6dee50afe5ba23d64e52c0401d843c5a03"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/held.stdout",
+      "bytes": 2321,
+      "sha256": "19d22891f2df3826694de553802070aa0885f9bb2ac0f9d22fd42a86c139feff"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native/audit.json",
+      "bytes": 4769,
+      "sha256": "425bd049533994a64962116271a1afe320e11f40dd8216b97e95ccbf264c8536"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native/dispatch.json",
+      "bytes": 10795,
+      "sha256": "b6024a8c6f2214c4c7674dc2bdf3b221a43554e2d978d66362f9153d3c565eab"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native/inventory.json",
+      "bytes": 412671,
+      "sha256": "86dbe7be6909fd2e94824b7f135b3af9b15708a0b4b1e0f87dd33dd3763ee6ae"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native/kv.bin",
+      "bytes": 5162204,
+      "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native/logits-0.f32",
+      "bytes": 607744,
+      "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native/logits-1.f32",
+      "bytes": 607744,
+      "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native-repeat/audit.json",
+      "bytes": 4769,
+      "sha256": "425bd049533994a64962116271a1afe320e11f40dd8216b97e95ccbf264c8536"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native-repeat/dispatch.json",
+      "bytes": 10795,
+      "sha256": "b6024a8c6f2214c4c7674dc2bdf3b221a43554e2d978d66362f9153d3c565eab"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native-repeat/inventory.json",
+      "bytes": 412671,
+      "sha256": "86dbe7be6909fd2e94824b7f135b3af9b15708a0b4b1e0f87dd33dd3763ee6ae"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native-repeat/kv.bin",
+      "bytes": 5162204,
+      "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native-repeat/logits-0.f32",
+      "bytes": 607744,
+      "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native-repeat/logits-1.f32",
+      "bytes": 607744,
+      "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native-repeat.stderr",
+      "bytes": 200360,
+      "sha256": "300512ae329069ffe26fdad6edf541c9b31ebadd5da5a3df5bb6b9ce093d7be1"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native-repeat.stdout",
+      "bytes": 592,
+      "sha256": "34e0e6b8df0841029a4c4c7a551b88053d10e57a390d5e5d51be486040c2b5d1"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native.stderr",
+      "bytes": 200360,
+      "sha256": "8d13b05911db56d039c0e53aef3be70444bcec4ed0b8115bef6fbfc6d707bf96"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/native.stdout",
+      "bytes": 592,
+      "sha256": "cbbd8b937e230f479b339363bf36b94579ec2f87c317af564bf3cf00ac2a075b"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/plan-for-calibration.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/plan-for-calibration.stdout",
+      "bytes": 196,
+      "sha256": "f9dee9063825ab57fece9c4eeb687876a58d55c6c7d6c01d27f8ba0aea8635ee"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/plan-ready.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/plan-ready.stdout",
+      "bytes": 184,
+      "sha256": "649df183991dd164ee779da11ca7a78feaf7eedf8d19c6a1b4d2db078fd160a8"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/profile/calibration.json",
+      "bytes": 234,
+      "sha256": "9d3a739035ff917232deb9d3bba42579828092328d375afaaea2c6d99f520ff2"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/profile/compute-profile.json",
+      "bytes": 5351738,
+      "sha256": "cc2f7de5dcc89e4d8ad59b093cb87468764255bc8e604edd4d1aadc18fef56e0"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/profile/kv.bin",
+      "bytes": 5162204,
+      "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/profile/logits-0.f32",
+      "bytes": 607744,
+      "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/profile/logits-1.f32",
+      "bytes": 607744,
+      "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/ready/plan.json",
+      "bytes": 6512,
+      "sha256": "8745876666739d28991f3829547d60d2dd4634dd7a44fb1b5faca862fe4e0aef"
+    },
+    {
+      "path": "data/PLAT-P2-REGION-W/receipt.json",
+      "bytes": 19408,
+      "sha256": "72cfea16e59ae0aebe9f62d18c777fa14266cd6ad218c5cdda6763f38f6ba9e5"
+    },
+    {
+      "path": "data/prerequisites/capabilities.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/prerequisites/capabilities.stdout",
+      "bytes": 6508,
+      "sha256": "f0236a66e50a29efd4b99dd7b7ffac170af2693fb3b43516ec0186d56a2509f1"
+    },
+    {
+      "path": "data/prerequisites/prerequisites.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/prerequisites/prerequisites.stdout",
+      "bytes": 7634,
+      "sha256": "f01be485bd46a80d1e31f7d7a428168543c137d348f3c118a4bdddc72cf5d661"
+    },
+    {
+      "path": "data/prerequisites/ptx-capabilities.stdout",
+      "bytes": 1317,
+      "sha256": "b7e2cb011bbb2c917bcb690e40d63ccde5b71c732ec652f8bf4170e25b4b61ce"
+    },
+    {
+      "path": "data/prerequisites/ptx-effective.ini",
+      "bytes": 2285,
+      "sha256": "eda727d72ec666434417f7ba2b469395c1ddedac06263274830100d2ca88683f"
+    },
+    {
+      "path": "data/prerequisites/ptx-native-capabilities.stdout",
+      "bytes": 1341,
+      "sha256": "b196367c10a0f50a653547f0afde44bc371fd240b5adad49177b7ef60b9142c1"
+    },
+    {
+      "path": "data/prerequisites/ptx-resolve.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/prerequisites/ptx-resolve.stdout",
+      "bytes": 2690,
+      "sha256": "c923b11762afa9e87625ac4f2191656cfe026fc32f510d8ffcd1ed781da2ccc9"
+    },
+    {
+      "path": "data/prerequisites/receipt.json",
+      "bytes": 11261,
+      "sha256": "c932935b6cd1ee0994fd878ef59ae819eaa780d23c843cd4c1a964c998f0661c"
+    },
+    {
+      "path": "data/prerequisites/region-effective.ini",
+      "bytes": 2276,
+      "sha256": "352919ffee243f5b41d7d69ec566e42f2024ca4c30b56920958308f19dd5004b"
+    },
+    {
+      "path": "data/prerequisites/region-resolve.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/prerequisites/region-resolve.stdout",
+      "bytes": 2681,
+      "sha256": "bfcc743f31ac9d551398031b106caedd35186592e21823f6890291bbb630fc89"
+    },
+    {
+      "path": "data/prerequisites/scoped-native-capabilities.stdout",
+      "bytes": 610,
+      "sha256": "f8a268bef96ae9107c317844d8a095016c75c34f723b83b6282a449384a88af6"
+    },
+    {
+      "path": "data/prerequisites/scoped-target-capabilities.stdout",
+      "bytes": 586,
+      "sha256": "abf1c403cb12ae19a2c101ef1572ef1e166bf07717343bceb2f4d714f400a230"
+    },
+    {
+      "path": "data/stage-receipt.json",
+      "bytes": 63230,
+      "sha256": "e104f88305f0ca46f6679aa8111e8a7254db6f85529c3e7ddef0acecca263eab"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 466,
+      "sha256": "9daf26d22dc0fffa2f91e674b238be364d612091a3264ea5d1dc56c8f2289e2f"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 842,
+      "sha256": "629319b6bd8f96516c5d238734168a7374c038f104fbab5f6d4dff517b9639dd"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "93693cb2c5f9e330d8adfc0a28da6a2a242992b2bdcde61d4a30bc5dc8477cd5"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 6201,
+      "sha256": "6271bb5e8c37002f5f85a84cc8e900c45495d39998dc4b0dc309932c43da1cf6"
+    },
+    {
+      "path": "run.json",
+      "bytes": 10604,
+      "sha256": "f905a246ed53a2954399808276d669f950eeeba7473c91f792263e860b756d29"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 67,
+      "sha256": "a7ccb07926cb5107bb0b34d21d3568194477fb47bb3e775b2122661168c7dea0"
+    }
+  ],
+  "file_count": 122,
+  "total_bytes": 136671290,
+  "input_objects": [
+    {
+      "storage_path": "inputs/30255bcbc64a961d017b160ed99ec9afab01c20d3ba14fe87590241dd1a3c3e7",
+      "bytes": 1101,
+      "sha256": "30255bcbc64a961d017b160ed99ec9afab01c20d3ba14fe87590241dd1a3c3e7"
+    },
+    {
+      "storage_path": "inputs/ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74",
+      "bytes": 249,
+      "sha256": "ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74"
+    },
+    {
+      "storage_path": "inputs/74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+      "bytes": 1509347712,
+      "sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2"
+    },
+    {
+      "storage_path": "inputs/62247f5162845c0187033750885cbd66ef197e3c68f260461f84c9f9a6021cf1",
+      "bytes": 17696,
+      "sha256": "62247f5162845c0187033750885cbd66ef197e3c68f260461f84c9f9a6021cf1"
+    },
+    {
+      "storage_path": "inputs/f2e84d3ad577a7e1aa064928d7a0cd28170c1142f32c0259e4b342638ca5cf30",
+      "bytes": 119,
+      "sha256": "f2e84d3ad577a7e1aa064928d7a0cd28170c1142f32c0259e4b342638ca5cf30"
+    },
+    {
+      "storage_path": "inputs/b5eab5f56ff7a0e4a98a5c5962ec6fa4a247f78f290ed79a79f0c3a55fd834cb",
+      "bytes": 2044,
+      "sha256": "b5eab5f56ff7a0e4a98a5c5962ec6fa4a247f78f290ed79a79f0c3a55fd834cb"
+    }
+  ]
+}

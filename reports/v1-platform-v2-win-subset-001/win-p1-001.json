@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-win-subset-001",
+  "run_id": "win-p1-001",
+  "version": "v1",
+  "code_commit": "f02c09309d555ee2fe15d481106afb3d05ce14f7",
+  "code_tree": "5119c3a48a3e9121dc0994a34b1d05ef28337e15",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "首版按页门控通过。两阶段各服务 1,536 个选定页，受控输出的两份完整 logits 与最终 KV 均与同机原生参考逐字节一致。",
+  "manifest": "evidence/v1-platform-v2-win-subset-001/win-p1-001/manifest.json",
+  "manifest_sha256": "6cc3b270fb463c0cb7ecc76d2d5774b58e34ea83a0b5a0bf63b9bddc46c77fa3",
+  "created_utc": "2026-12-02T12:44:00.780736+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

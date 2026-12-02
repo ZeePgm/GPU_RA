@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-win-subset-001",
+  "run_id": "win-region-recheck-001",
+  "version": "v1",
+  "code_commit": "f02c09309d555ee2fe15d481106afb3d05ce14f7",
+  "code_tree": "5119c3a48a3e9121dc0994a34b1d05ef28337e15",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "使用首版二进制与相同输入复测区域用例，默认 cuBLAS 工作区下的原生正式采集再次发生 logits 逐位差异，成本冻结中止。",
+  "manifest": "evidence/v1-platform-v2-win-subset-001/win-region-recheck-001/manifest.json",
+  "manifest_sha256": "e511b0d5d40090b5bf9b0fa772eb376e0500d85194165e5e6110e4bafe41456b",
+  "created_utc": "2026-12-02T12:44:03.264247+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

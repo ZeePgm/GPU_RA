@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "v1-platform-v2-win-subset-001",
+  "run_id": "win-p1-release-001",
+  "version": "v1",
+  "code_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+  "code_tree": "308f3d466222cb5c0213a361192c6a6567379ad6",
+  "base_commit": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "最终候选的 PLAT-P1-M0-W 通过。选定 blk.10.ffn_gate.weight，prefill 与 decode 各服务 1,536 个预期页，请求排空，完整 logits 和 KV 与本机原生参考逐字节一致。",
+  "manifest": "evidence/v1-platform-v2-win-subset-001/win-p1-release-001/manifest.json",
+  "manifest_sha256": "653af239df8fe4b65102b34a89b19e2eacdfcfc73a1b01a57c44be435a047fc2",
+  "created_utc": "2026-12-02T12:44:05.784282+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

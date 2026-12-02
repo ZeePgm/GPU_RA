@@ -1,0 +1,302 @@
+{
+  "experiment_id": "v1-platform-v2-win-subset-001",
+  "endpoint": "windows-sm120a",
+  "source_commit": "c9fe3faff492b52b8f6efccd1e1d4fe1c398af6e",
+  "candidate": "f3858d66af2876444b8e91e08a63726f36747753",
+  "gpu": "0, NVIDIA GeForce RTX 5070, GPU-1db35d10-e07d-84ba-3646-9c7be020f183, 12.0, 616.56, 12227",
+  "tf32_override": "0",
+  "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+  "prompt_sha256": "ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74",
+  "workload": "LLAMA_TWO_STEP",
+  "rules": "v2-erratum-1",
+  "scope_probe": {
+    "selected_unknown_launches": 0,
+    "unselected_launches": 1
+  },
+  "device_code": {
+    "result": {
+      "images": 147,
+      "kernels": 7136,
+      "instructions": 7292600,
+      "ACQBULK": 0,
+      "PREEXIT": 0,
+      "bytes": 1833261271,
+      "sass_sha256": "26b867b905b0f49b7e0d7820319a7a0413adcf5041cb6c5c3247fcd68a5799ab",
+      "product_sha256": "e66d67cc243c5be6a313a33c404fe96b63d9119a2a1cdaba462f31be1ccead88"
+    },
+    "ptx-native": {
+      "images": 147,
+      "kernels": 7136,
+      "instructions": 4272360,
+      "ACQBULK": 0,
+      "PREEXIT": 0,
+      "bytes": 1043523159,
+      "sass_sha256": "ac2b15ab4f3b0b7c800082a5f4cd75caf82277ef385a69b83ca62d97f87d1fac",
+      "product_sha256": "4ccf46cc77f49ddf3e77214018ccce06d66dc9011daa4d9f18dba2a5b21c1a9c"
+    },
+    "native": {
+      "images": 146,
+      "kernels": 7135,
+      "instructions": 4274600,
+      "ACQBULK": 0,
+      "PREEXIT": 0,
+      "bytes": 1044043235,
+      "sass_sha256": "1c9478f923fca58d0fdec3d1a30b0b6640e83744e9703037c99f5d495f63b860",
+      "product_sha256": "63437cdd8cff9fac2ec503010f6c3f677f541046dcd4a2f93a2097d2dde9fba8"
+    }
+  },
+  "cases": [
+    {
+      "case": "PLAT-P1-M0-W",
+      "scope": "S-G10",
+      "weight": "blk.10.ffn_gate.weight",
+      "run": "win-p1-release-001",
+      "code_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+      "verdict": "passed",
+      "case_receipt": "runs/v1-platform-v2-win-subset-001/win-p1-release-001/data/PLAT-P1-M0-W/receipt.json",
+      "case_receipt_sha256": "d2dc0cf92238ca0058ecc4f3b0962891cc5671c0b427bf742aa39a7bc6beb08b",
+      "stage_receipt_sha256": "8498595301f9209290a2c359e612e1c3961dce37530c44aa0fb28b7f68e70817",
+      "native_cuda_sha256": "4ccf46cc77f49ddf3e77214018ccce06d66dc9011daa4d9f18dba2a5b21c1a9c",
+      "controlled_cuda_sha256": "e66d67cc243c5be6a313a33c404fe96b63d9119a2a1cdaba462f31be1ccead88",
+      "native_comparison": {
+        "variants": [
+          "native",
+          "native-repeat",
+          "controlled"
+        ],
+        "tokens": [
+          32,
+          6366
+        ],
+        "files": {
+          "logits-0.f32": {
+            "bytes": 607744,
+            "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+          },
+          "logits-1.f32": {
+            "bytes": 607744,
+            "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+          },
+          "kv.bin": {
+            "bytes": 5162204,
+            "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+          }
+        },
+        "byte_compared_to_native": {
+          "variants": [
+            "native-repeat",
+            "controlled"
+          ],
+          "files_per_variant": 3,
+          "total_bytes": 12755384
+        }
+      },
+      "phase_input_counts": [
+        44,
+        1
+      ],
+      "phase_wall_ns": [
+        7806692300,
+        7091258700
+      ],
+      "served_pages": [
+        1536,
+        1536
+      ],
+      "capabilities": [
+        "llama.convert_f16_f32.v1",
+        "llama.mmvf_f16.v1"
+      ],
+      "drained": true,
+      "initialization_write_parents": 1536
+    },
+    {
+      "case": "PLAT-P2-REGION-W",
+      "scope": "S-G10",
+      "weight": "blk.10.ffn_gate.weight",
+      "run": "win-p2-release-001",
+      "code_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+      "verdict": "passed",
+      "case_receipt": "runs/v1-platform-v2-win-subset-001/win-p2-release-001/data/PLAT-P2-REGION-W/receipt.json",
+      "case_receipt_sha256": "72cfea16e59ae0aebe9f62d18c777fa14266cd6ad218c5cdda6763f38f6ba9e5",
+      "stage_receipt_sha256": "e104f88305f0ca46f6679aa8111e8a7254db6f85529c3e7ddef0acecca263eab",
+      "native_cuda_sha256": "4ccf46cc77f49ddf3e77214018ccce06d66dc9011daa4d9f18dba2a5b21c1a9c",
+      "controlled_cuda_sha256": "e66d67cc243c5be6a313a33c404fe96b63d9119a2a1cdaba462f31be1ccead88",
+      "native_comparison": {
+        "variants": [
+          "native",
+          "native-repeat",
+          "profile",
+          "base",
+          "held"
+        ],
+        "tokens": [
+          32,
+          6366
+        ],
+        "files": {
+          "logits-0.f32": {
+            "bytes": 607744,
+            "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+          },
+          "logits-1.f32": {
+            "bytes": 607744,
+            "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+          },
+          "kv.bin": {
+            "bytes": 5162204,
+            "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+          }
+        },
+        "byte_compared_to_native": {
+          "variants": [
+            "native-repeat",
+            "profile",
+            "base",
+            "held"
+          ],
+          "files_per_variant": 3,
+          "total_bytes": 25510768
+        }
+      },
+      "phase_input_counts": [
+        44,
+        1
+      ],
+      "phase_wall_ns": {
+        "base": [
+          6719997100,
+          6708856500
+        ],
+        "held": [
+          6719731500,
+          6681022200
+        ]
+      },
+      "table": {
+        "path": "profile/compute-profile.json",
+        "sha256": "cc2f7de5dcc89e4d8ad59b093cb87468764255bc8e604edd4d1aadc18fef56e0",
+        "identity_sha256": "3a326ad653d1bf1f0a8f6b204bbb7d22211d241c3344ba7f95892564510d5498",
+        "segmentation": "serial_getrows_tile_prefix_folded_v1",
+        "rows": 4506,
+        "samples": 3,
+        "collector_sha256": "867fc1310da14bce08133c7bb10626b29efed8cdba3afb0084c747bd07e25a3f"
+      },
+      "cublas_workspace_config": ":4096:8",
+      "target_ps": {
+        "compute_ps": 18298541000,
+        "exposed_media_wait_ps": 327966604,
+        "elapsed_ps": 18626507604
+      },
+      "held_target_ps": 18626507604,
+      "parent_reads": 2,
+      "pending": 0,
+      "hold_count": 2,
+      "hashes": {
+        "event_count": "4524",
+        "semantic_completion_hash": "8e4de70525c051de588e3798ee4db58ca1f08c8be80b02f13f23a4ff2223d676",
+        "semantic_request_hash": "d4d751175e5b26400992e5afb8588685907b819cc84a213f9c03cfffa54d058d",
+        "target_semantic_hash": "a7b701270e03ccdd4de6dd9ea253e95e0ecd512da39e63437f59b362d4306c6b",
+        "tile_dependency_hash": "36651c5e673384f18dae06aa57b00c87b65561d9c4c1507a9d3b4b871b7533a8"
+      },
+      "lower_level_reads": 3072
+    },
+    {
+      "case": "PLAT-P2-PTX-W",
+      "scope": "S-E",
+      "weight": "token_embd.weight",
+      "run": "win-p2-release-001",
+      "code_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+      "verdict": "passed",
+      "case_receipt": "runs/v1-platform-v2-win-subset-001/win-p2-release-001/data/PLAT-P2-PTX-W/receipt.json",
+      "case_receipt_sha256": "37bd7c79dd14e1b2e755d8bf7899d48dc4eb5145427647b6ac6690e806443235",
+      "stage_receipt_sha256": "e104f88305f0ca46f6679aa8111e8a7254db6f85529c3e7ddef0acecca263eab",
+      "native_cuda_sha256": "4ccf46cc77f49ddf3e77214018ccce06d66dc9011daa4d9f18dba2a5b21c1a9c",
+      "controlled_cuda_sha256": "e66d67cc243c5be6a313a33c404fe96b63d9119a2a1cdaba462f31be1ccead88",
+      "native_comparison": {
+        "variants": [
+          "native",
+          "native-repeat",
+          "profile",
+          "base",
+          "held"
+        ],
+        "tokens": [
+          32,
+          6366
+        ],
+        "files": {
+          "logits-0.f32": {
+            "bytes": 607744,
+            "sha256": "c3929292a2a473d99f348402c74b4f34bb2e1563cf30bf06be1a36bb247ddaea"
+          },
+          "logits-1.f32": {
+            "bytes": 607744,
+            "sha256": "1cde18b3e1ff2f3e16851cd48cec7e8d4c2e98f1dcd2d76918628c439f47754a"
+          },
+          "kv.bin": {
+            "bytes": 5162204,
+            "sha256": "68a9654aa9c1fc44537074f8fdecc245494e05c82b8dd50b33e94739b3eba7cf"
+          }
+        },
+        "byte_compared_to_native": {
+          "variants": [
+            "native-repeat",
+            "profile",
+            "base",
+            "held"
+          ],
+          "files_per_variant": 3,
+          "total_bytes": 25510768
+        }
+      },
+      "phase_input_counts": [
+        44,
+        1
+      ],
+      "phase_wall_ns": {
+        "base": [
+          1791436100,
+          1181506500
+        ],
+        "held": [
+          2737988000,
+          1239202200
+        ]
+      },
+      "table": {
+        "path": "profile/compute-profile.json",
+        "sha256": "8b28bb0a78690cfb4dc17aba2ce9f30d56674008668554ef521d132c2eb4ec7e",
+        "identity_sha256": "630e5c1573067ba8963744626981ec346812db90a3deacba78cdf6b5ced84686",
+        "segmentation": "serial_getrows_tile_prefix_folded_v1",
+        "rows": 5948,
+        "samples": 3,
+        "collector_sha256": "867fc1310da14bce08133c7bb10626b29efed8cdba3afb0084c747bd07e25a3f"
+      },
+      "cublas_workspace_config": ":4096:8",
+      "target_ps": {
+        "compute_ps": 20023237000,
+        "exposed_media_wait_ps": 6951104,
+        "elapsed_ps": 20030188104
+      },
+      "held_target_ps": 20030188104,
+      "parent_reads": 32,
+      "pending": 0,
+      "hold_count": 32,
+      "hashes": {
+        "event_count": "13286",
+        "semantic_completion_hash": "bed8ab0a60616ff887dc6db77c76b9a78d5c6768762c4ddce53c0f7b602485d1",
+        "semantic_request_hash": "c847e2de0389bc0b17cb3c0ae127387b34bc37ecc0c12d21d4f7f5cdb5125919",
+        "target_semantic_hash": "7c3590442a7d46c7abf7160b7da86f80e6f2f023ded0b39f6b70d812b12d993e",
+        "tile_dependency_hash": "8fc14bcac26ec60bdeb53178155fd9290433abe230cea4fab46974f8ce4e2d4d"
+      },
+      "cold_pages_per_phase": [
+        31,
+        1
+      ],
+      "tiles": 1440,
+      "ready_reuses": 1408,
+      "source_loads": 46080
+    }
+  ]
+}

@@ -1062,6 +1062,120 @@
         "relative_to": "data_root.parent",
         "path": "runs/v1-platform-v2-linux-001/p4-release-002"
       }
+    },
+    {
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-p1-001",
+      "code_commit": "f02c09309d555ee2fe15d481106afb3d05ce14f7",
+      "manifest": {
+        "path": "evidence/v1-platform-v2-win-subset-001/win-p1-001/manifest.json",
+        "bytes": 22504,
+        "sha256": "6cc3b270fb463c0cb7ecc76d2d5774b58e34ea83a0b5a0bf63b9bddc46c77fa3"
+      },
+      "report": {
+        "path": "reports/v1-platform-v2-win-subset-001/win-p1-001.json",
+        "bytes": 886,
+        "sha256": "798640d38c668d0d148a2221bcfe1c7c58c4dffbda3d3a40af0bd8b61514725d"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-v2-win-subset-001/win-p1-001"
+      }
+    },
+    {
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-p2-001",
+      "code_commit": "f02c09309d555ee2fe15d481106afb3d05ce14f7",
+      "manifest": {
+        "path": "evidence/v1-platform-v2-win-subset-001/win-p2-001/manifest.json",
+        "bytes": 16132,
+        "sha256": "b96e87dbb51a9e0d6637a1adaca57afe20e16b7b8dcc3fefce55aa579d6f28fc"
+      },
+      "report": {
+        "path": "reports/v1-platform-v2-win-subset-001/win-p2-001.json",
+        "bytes": 963,
+        "sha256": "a81447dae71586ac9d0e8d7a7d9b33303bdc9ea1bc44633896346321f62bd044"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-v2-win-subset-001/win-p2-001"
+      }
+    },
+    {
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-region-recheck-001",
+      "code_commit": "f02c09309d555ee2fe15d481106afb3d05ce14f7",
+      "manifest": {
+        "path": "evidence/v1-platform-v2-win-subset-001/win-region-recheck-001/manifest.json",
+        "bytes": 10411,
+        "sha256": "e511b0d5d40090b5bf9b0fa772eb376e0500d85194165e5e6110e4bafe41456b"
+      },
+      "report": {
+        "path": "reports/v1-platform-v2-win-subset-001/win-region-recheck-001.json",
+        "bytes": 910,
+        "sha256": "a4f99f657ebd8d431620395b452ff3243684283878b45996472527b8e8da1f8a"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-v2-win-subset-001/win-region-recheck-001"
+      }
+    },
+    {
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-region-workspace-001",
+      "code_commit": "f02c09309d555ee2fe15d481106afb3d05ce14f7",
+      "manifest": {
+        "path": "evidence/v1-platform-v2-win-subset-001/win-region-workspace-001/manifest.json",
+        "bytes": 14086,
+        "sha256": "89e68a01bb287bbe0bd56eaec9086197ed2f7a486d7e36212aa0e9ba13a62837"
+      },
+      "report": {
+        "path": "reports/v1-platform-v2-win-subset-001/win-region-workspace-001.json",
+        "bytes": 1011,
+        "sha256": "5bd7f799d86d86e430c343181db55d4f9e5db5b8153e9c5ab1d4cfd60b58f7bd"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-v2-win-subset-001/win-region-workspace-001"
+      }
+    },
+    {
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-p1-release-001",
+      "code_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+      "manifest": {
+        "path": "evidence/v1-platform-v2-win-subset-001/win-p1-release-001/manifest.json",
+        "bytes": 22520,
+        "sha256": "653af239df8fe4b65102b34a89b19e2eacdfcfc73a1b01a57c44be435a047fc2"
+      },
+      "report": {
+        "path": "reports/v1-platform-v2-win-subset-001/win-p1-release-001.json",
+        "bytes": 940,
+        "sha256": "4b5dbbf86b761f31a9a67f8d43ff4e8d662279f64c80c2ad0ba593f6531e1523"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-v2-win-subset-001/win-p1-release-001"
+      }
+    },
+    {
+      "experiment_id": "v1-platform-v2-win-subset-001",
+      "run_id": "win-p2-release-001",
+      "code_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+      "manifest": {
+        "path": "evidence/v1-platform-v2-win-subset-001/win-p2-release-001/manifest.json",
+        "bytes": 22979,
+        "sha256": "324f44ef1bf294f505941259783e468fa6206994205357de477c5e8f3f609207"
+      },
+      "report": {
+        "path": "reports/v1-platform-v2-win-subset-001/win-p2-release-001.json",
+        "bytes": 1110,
+        "sha256": "542d799fc867b5539c8bf68027b6498f5fffd80649c30de546c6c862035a54b3"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/v1-platform-v2-win-subset-001/win-p2-release-001"
+      }
     }
   ]
 }
