@@ -28,14 +28,41 @@ try {
  if($values.Count -eq 0){throw 'Use gpu-ra capabilities, check-protocol, run or replay'}
  $scopedPlan=$null
  $scopedCase=$null
- if($values[0] -in @('native-audit','plan','calibrate','run-plan')) {
+ if($values[0] -in @('inventory','native-audit','plan','calibrate','run-plan')) {
     $caseFile=Option '--case' ''
     $planFile=Option '--plan' ''
     if($caseFile){$scopedCase=Get-Content -Raw -Encoding utf8 -LiteralPath $caseFile|ConvertFrom-Json -AsHashtable}
     if($planFile){
         $scopedPlan=Get-Content -Raw -Encoding utf8 -LiteralPath $planFile|ConvertFrom-Json -AsHashtable -Depth 100
-        if($scopedPlan.schema -ceq 'gpu_ra.target_model_plan.v1'){$scopedCase=$scopedPlan.case}
+        if($scopedPlan.schema -in @('gpu_ra.target_model_plan.v1','gpu_ra.vllm_target_plan.v1')){$scopedCase=$scopedPlan.case}
     }
+ }
+ $commandFramework=if('--framework' -cin $values){Option '--framework' ''}else{''}
+ $frameworks=@($scopedCase.framework,$scopedPlan.framework,$commandFramework) | Where-Object { $_ } | Sort-Object -Unique -CaseSensitive
+ if(@($frameworks).Count -gt 1){throw 'Framework disagrees with case or plan'}
+ $framework=if($frameworks){@($frameworks)[0]}else{'llama'}
+ if($framework -cnotin @('llama','vllm')){throw "Unsupported framework '$framework'"}
+ if($framework -ceq 'vllm' -and $values[0] -ne 'replay'){
+    if(!$registry.adapters.ContainsKey('vllm')){throw 'vLLM adapter is not installed'}
+    $adapter=$registry.adapters.vllm
+    if($adapter.framework -cne 'vllm' -or $values[0] -cnotin $adapter.commands){throw 'Unsupported vLLM command'}
+    $launcher=$adapter.launcher
+    $products=@($adapter.products)
+    if(!$launcher.executable -or !$launcher.argv_prefix -or
+       $launcher.executable -cnotin $products.path -or $launcher.argv_prefix[-1] -cnotin $products.path){throw 'Incomplete vLLM launcher identity'}
+    foreach($item in $products){
+       if((Get-FileHash -Algorithm SHA256 -LiteralPath $item.path).Hash -ine $item.sha256){throw "Installed product changed: $($item.path)"}
+    }
+    $prefix=@($launcher.argv_prefix)
+    & $launcher.executable @prefix @values
+    exit $LASTEXITCODE
+ }
+ if($commandFramework){
+    $filtered=for($i=0;$i -lt $values.Count;$i++){
+       if($values[$i] -ceq '--framework'){$i++;continue}
+       $values[$i]
+    }
+    $values=@($filtered)
  }
  if($null -ne $scopedCase -and $scopedCase.clock_mode -in @('serialized_target_v1','ptx_serial_tile_target_v1')) {
     $slot=if($values[0] -ceq 'run-plan' -and $scopedCase.adapter -ceq 'ptx'){'scoped-target'}else{'scoped-native'}

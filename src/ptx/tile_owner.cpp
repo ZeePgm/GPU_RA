@@ -3,6 +3,7 @@
 #include "media_backend.hpp"
 #include "budget_log.hpp"
 #include <cuda_runtime.h>
+#include <cuda.h>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -13,7 +14,9 @@
 #include <intrin.h>
 #endif
 
+#ifndef GPU_RA_EXTERNAL_TILE_BINDING
 extern "C" cudaError_t gpu_ra_set_target_tile(void*);
+#endif
 namespace gpu_ra {
 namespace {
 using namespace std::chrono;
@@ -37,6 +40,7 @@ void release(std::uint32_t* x,unsigned value) {
 }
 }
 struct TileOwner::Impl {
+    TileDeviceBinding binding;
     page_service::TileGate* gate=nullptr;
     cudaEvent_t event=nullptr;
     std::atomic<bool> event_recorded{false};
@@ -57,8 +61,8 @@ struct TileOwner::Impl {
     U64 origin=0,completed_tiles=0,expected_lanes=0,actual_lanes=0,successful_events=0,not_ready=0;
     bool active=false,launched=false;
     Json holds=Json::array(),initial=Json::object(),prefix=Json::array();
-    Impl(const void* base,U64 size,U64 offset,std::string id,U64 source_site,U64 h,bool test):
-        probe(test),address(reinterpret_cast<uintptr_t>(base)),bytes(size),logical(offset),site(source_site),hold(h),storage(std::move(id)) {}
+    Impl(TileDeviceBinding ops,const void* base,U64 size,U64 offset,std::string id,U64 source_site,U64 h,bool test):
+        binding(std::move(ops)),probe(test),address(reinterpret_cast<uintptr_t>(base)),bytes(size),logical(offset),site(source_site),hold(h),storage(std::move(id)) {}
     void loop() noexcept {
         for(;;) {
             std::function<void()> work;
@@ -124,10 +128,15 @@ struct TileOwner::Impl {
         checked(cudaHostAlloc(&gate,sizeof(*gate),cudaHostAllocMapped));*gate={};
         void* device=nullptr;checked(cudaHostGetDevicePointer(&device,gate,0));
         if(probe || hold) checked(cudaEventCreateWithFlags(&event,cudaEventDisableTiming));
-        checked(gpu_ra_set_target_tile(device));bound=true;
+        binding.set_gate(device);bound=true;
         worker=std::thread([this]{loop();});
         call([&] {
-            checked(cudaSetDevice(0));
+            checked(cudaSetDevice(binding.device));
+            if(binding.context) {
+                CUcontext current=nullptr;
+                if(cuCtxGetCurrent(&current)!=CUDA_SUCCESS || current!=binding.context)
+                    core::fail("CUDA_CONTEXT_MISMATCH",3);
+            }
             if(!evidence.empty()) budget=std::make_unique<BudgetLog>(evidence,std::vector<page_service::RangeSpec>{{reinterpret_cast<const void*>(address),bytes,logical,0}});
             auto opts=backend_options(cfg);opts.target_parent_yield=true;
             opts.budget_observer=[this](const hbflab::BudgetInterval& i) {
@@ -162,14 +171,20 @@ struct TileOwner::Impl {
         if(gate) release(&gate->status,page_service::aborted);
         {std::lock_guard<std::mutex> lock(mutex);exiting=true;}
         wake.notify_one();if(worker.joinable()) worker.join();
-        if(bound) {cudaDeviceSynchronize();gpu_ra_set_target_tile(nullptr);}
+        if(bound) {cudaDeviceSynchronize();try {binding.set_gate(nullptr);} catch(...) {}}
         if(event) cudaEventDestroy(event);
         if(gate) cudaFreeHost(gate);
     }
 };
+#ifndef GPU_RA_EXTERNAL_TILE_BINDING
 TileOwner::TileOwner(const void* b,U64 n,U64 logical,std::string id,page_service::PlatformConfig cfg,
                      std::vector<core::CostRow> rows,U64 site,U64 hold,bool probe,std::filesystem::path evidence,core::TraceOptions trace):
-    s_(std::make_unique<Impl>(b,n,logical,std::move(id),site,hold,probe)) {s_->initialize(cfg,std::move(rows),evidence,std::move(trace));}
+    TileOwner({0,nullptr,[](void* gate){checked(gpu_ra_set_target_tile(gate));}},b,n,logical,std::move(id),cfg,
+              std::move(rows),site,hold,probe,std::move(evidence),std::move(trace)) {}
+#endif
+TileOwner::TileOwner(TileDeviceBinding binding,const void* b,U64 n,U64 logical,std::string id,page_service::PlatformConfig cfg,
+                     std::vector<core::CostRow> rows,U64 site,U64 hold,bool probe,std::filesystem::path evidence,core::TraceOptions trace):
+    s_(std::make_unique<Impl>(std::move(binding),b,n,logical,std::move(id),site,hold,probe)) {s_->initialize(cfg,std::move(rows),evidence,std::move(trace));}
 TileOwner::~TileOwner()=default;
 void TileOwner::begin(U64 e){auto& s=*s_;s.call([&]{s.clock->begin(e);s.epoch=e;});}
 void TileOwner::compute(const std::string& row){auto& s=*s_;s.call([&]{s.clock->compute(row);});}
@@ -209,6 +224,13 @@ void TileOwner::done(const std::string& row) {
     });
 }
 void TileOwner::end(){auto& s=*s_;s.call([&]{s.clock->end();});}
+core::Json TileOwner::snapshot(){
+    auto& s=*s_;
+    core::Json result;
+    s.call([&]{result=s.clock->result(false);result["tiles"]=std::to_string(s.completed_tiles);
+        result["source_loads"]=std::to_string(s.actual_lanes);result["cold_parents"]=std::to_string(s.parents);});
+    return result;
+}
 void TileOwner::fixture_fault(std::string mutation) {
     auto& s=*s_;s.call([&]{if(!s.probe || s.ordinal) core::fail("TILE_LIFECYCLE_MISMATCH",8);s.mutation=std::move(mutation);});
 }

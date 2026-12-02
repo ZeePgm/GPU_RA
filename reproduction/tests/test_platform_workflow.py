@@ -67,7 +67,7 @@ def check(directory):
     source = run(tree, "git", "rev-parse", "HEAD")
     identity = ("--id", "fixture-platform", "--run", "cpu-001", "--data-root", data)
     payload = "from pathlib import Path; import sys; p=Path(sys.argv[1]); p.mkdir(); (p/'value.txt').write_text('42')"
-    created = experiment(tree, "start", *identity, "--", sys.executable, "-c", payload, "{run_dir}")
+    created = experiment(tree, "start", *identity, "--", Path(sys.executable).resolve(), "-c", payload, "{run_dir}")
     run(tree, "pwsh", "-NoProfile", "-File", created["execute_after_start_exits"][-1])
     assert (Path(created["output_directory"]) / "value.txt").read_bytes() == b"42"
     experiment(tree, "finish", *identity, "--verdict", "passed", "--conclusion", "CPU fixture returned 42.")
