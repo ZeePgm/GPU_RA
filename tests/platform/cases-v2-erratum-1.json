@@ -1,0 +1,79 @@
+{
+  "revision": "v2-erratum-1",
+  "base_catalog": "cases-v2.json",
+  "base_sha256": "23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1",
+  "p0": {
+    "case_id": "PLAT-P0-IDENTITY",
+    "observed_check": "full_witness_equality",
+    "required_check": {
+      "id": "complete_comparable_witnesses",
+      "description": "同端、同参考二进制、输入及工作负载可追溯，两腿在 CUDA 初始化前分别实测 unset 和 0，完整 logits/KV、有限值、argmax 与两步输入均可核对。",
+      "expected": true
+    },
+    "outcomes": {
+      "IDENTICAL": "完整输出逐位相同。数值参考和成本表分别按实际身份决定复用。",
+      "DIFFERENT": "完整输出存在差异。分别登记算术基线，各用匹配的参考。",
+      "INCONCLUSIVE": "配置、比较材料或运行关联不完整。只补足缺项。"
+    }
+  },
+  "replacement_groups": {
+    "live_model": {
+      "cases": [
+        "PLAT-P1-M0-L",
+        "PLAT-P1-M0-W",
+        "PLAT-P3-PTX-RECORD",
+        "PLAT-P4-M1-PTX"
+      ],
+      "evidence": [
+        "effective_fixed_tf32",
+        "matched_native_controlled",
+        "full_logits_kv",
+        "scope_requests_completions"
+      ]
+    },
+    "target_model": {
+      "cases": [
+        "PLAT-P2-PTX-L",
+        "PLAT-P2-PTX-W",
+        "PLAT-P2-REGION-L",
+        "PLAT-P2-REGION-W",
+        "PLAT-P3-PTX-TARGET-RECORD",
+        "PLAT-P3-REGION-RECORD",
+        "PLAT-P4-M1-PTX-TARGET",
+        "PLAT-P4-M1-REGION"
+      ],
+      "evidence": [
+        "effective_fixed_tf32",
+        "matched_native_profile_controlled",
+        "full_logits_kv",
+        "matched_frozen_table",
+        "target_clock_and_applicable_controls"
+      ]
+    },
+    "torch_linear": {
+      "cases": [
+        "PLAT-P4-TORCH-B1"
+      ],
+      "evidence": [
+        "effective_fixed_tf32",
+        "matched_shape_dtype_weight",
+        "full_local_outputs",
+        "matched_frozen_table",
+        "hold_and_replay"
+      ]
+    },
+    "torch_linear_b8": {
+      "cases": ["PLAT-P4-TORCH-B8"],
+      "evidence": ["effective_fixed_tf32", "matched_shape_dtype_weight", "full_local_outputs", "matched_frozen_table", "single_epoch_target_clock"]
+    },
+    "torch_guard": {
+      "cases": [
+        "PLAT-P4-TORCH-GUARD"
+      ],
+      "evidence": [
+        "framework_and_weight_identity",
+        "direct_and_alias_rejection_before_forward"
+      ]
+    }
+  }
+}
