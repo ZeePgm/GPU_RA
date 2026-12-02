@@ -1,0 +1,2211 @@
+{
+  "schema": "gpu_ra.linux_acceptance_reassessment.v1",
+  "experiment_id": "v1-platform-v2-linux-001",
+  "endpoint": "linux-sm89",
+  "acceptance_revision": "v2-erratum-1",
+  "rules_sha256": "c4066e85c2417dcea7645c549034845325239cf6920fe0b398525df457df4fcc",
+  "rule_implementation_sha256": "34d20305e7b75134fa5c5f87ae2452245358e7dd9668cb38b0ee5f4bf72c51bd",
+  "reassessment_implementation_sha256": "0eea7440d7310403c40e603c95d518e8c75f31269786477464397116f1e18f6d",
+  "execution_delivery_commit": "e81898e5b76c5f183e6d309c3af8cea8fa599a5e",
+  "scientific_source_commit": "87185e01471a0751a5247717eb9b5e24a29e0172",
+  "original_catalog_sha256": "23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1",
+  "acceptance_rules_commit": "04ba33b7f26e3a22a6379c760f59ce25d87f3bfa",
+  "retention_report_commit": "201c4c08036e3582490894636b2a190119ebe1c2",
+  "sealed_run_root": "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001",
+  "new_gpu_runs": 0,
+  "prior_v2": {
+    "passed": 25,
+    "failed": 1
+  },
+  "baseline": "NVIDIA_TF32_OVERRIDE=0",
+  "p0_comparison": {
+    "run_id": "p0-sm89-002",
+    "original_verdict": "failed",
+    "case_id": "PLAT-P0-IDENTITY",
+    "comparison": "DIFFERENT",
+    "full_witness_equality": false,
+    "legs": {
+      "tf32-unset": {
+        "common_execution": {
+          "method": "ptx",
+          "mode": "result",
+          "variant": "result",
+          "media": {
+            "backend": "eventlab",
+            "pages_per_block": 4,
+            "blocks_per_bank": 262144,
+            "max_events_per_batch": 2000000000
+          },
+          "reference": true,
+          "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+          "prompt_sha256": "ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74",
+          "max_new_tokens": 2,
+          "kv": "native F16",
+          "data": "registered original CUDA0 allocations",
+          "device": "NVIDIA RTX 6000 Ada Generation",
+          "gpu_ra_sha256": "5c39af043b9a4ec84a24d0401ae51a45f18c9f6595bddf2947f54e34e9aab8b0",
+          "ggml_cuda_sha256": "5766ff817f2a0011e775cba6f9212ff2c12e49bc37bba447a293e0fb04924cd9",
+          "llama_sha256": "9728c3d9020044ef2f2cd25b1144cf99a87cf0fdd4fb966c95ae42360ff9c0a0",
+          "profile": "p0_ptx_numeric_reference_v1",
+          "cublas_compute_type": "f32",
+          "eventlab_enabled": false
+        },
+        "prompt_tokens": [
+          151644,
+          8948,
+          319,
+          2610,
+          525,
+          264,
+          10950,
+          17847,
+          13,
+          21806,
+          5961,
+          304,
+          6364,
+          2041,
+          7274,
+          70411,
+          13,
+          151645,
+          319,
+          151644,
+          872,
+          319,
+          840,
+          20772,
+          1246,
+          264,
+          6366,
+          5711,
+          4938,
+          304,
+          911,
+          825,
+          7739,
+          4244,
+          13,
+          151645,
+          319,
+          151644,
+          77091,
+          319,
+          151667,
+          871,
+          151668,
+          871
+        ],
+        "tokens": [
+          32,
+          6366
+        ],
+        "effective_before_cuda": null,
+        "files": {
+          "logits-0.f32": {
+            "bytes": 607744,
+            "sha256": "6013ebd43db9ef6332e9f3db6ee28d41f06253771146a38bb85184709a27f229"
+          },
+          "logits-1.f32": {
+            "bytes": 607744,
+            "sha256": "29bf8fff21ed22149fb356715b60471ee149f069981c8478f340a789ffdf384d"
+          },
+          "kv.bin": {
+            "bytes": 5162204,
+            "sha256": "7da427eab4f5bf289383886b370a3fe26ddc85b7abfa252175cf70696580f52b"
+          }
+        }
+      },
+      "tf32-zero": {
+        "common_execution": {
+          "method": "ptx",
+          "mode": "result",
+          "variant": "result",
+          "media": {
+            "backend": "eventlab",
+            "pages_per_block": 4,
+            "blocks_per_bank": 262144,
+            "max_events_per_batch": 2000000000
+          },
+          "reference": true,
+          "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+          "prompt_sha256": "ce4fa40becfa4a191064fbda15721985a953ae231557ea6f6f8f7b669e0d1a74",
+          "max_new_tokens": 2,
+          "kv": "native F16",
+          "data": "registered original CUDA0 allocations",
+          "device": "NVIDIA RTX 6000 Ada Generation",
+          "gpu_ra_sha256": "5c39af043b9a4ec84a24d0401ae51a45f18c9f6595bddf2947f54e34e9aab8b0",
+          "ggml_cuda_sha256": "5766ff817f2a0011e775cba6f9212ff2c12e49bc37bba447a293e0fb04924cd9",
+          "llama_sha256": "9728c3d9020044ef2f2cd25b1144cf99a87cf0fdd4fb966c95ae42360ff9c0a0",
+          "profile": "p0_ptx_numeric_reference_v1",
+          "cublas_compute_type": "f32",
+          "eventlab_enabled": false
+        },
+        "prompt_tokens": [
+          151644,
+          8948,
+          319,
+          2610,
+          525,
+          264,
+          10950,
+          17847,
+          13,
+          21806,
+          5961,
+          304,
+          6364,
+          2041,
+          7274,
+          70411,
+          13,
+          151645,
+          319,
+          151644,
+          872,
+          319,
+          840,
+          20772,
+          1246,
+          264,
+          6366,
+          5711,
+          4938,
+          304,
+          911,
+          825,
+          7739,
+          4244,
+          13,
+          151645,
+          319,
+          151644,
+          77091,
+          319,
+          151667,
+          871,
+          151668,
+          871
+        ],
+        "tokens": [
+          32,
+          6366
+        ],
+        "effective_before_cuda": "0",
+        "files": {
+          "logits-0.f32": {
+            "bytes": 607744,
+            "sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+          },
+          "logits-1.f32": {
+            "bytes": 607744,
+            "sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+          },
+          "kv.bin": {
+            "bytes": 5162204,
+            "sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+          }
+        }
+      }
+    },
+    "stage_receipt_sha256": "698618a19f90380b1d769e9dd53baa98079cf845744853b3f1e490c18d171fc0",
+    "between_settings": {
+      "logits-0.f32": {
+        "bytes": 607744,
+        "changed_bytes": 323778,
+        "first_changed_byte": 0,
+        "elements": 151936,
+        "changed_elements": 151928,
+        "max_abs": 0.013953208923339844,
+        "unset_argmax": 32,
+        "zero_argmax": 32
+      },
+      "logits-1.f32": {
+        "bytes": 607744,
+        "changed_bytes": 316532,
+        "first_changed_byte": 0,
+        "elements": 151936,
+        "changed_elements": 151918,
+        "max_abs": 0.011363506317138672,
+        "unset_argmax": 6366,
+        "zero_argmax": 6366
+      },
+      "kv.bin": {
+        "bytes": 5162204,
+        "changed_bytes": 1878841,
+        "first_changed_byte": 586
+      }
+    },
+    "case_receipt_sha256": "16f50ae37a45c41c690a704041a6856167d1bbfd82d801ae5924d6e2c1ddd91c",
+    "original_catalog_sha256": "23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1",
+    "dependency_fingerprint": "ca97b8b4b9861e95e4709451f4847ef8893d9cda4ae590cb742b2bb471c5c3e5",
+    "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+    "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+    "reverse_order": [
+      {
+        "run_id": "p0-repeat-zero-001",
+        "started_utc": "2026-12-01T15:22:50.522990+00:00",
+        "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+        "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6"
+      },
+      {
+        "run_id": "p0-repeat-unset-001",
+        "started_utc": "2026-12-01T15:22:57.258317+00:00",
+        "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+        "code_commit": "2c4f832bd9f242970175fa322c944e776a9735d6"
+      }
+    ],
+    "within_setting_reproducibility": "confirmed"
+  },
+  "historical_p0_cases": [
+    {
+      "case": "PLAT-P0-BASELINE",
+      "stage": "PLAT-P0",
+      "verdict": "passed",
+      "run_id": "p0-sm89-002",
+      "case_evidence": "linux-p0-comparison.json",
+      "run_report": "p0-sm89-002.json",
+      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "original_receipt": {
+        "path": "data/PLAT-P0-BASELINE/receipt.json",
+        "bytes": 1871,
+        "sha256": "313a8f43564660ca480e0fb1c5aaa580e4aebbd57c38549cde5ffa5a1ec11b11"
+      },
+      "linked": true
+    },
+    {
+      "case": "PLAT-P0-ENV",
+      "stage": "PLAT-P0",
+      "verdict": "passed",
+      "run_id": "p0-sm89-002",
+      "case_evidence": "linux-p0-comparison.json",
+      "run_report": "p0-sm89-002.json",
+      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "original_receipt": {
+        "path": "data/PLAT-P0-ENV/receipt.json",
+        "bytes": 9540,
+        "sha256": "5c93da5ffe4ea0a0fb308287bab5c58b81f9b65b892f0abe42aa3cce6dbdd9eb"
+      },
+      "linked": true
+    },
+    {
+      "case": "PLAT-P0-RULES",
+      "stage": "PLAT-P0",
+      "verdict": "passed",
+      "run_id": "p0-sm89-002",
+      "case_evidence": "linux-p0-comparison.json",
+      "run_report": "p0-sm89-002.json",
+      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "original_receipt": {
+        "path": "data/PLAT-P0-RULES/receipt.json",
+        "bytes": 1367,
+        "sha256": "e09d1509989903c09e7d3d7e73a00679809a5e36f9348b2928c0376b548a66e3"
+      },
+      "linked": true
+    },
+    {
+      "case": "PLAT-P0-PROTOCOL",
+      "stage": "PLAT-P0",
+      "verdict": "passed",
+      "run_id": "p0-sm89-002",
+      "case_evidence": "linux-p0-comparison.json",
+      "run_report": "p0-sm89-002.json",
+      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "original_receipt": {
+        "path": "data/PLAT-P0-PROTOCOL/receipt.json",
+        "bytes": 2032,
+        "sha256": "83a95d894fb7a47436980af2eecb61fc525badc248ae8037780f271cb0c7002a"
+      },
+      "linked": true
+    },
+    {
+      "case": "PLAT-P0-IDENTITY",
+      "stage": "PLAT-P0",
+      "verdict": "failed",
+      "run_id": "p0-sm89-002",
+      "case_evidence": "linux-p0-comparison.json",
+      "run_report": "p0-sm89-002.json",
+      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
+      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "original_receipt": {
+        "path": "data/PLAT-P0-IDENTITY/receipt.json",
+        "bytes": 3393,
+        "sha256": "16f50ae37a45c41c690a704041a6856167d1bbfd82d801ae5924d6e2c1ddd91c"
+      },
+      "linked": true
+    }
+  ],
+  "runs": {
+    "p1-release-003": {
+      "stage_receipt_sha256": "6c97d2106ae6b421ecac5c007ada7e094b2ee103a7ed31f13e61e96c3a428838",
+      "compact_report_sha256": "61f7fa033eb31cd7fa26bc721d6398050a18a4818aab52a875d85b02693424a5",
+      "execution_commit": "87185e01471a0751a5247717eb9b5e24a29e0172",
+      "original_catalog_sha256": "23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1",
+      "original_manifest_sha256": "6e5e657903ce28ad246a0632ddde65109324b90b1344823f7347db4a562e0318",
+      "verification": {
+        "run_id": "p1-release-003",
+        "scientific_verdict": "passed",
+        "original_files": 123,
+        "original_bytes": 51399341,
+        "plan_commit": "1c47d159cd218b59f14d95c3fcea1c81dc9ce807",
+        "retention_commit": "69867aef68bbea17c28f35a7348fcda27a303cf7",
+        "retention_committed": true,
+        "full_raw_trace_recheck_available": false,
+        "strict_full_verify_exit_code": 2,
+        "strict_full_verify_error": "ERROR: Run data changed, is missing, or contains additional files",
+        "external_journal_sha256": "93ab37f6ed02837248487e289debf7e1eca177f4a8aae64104353865dd48a761",
+        "removed_files": 1,
+        "removed_bytes": 27691790,
+        "status": "pass",
+        "mode": "retained",
+        "report_commit": "551b417c56f0497e90b396008afa43b70f29f8ed",
+        "report_committed": true,
+        "full_payload_present": false,
+        "files": 122,
+        "bytes": 23707551
+      },
+      "prerequisites_sha256": "bfad22abebba9f738e718f7e1272e867508fe2d2abe5719a0d81e04756a8c48d",
+      "stage_receipt": "data/stage-receipt.json",
+      "compact_receipt": "reports/v1-platform-v2-linux-001/p1-release-003.cases.json",
+      "original_run_report": "reports/v1-platform-v2-linux-001/p1-release-003.json"
+    },
+    "p2-release-004": {
+      "stage_receipt_sha256": "65bd98362793bb6ea249b32b8ac30ebc9b1c7fb37998ad071c80f0c3e532a31a",
+      "compact_report_sha256": "1b6c3f47965badc684deac86c216c33732079f972a41fb67291e4a8245cb3a45",
+      "execution_commit": "551b417c56f0497e90b396008afa43b70f29f8ed",
+      "original_catalog_sha256": "23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1",
+      "original_manifest_sha256": "6e5e657903ce28ad246a0632ddde65109324b90b1344823f7347db4a562e0318",
+      "verification": {
+        "run_id": "p2-release-004",
+        "scientific_verdict": "passed",
+        "original_files": 260,
+        "original_bytes": 145601641,
+        "plan_commit": "1c47d159cd218b59f14d95c3fcea1c81dc9ce807",
+        "retention_commit": "513e42b45b54db08cc0870b1e51a75692d227faf",
+        "retention_committed": true,
+        "full_raw_trace_recheck_available": false,
+        "strict_full_verify_exit_code": 2,
+        "strict_full_verify_error": "ERROR: Run data changed, is missing, or contains additional files",
+        "external_journal_sha256": "ac8dad7a1460e4e2affde92f3ac48111616257b00c4de63c3f69a5b2bc94be30",
+        "removed_files": 4,
+        "removed_bytes": 52945489,
+        "status": "pass",
+        "mode": "retained",
+        "report_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+        "report_committed": true,
+        "full_payload_present": false,
+        "files": 256,
+        "bytes": 92656152
+      },
+      "prerequisites_sha256": "812cb96b794bc0db4676b3509adc512f7340d2255f13cceec252573fe5be3fc4",
+      "stage_receipt": "data/stage-receipt.json",
+      "compact_receipt": "reports/v1-platform-v2-linux-001/p2-release-004.cases.json",
+      "original_run_report": "reports/v1-platform-v2-linux-001/p2-release-004.json"
+    },
+    "p3-release-003": {
+      "stage_receipt_sha256": "fc25f7f0137a36f1eaf62d8083d53368ef719ce1b4b375fc835e90288c0cab76",
+      "compact_report_sha256": "596f31cf43cf84c50d89a34507c58ca58d9226d62e4f33e569e5566c47696695",
+      "execution_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+      "original_catalog_sha256": "23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1",
+      "original_manifest_sha256": "6e5e657903ce28ad246a0632ddde65109324b90b1344823f7347db4a562e0318",
+      "verification": {
+        "run_id": "p3-release-003",
+        "scientific_verdict": "passed",
+        "original_files": 347,
+        "original_bytes": 170953769,
+        "plan_commit": "1c47d159cd218b59f14d95c3fcea1c81dc9ce807",
+        "retention_commit": "96f723344766ddcd081a4645d3398426f21e3228",
+        "retention_committed": true,
+        "full_raw_trace_recheck_available": false,
+        "strict_full_verify_exit_code": 2,
+        "strict_full_verify_error": "ERROR: Run data changed, is missing, or contains additional files",
+        "external_journal_sha256": "e68267eecb786e853ff501fd0d489eac6655432d753228c11375a45e4628ba09",
+        "removed_files": 3,
+        "removed_bytes": 53541334,
+        "status": "pass",
+        "mode": "retained",
+        "report_commit": "e66c9234e720c69e756186ec06cdd8d73a027fd9",
+        "report_committed": true,
+        "full_payload_present": false,
+        "files": 344,
+        "bytes": 117412435
+      },
+      "prerequisites_sha256": "6de5d7f885b766dd3272df2684170a9589c4bb0e94b5deb233aa32f056148eca",
+      "stage_receipt": "data/stage-receipt.json",
+      "compact_receipt": "reports/v1-platform-v2-linux-001/p3-release-003.cases.json",
+      "original_run_report": "reports/v1-platform-v2-linux-001/p3-release-003.json"
+    },
+    "p4-release-002": {
+      "stage_receipt_sha256": "f63b7d97664b217f651f4f17ab24e63f90862a5a22814e78ad0ec69744f179b6",
+      "compact_report_sha256": "4cbfadae9cda8d64391365f689c08c84e9ae88185c7ae776c2ab2d135113aa33",
+      "execution_commit": "e66c9234e720c69e756186ec06cdd8d73a027fd9",
+      "original_catalog_sha256": "23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1",
+      "original_manifest_sha256": "6e5e657903ce28ad246a0632ddde65109324b90b1344823f7347db4a562e0318",
+      "verification": {
+        "run_id": "p4-release-002",
+        "scientific_verdict": "passed",
+        "original_files": 274,
+        "original_bytes": 227738327,
+        "plan_commit": "1c47d159cd218b59f14d95c3fcea1c81dc9ce807",
+        "retention_commit": "4d27fa471f32d293e4f8e7291b916f32822c78f2",
+        "retention_committed": true,
+        "full_raw_trace_recheck_available": false,
+        "strict_full_verify_exit_code": 2,
+        "strict_full_verify_error": "ERROR: Run data changed, is missing, or contains additional files",
+        "external_journal_sha256": "2735ca9a00bdb75b5d000da0ac7f09ed59c106d76cb23a583ee6591b49ebdbd5",
+        "removed_files": 2,
+        "removed_bytes": 108676731,
+        "status": "pass",
+        "mode": "retained",
+        "report_commit": "08df23fac334d1585687c3a19403664162f4e20a",
+        "report_committed": true,
+        "full_payload_present": false,
+        "files": 272,
+        "bytes": 119061596
+      },
+      "prerequisites_sha256": "e358790cf28e1ee0b338f868ff7b4fd1fe09363fa3c3b95e5744f8973d8ed85d",
+      "stage_receipt": "data/stage-receipt.json",
+      "compact_receipt": "reports/v1-platform-v2-linux-001/p4-release-002.cases.json",
+      "original_run_report": "reports/v1-platform-v2-linux-001/p4-release-002.json"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "PLAT-P1-SCOPE",
+      "stage": "PLAT-P1",
+      "run_id": "p1-release-003",
+      "original_verdict": "passed",
+      "original_report_commit": "551b417c56f0497e90b396008afa43b70f29f8ed",
+      "case_receipt": "data/PLAT-P1-SCOPE/receipt.json",
+      "original_dependency_fingerprint": "79bfc05e33e56624143e2206764df7d7bb500404c58283ae022af9a136f96cc3",
+      "case_receipt_sha256": "8a0ffe6bcd471d79f25a3b53da3c82bb1201eb0969a7f4499a6e3c0a6340cbb8",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "bfad22abebba9f738e718f7e1272e867508fe2d2abe5719a0d81e04756a8c48d"
+        }
+      },
+      "required_evidence": [
+        "original_case_checks"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "scope_fixtures": [
+          "S01_DISJOINT_STORAGE",
+          "S02_EXACT_ALIAS",
+          "S03_VIEW_CLOSURE",
+          "S04_ALIAS_EXCLUDE_CONFLICT",
+          "S05_UNKNOWN_PARTIAL_OVERLAP",
+          "S06_SELECTOR_ADDRESS_STABILITY",
+          "S07_EMPTY_MATCH",
+          "S08_UNEXERCISED",
+          "S09_PHASE_INACTIVE",
+          "S10_READY_REUSE_AND_RESET",
+          "S11_MISSING_DENSE_SERVICE",
+          "S12_STALE_GENERATION",
+          "S13_DERIVED_PRODUCER_MISSING",
+          "S14_DERIVED_WRONG_EPOCH",
+          "S15_DERIVED_UNKNOWN_STREAM",
+          "S16_RAW_F32_OPAQUE_READER",
+          "S17_VALID_DERIVED_READY",
+          "S18_U64_AND_CANONICAL_INPUT"
+        ]
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P1-SCOPE/receipt.json",
+          "bytes": 5115,
+          "sha256": "8a0ffe6bcd471d79f25a3b53da3c82bb1201eb0969a7f4499a6e3c0a6340cbb8"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P1-HOOK-REVIEW",
+      "stage": "PLAT-P1",
+      "run_id": "p1-release-003",
+      "original_verdict": "passed",
+      "original_report_commit": "551b417c56f0497e90b396008afa43b70f29f8ed",
+      "case_receipt": "data/PLAT-P1-HOOK-REVIEW/receipt.json",
+      "original_dependency_fingerprint": "ed78365c77ae9fd9610f053795de9614071e883f2e26c1aa21ba750dcd9eacf2",
+      "case_receipt_sha256": "d22a42a4ec09c5b6454f8f37572e095e1cb376283ddb7efda5ecc40349704399",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "bfad22abebba9f738e718f7e1272e867508fe2d2abe5719a0d81e04756a8c48d"
+        },
+        "PLAT-P0-ENV": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "bfad22abebba9f738e718f7e1272e867508fe2d2abe5719a0d81e04756a8c48d"
+        }
+      },
+      "required_evidence": [
+        "original_case_checks"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "hooks": 9,
+        "ptx_units": [
+          "binbcast",
+          "mmvf",
+          "getrows",
+          "convert"
+        ],
+        "hook_manifest_sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P1-HOOK-REVIEW/hook-manifest.json",
+          "bytes": 21663,
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        {
+          "path": "data/PLAT-P1-HOOK-REVIEW/receipt.json",
+          "bytes": 3854,
+          "sha256": "d22a42a4ec09c5b6454f8f37572e095e1cb376283ddb7efda5ecc40349704399"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P1-ADMISSION",
+      "stage": "PLAT-P1",
+      "run_id": "p1-release-003",
+      "original_verdict": "passed",
+      "original_report_commit": "551b417c56f0497e90b396008afa43b70f29f8ed",
+      "case_receipt": "data/PLAT-P1-ADMISSION/receipt.json",
+      "original_dependency_fingerprint": "b37168f0cbb999935f5ff796d8012143c65cd0dc07788e0dbacae7bf3828eeed",
+      "case_receipt_sha256": "bb1cb877c892494b2ba31a299061e0cb14f929103581942454f09beb242b8801",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "bfad22abebba9f738e718f7e1272e867508fe2d2abe5719a0d81e04756a8c48d"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "case_id": "PLAT-P1-HOOK-REVIEW",
+          "original_dependency_fingerprint": "ed78365c77ae9fd9610f053795de9614071e883f2e26c1aa21ba750dcd9eacf2"
+        }
+      },
+      "required_evidence": [
+        "original_case_checks"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "selected_launches": 0,
+        "unselected_launches": 1,
+        "error_code": "UNKNOWN_SELECTED_DISPATCH"
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P1-ADMISSION/receipt.json",
+          "bytes": 2435,
+          "sha256": "bb1cb877c892494b2ba31a299061e0cb14f929103581942454f09beb242b8801"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P1-M0-L",
+      "stage": "PLAT-P1",
+      "run_id": "p1-release-003",
+      "original_verdict": "passed",
+      "original_report_commit": "551b417c56f0497e90b396008afa43b70f29f8ed",
+      "case_receipt": "data/PLAT-P1-M0-L/receipt.json",
+      "original_dependency_fingerprint": "f43753239b451fe6de46be7e58f721b4580ceaa8f57ceb68512cbb0a6d486863",
+      "case_receipt_sha256": "c36ede392c5eb4cd38060841c3a80cc50c28b5ad3347cb5335cad540eba42d3d",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "bfad22abebba9f738e718f7e1272e867508fe2d2abe5719a0d81e04756a8c48d"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "case_id": "PLAT-P1-HOOK-REVIEW",
+          "original_dependency_fingerprint": "ed78365c77ae9fd9610f053795de9614071e883f2e26c1aa21ba750dcd9eacf2"
+        },
+        "PLAT-P1-ADMISSION": {
+          "case_id": "PLAT-P1-ADMISSION",
+          "original_dependency_fingerprint": "b37168f0cbb999935f5ff796d8012143c65cd0dc07788e0dbacae7bf3828eeed"
+        }
+      },
+      "required_evidence": [
+        "effective_fixed_tf32",
+        "matched_native_controlled",
+        "full_logits_kv",
+        "scope_requests_completions"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "outputs": {
+          "reference": "native",
+          "variants": [
+            "native",
+            "native-repeat",
+            "controlled"
+          ],
+          "files": {
+            "logits-0.f32": {
+              "bytes": 607744,
+              "sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+            },
+            "logits-1.f32": {
+              "bytes": 607744,
+              "sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+            },
+            "kv.bin": {
+              "bytes": 5162204,
+              "sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+            }
+          }
+        },
+        "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+        "profile": "llama_single_cuda0_v1",
+        "tf32": "0",
+        "native_cuda_sha256": "1c196dd3843ce84369dbad9a4a51864bb3d3ce9a278e20e80ff2a892c5325279",
+        "controlled_cuda_sha256": "f52d229573a0a92c786f840fdb437d1b8abfd7d4e4a12beec5f0cdb6a435b67d",
+        "pages": [
+          "3104",
+          "3074"
+        ]
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P1-M0-L/native.stdout",
+          "bytes": 20717,
+          "sha256": "f303884c307aabb4e24ced52184367a14efb5027706ae1433320aecacd370a1a"
+        },
+        {
+          "path": "data/PLAT-P1-M0-L/native-repeat.stdout",
+          "bytes": 20717,
+          "sha256": "43ea0e16fb0ce8287abcbefaa3e1f1384ce2aad816bb8ba3d631a75dae2f4fa2"
+        },
+        {
+          "path": "data/PLAT-P1-M0-L/controlled/result.json",
+          "bytes": 32475,
+          "sha256": "d3b0adc3b66f5c48cf855ed05b119d4af387963731ff61dc24c767be4bc0d256"
+        },
+        {
+          "path": "data/PLAT-P1-M0-L/receipt.json",
+          "bytes": 9434,
+          "sha256": "c36ede392c5eb4cd38060841c3a80cc50c28b5ad3347cb5335cad540eba42d3d"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P2-CLOCK",
+      "stage": "PLAT-P2",
+      "run_id": "p2-release-004",
+      "original_verdict": "passed",
+      "original_report_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+      "case_receipt": "data/PLAT-P2-CLOCK/receipt.json",
+      "original_dependency_fingerprint": "7575e01101c729a3cd0b4a1d72727e88691b859338e9764a0fc09a509827b6a8",
+      "case_receipt_sha256": "42535d531632f9ed2c519999d12aae78bc3cc9d764858f5508c01906a694814a",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "812cb96b794bc0db4676b3509adc512f7340d2255f13cceec252573fe5be3fc4"
+        }
+      },
+      "required_evidence": [
+        "original_case_checks"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "paired_elapsed_ps": 464444,
+        "negative_codes": {
+          "backward_tick": "TARGET_TICK_REGRESSION",
+          "completion_plus_1ns": "COMPLETION_TICK_MISMATCH",
+          "end_with_pending": "PENDING_REQUESTS_REMAIN",
+          "missing_profile_boundary": "PROFILE_BOUNDARY_MISMATCH",
+          "ptx_with_region_clock": "UNSUPPORTED_CLOCK_COMBINATION",
+          "reordered_profile_boundary": "PROFILE_BOUNDARY_MISMATCH",
+          "wrong_profile_identity": "PROFILE_IDENTITY_MISMATCH"
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P2-CLOCK/receipt.json",
+          "bytes": 12776,
+          "sha256": "42535d531632f9ed2c519999d12aae78bc3cc9d764858f5508c01906a694814a"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P2-COLLECTOR",
+      "stage": "PLAT-P2",
+      "run_id": "p2-release-004",
+      "original_verdict": "passed",
+      "original_report_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+      "case_receipt": "data/PLAT-P2-COLLECTOR/receipt.json",
+      "original_dependency_fingerprint": "82212619ac378752c56bed98b9e16965a780edae21fe98f52f24a240e4266371",
+      "case_receipt_sha256": "7dbd41de76a3c6e4b8bc126da2bd8ceb518c330f7234f4ab8a0bc6143246b166",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "812cb96b794bc0db4676b3509adc512f7340d2255f13cceec252573fe5be3fc4"
+        }
+      },
+      "required_evidence": [
+        "original_case_checks"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "cpu_union_ps": "25000",
+        "known_union_ps": "1088000",
+        "empty_records": "0",
+        "dropped": "0",
+        "cupti_sha256": "df23b4e21d11bfb2c86b3159def62cbd2e6e660c70a9bf75bd4612a17bd40043",
+        "negative_cases": {
+          "cupti_header_library_mismatch": "CUPTI_API_MISMATCH",
+          "dropped_activity_record": "PROFILE_ACTIVITY_DROPPED",
+          "foreign_context_or_device_activity": "PROFILE_ACTIVITY_CONTEXT_MISMATCH",
+          "overlapping_collection_windows": "PROFILE_WINDOW_OVERLAP"
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P2-COLLECTOR/receipt.json",
+          "bytes": 6217,
+          "sha256": "7dbd41de76a3c6e4b8bc126da2bd8ceb518c330f7234f4ab8a0bc6143246b166"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P2-PTX-CLOCK",
+      "stage": "PLAT-P2",
+      "run_id": "p2-release-004",
+      "original_verdict": "passed",
+      "original_report_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+      "case_receipt": "data/PLAT-P2-PTX-CLOCK/receipt.json",
+      "original_dependency_fingerprint": "965dfa71e2e6b9128bd1568437ad2700e66636512e86ec5d87b613419876a8ac",
+      "case_receipt_sha256": "8226f433abcc4462d8252021c411e7f904b9d7a2bbeb24a85ea928513137f081",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "812cb96b794bc0db4676b3509adc512f7340d2255f13cceec252573fe5be3fc4"
+        }
+      },
+      "required_evidence": [
+        "original_case_checks"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "paired_elapsed_ps": 469444,
+        "negative_codes": {
+          "changed_index_escapes_selected_range": "TILE_PLAN_MISMATCH",
+          "changed_tile_plan": "TILE_PLAN_MISMATCH",
+          "closed_admission_floor": "TARGET_ADMISSION_FLOOR_CLOSED",
+          "completion_plus_1ns": "COMPLETION_TICK_MISMATCH",
+          "concurrent_target_dispatch": "UNSUPPORTED_PTX_TARGET_EXECUTION",
+          "cost_before_tile_done": "TILE_LIFECYCLE_MISMATCH",
+          "double_charged_consumer": "PROFILE_BOUNDARY_MISMATCH",
+          "drain_past_parent": "TARGET_FRONTIER_OVERRUN",
+          "early_ready": "PTX_READY_PUBLISHED_EARLY",
+          "host_prefetch_without_trigger": "UNEXPECTED_PTX_REQUEST",
+          "instrumented_native_profile": "NATIVE_PROFILE_INSTRUMENTED",
+          "missing_cost_row": "PROFILE_BOUNDARY_MISMATCH",
+          "missing_first_touch_request": "MISSING_PTX_REQUEST",
+          "native_unstable": "NATIVE_BASELINE_UNSTABLE",
+          "page_crossing_tile": "MULTIPLE_MANAGED_PAGES_PER_TILE",
+          "pdl_env_only": "UNSUPPORTED_PTX_TARGET_EXECUTION",
+          "plus_one_arrival": "TARGET_ARRIVAL_MISMATCH",
+          "unexpected_request": "UNEXPECTED_PTX_REQUEST",
+          "unsupported_selected_consumer": "CLOCK_SCOPE_UNSUPPORTED",
+          "wall_deadline_in_target": "TARGET_WALL_CLOCK_DEPENDENCY",
+          "wrong_dependency": "PTX_TARGET_DEPENDENCY_MISMATCH",
+          "wrong_profile_identity": "PROFILE_IDENTITY_MISMATCH"
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P2-PTX-CLOCK/receipt.json",
+          "bytes": 56075,
+          "sha256": "8226f433abcc4462d8252021c411e7f904b9d7a2bbeb24a85ea928513137f081"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P2-PTX-PROFILE",
+      "stage": "PLAT-P2",
+      "run_id": "p2-release-004",
+      "original_verdict": "passed",
+      "original_report_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+      "case_receipt": "data/PLAT-P2-PTX-PROFILE/receipt.json",
+      "original_dependency_fingerprint": "a775d19d3357fbe99eae098febb0c9f2c9950a65628ab3e35aa6d9a2057f8476",
+      "case_receipt_sha256": "873bb6625459bf02e5c914d7eb29b4f8b93e058642d65b170e8cb080c75d9714",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "812cb96b794bc0db4676b3509adc512f7340d2255f13cceec252573fe5be3fc4"
+        },
+        "PLAT-P2-COLLECTOR": {
+          "case_id": "PLAT-P2-COLLECTOR",
+          "original_dependency_fingerprint": "82212619ac378752c56bed98b9e16965a780edae21fe98f52f24a240e4266371"
+        },
+        "PLAT-P2-PTX-CLOCK": {
+          "case_id": "PLAT-P2-PTX-CLOCK",
+          "original_dependency_fingerprint": "965dfa71e2e6b9128bd1568437ad2700e66636512e86ec5d87b613419876a8ac"
+        }
+      },
+      "required_evidence": [
+        "original_case_checks"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "table_sha256": "95fd8a01f63416b2ff5711b0db87ea19aa58f0ad1cd206cf8da8d1ba431250d2",
+        "identity_sha256": "220fe4faa5904698e15739d470834f034428dbfadff16843662349b7916d1c81",
+        "tf32": "0",
+        "tiles": 192,
+        "formal_windows": "576",
+        "source_loads": "6144",
+        "faults": [
+          "missing_first_touch_request",
+          "changed_index_escapes_selected_range",
+          "early_ready",
+          "unexpected_request"
+        ]
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P2-PTX-PROFILE/native/compute-profile.json",
+          "bytes": 273095,
+          "sha256": "95fd8a01f63416b2ff5711b0db87ea19aa58f0ad1cd206cf8da8d1ba431250d2"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-PROFILE/ready/plan.json",
+          "bytes": 764,
+          "sha256": "0aef84a28aa7b2d1b9aea4637a21e9bd72137637894e3ea3fe5c5ce9466fb912"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-PROFILE/base/result.json",
+          "bytes": 2477,
+          "sha256": "06e0b8da6b4c064f1569039e005337d01ca12eaeb51c6c71f32c11e75a264c37"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-PROFILE/held/result.json",
+          "bytes": 2743,
+          "sha256": "01bda12b1acbcc86679ecda35254e5f6efa9b5a1814806af379af2c1282cc93a"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-PROFILE/receipt.json",
+          "bytes": 20273,
+          "sha256": "873bb6625459bf02e5c914d7eb29b4f8b93e058642d65b170e8cb080c75d9714"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P2-PTX-L",
+      "stage": "PLAT-P2",
+      "run_id": "p2-release-004",
+      "original_verdict": "passed",
+      "original_report_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+      "case_receipt": "data/PLAT-P2-PTX-L/receipt.json",
+      "original_dependency_fingerprint": "f19816ead54a2007801bb1a04ca65286a8cebec205fc83e466ae81d29f859782",
+      "case_receipt_sha256": "7cfbce22bbc026c9fba6f91af10207d3a7957fc3343eeb659d0632800ad0437c",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "812cb96b794bc0db4676b3509adc512f7340d2255f13cceec252573fe5be3fc4"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "path": "data/prerequisites/hook-review/hook-manifest.json",
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        "PLAT-P1-ADMISSION": {
+          "path": "data/prerequisites/marker-in.stdout",
+          "sha256": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+        }
+      },
+      "required_evidence": [
+        "effective_fixed_tf32",
+        "matched_native_profile_controlled",
+        "full_logits_kv",
+        "matched_frozen_table",
+        "target_clock_and_applicable_controls"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "outputs": {
+          "reference": "native",
+          "variants": [
+            "native",
+            "native-repeat",
+            "profile",
+            "base",
+            "held"
+          ],
+          "files": {
+            "logits-0.f32": {
+              "bytes": 607744,
+              "sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+            },
+            "logits-1.f32": {
+              "bytes": 607744,
+              "sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+            },
+            "kv.bin": {
+              "bytes": 5162204,
+              "sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+            }
+          }
+        },
+        "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+        "execution_profile": "llama_f16_ptx_serial_embedding_v1",
+        "tf32": "0",
+        "native_cuda_sha256": "1c196dd3843ce84369dbad9a4a51864bb3d3ce9a278e20e80ff2a892c5325279",
+        "controlled_cuda_sha256": "f52d229573a0a92c786f840fdb437d1b8abfd7d4e4a12beec5f0cdb6a435b67d",
+        "table": {
+          "path": "profile/compute-profile.json",
+          "sha256": "79f8f057fd02873073f126f738853f2877d09d44a5216bf4b144c1bbec894e1f",
+          "identity_sha256": "23373ac43ca62e67acc3de8d9180799d7cf626213cf531296803ad1670044e74",
+          "segmentation": "serial_getrows_tile_prefix_folded_v1",
+          "rows": 5948,
+          "samples": 3,
+          "collector_sha256": "5ea1a9a11b445e2fc68bdb67f76262b17617d4ca0916d8fde6ec86a133ff8a0c"
+        },
+        "target_ps": {
+          "base": 18450476104,
+          "held": 18450476104
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P2-PTX-L/case.json",
+          "bytes": 2063,
+          "sha256": "c5e674b2fa60660dfd82c698d20e028bd574d2e15b2442a232eef5c4264b066e"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-L/native/audit.json",
+          "bytes": 289500,
+          "sha256": "efd07958db9e0c96bc35b7aa9329ee0efab25be0b47a3494606c2c40a14551cd"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-L/native-repeat/audit.json",
+          "bytes": 289500,
+          "sha256": "efd07958db9e0c96bc35b7aa9329ee0efab25be0b47a3494606c2c40a14551cd"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-L/ready/plan.json",
+          "bytes": 290893,
+          "sha256": "43ff1060d10dfde43b9509ff4e05d90f9348da9f96e04962a8aaa8361716543b"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-L/profile/compute-profile.json",
+          "bytes": 7382428,
+          "sha256": "79f8f057fd02873073f126f738853f2877d09d44a5216bf4b144c1bbec894e1f"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-L/base/result.json",
+          "bytes": 39658,
+          "sha256": "0f9089622c25b9490d27fe9511ba947e9755a42c9de9d459f7486de90627d474"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-L/held/result.json",
+          "bytes": 44310,
+          "sha256": "73e8f9b553cfa0d2288c8378f9b4e7b6fd07031a56e1da88d2dadbd862b2332c"
+        },
+        {
+          "path": "data/PLAT-P2-PTX-L/receipt.json",
+          "bytes": 34070,
+          "sha256": "7cfbce22bbc026c9fba6f91af10207d3a7957fc3343eeb659d0632800ad0437c"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P2-REGION-L",
+      "stage": "PLAT-P2",
+      "run_id": "p2-release-004",
+      "original_verdict": "passed",
+      "original_report_commit": "d2ab60d43e0f8122305205373f240b6dc5dab94c",
+      "case_receipt": "data/PLAT-P2-REGION-L/receipt.json",
+      "original_dependency_fingerprint": "247f9149b979dc41d3d6152d697d76f5fb5de5cff3ac85ac0ffa3759423d4e2e",
+      "case_receipt_sha256": "3b8e09c7ebcdd40d4c6cace638d87e87b108ebc275d0e490e705c5761a73b40b",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "812cb96b794bc0db4676b3509adc512f7340d2255f13cceec252573fe5be3fc4"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "path": "data/prerequisites/hook-review/hook-manifest.json",
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        "PLAT-P1-ADMISSION": {
+          "path": "data/prerequisites/marker-in.stdout",
+          "sha256": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+        }
+      },
+      "required_evidence": [
+        "effective_fixed_tf32",
+        "matched_native_profile_controlled",
+        "full_logits_kv",
+        "matched_frozen_table",
+        "target_clock_and_applicable_controls"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "outputs": {
+          "reference": "native",
+          "variants": [
+            "native",
+            "native-repeat",
+            "profile",
+            "base",
+            "held"
+          ],
+          "files": {
+            "logits-0.f32": {
+              "bytes": 607744,
+              "sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+            },
+            "logits-1.f32": {
+              "bytes": 607744,
+              "sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+            },
+            "kv.bin": {
+              "bytes": 5162204,
+              "sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+            }
+          }
+        },
+        "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+        "execution_profile": "llama_single_cuda0_v1",
+        "tf32": "0",
+        "native_cuda_sha256": "1c196dd3843ce84369dbad9a4a51864bb3d3ce9a278e20e80ff2a892c5325279",
+        "controlled_cuda_sha256": "f52d229573a0a92c786f840fdb437d1b8abfd7d4e4a12beec5f0cdb6a435b67d",
+        "table": {
+          "path": "profile/compute-profile.json",
+          "sha256": "9b4d7a420756f46225d3f2e12998221e552a0ebf64ab8fc7a5fa8958d3952163",
+          "identity_sha256": "b9b434bae241e11569ed71ee36dc2f510e77845cf0750a09fa51329a2d1f67c5",
+          "segmentation": "serial_getrows_tile_prefix_folded_v1",
+          "rows": 4506,
+          "samples": 3,
+          "collector_sha256": "5ea1a9a11b445e2fc68bdb67f76262b17617d4ca0916d8fde6ec86a133ff8a0c"
+        },
+        "target_ps": {
+          "base": 16839450604,
+          "held": 16839450604
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P2-REGION-L/case.json",
+          "bytes": 1852,
+          "sha256": "273b75f0117ef313caa91f804db7a3242ca9654b3bf9c7b54717957a00b473b1"
+        },
+        {
+          "path": "data/PLAT-P2-REGION-L/native/audit.json",
+          "bytes": 4731,
+          "sha256": "42b9c883561189869406fd61edd2acb3ee6e2799f846ee6bee2162adb1626e7a"
+        },
+        {
+          "path": "data/PLAT-P2-REGION-L/native-repeat/audit.json",
+          "bytes": 4731,
+          "sha256": "42b9c883561189869406fd61edd2acb3ee6e2799f846ee6bee2162adb1626e7a"
+        },
+        {
+          "path": "data/PLAT-P2-REGION-L/ready/plan.json",
+          "bytes": 6323,
+          "sha256": "d8b30c40e53ccf9d87b010f1d9a5548ce66a3a4ce65c849c4b824902ea30c5a2"
+        },
+        {
+          "path": "data/PLAT-P2-REGION-L/profile/compute-profile.json",
+          "bytes": 5353386,
+          "sha256": "9b4d7a420756f46225d3f2e12998221e552a0ebf64ab8fc7a5fa8958d3952163"
+        },
+        {
+          "path": "data/PLAT-P2-REGION-L/base/result.json",
+          "bytes": 3141,
+          "sha256": "b2a9a8a6abddae7f83b4852ae4e92583cead9c79877f078df0491b8da511686e"
+        },
+        {
+          "path": "data/PLAT-P2-REGION-L/held/result.json",
+          "bytes": 3536,
+          "sha256": "d09f777ba2e35864216323854b353d9d0de184ae2644eda89bdedb4d9c9f5d34"
+        },
+        {
+          "path": "data/PLAT-P2-REGION-L/receipt.json",
+          "bytes": 15772,
+          "sha256": "3b8e09c7ebcdd40d4c6cace638d87e87b108ebc275d0e490e705c5761a73b40b"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P3-ABI",
+      "stage": "PLAT-P3",
+      "run_id": "p3-release-003",
+      "original_verdict": "passed",
+      "original_report_commit": "e66c9234e720c69e756186ec06cdd8d73a027fd9",
+      "case_receipt": "data/PLAT-P3-ABI/receipt.json",
+      "original_dependency_fingerprint": "123c512e7c77a8685d4c9d368463fc045347d1ddaf2ac61935068182842d8f67",
+      "case_receipt_sha256": "bab9ed21b35a07c83d3f1a7b7a8de8051cca934b0e7f85fe281b03b6d49028f5",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "6de5d7f885b766dd3272df2684170a9589c4bb0e94b5deb233aa32f056148eca"
+        }
+      },
+      "required_evidence": [
+        "original_case_checks"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "size": 80,
+        "offsets": [
+          24,
+          56
+        ],
+        "buffer_too_small": 100,
+        "negatives": {
+          "abi_version_mismatch": {
+            "context": {},
+            "error_category": "INVALID_CONFIGURATION",
+            "error_code": "ABI_VERSION_MISMATCH",
+            "exit_code": "2",
+            "status": "failed"
+          },
+          "abi_struct_too_small": {
+            "context": {},
+            "error_category": "INVALID_CONFIGURATION",
+            "error_code": "ABI_STRUCT_SIZE",
+            "exit_code": "2",
+            "status": "failed"
+          }
+        },
+        "products": {
+          "libgpu-ra-host.so": {
+            "actual_path": "/home/zyzeng/GPU_RA_platform/build/platform-v2-release/host/bin/libgpu-ra-host.so",
+            "sha256": "89906458da19e6f20aa50441b55062943322f23feef3ef61391a291b65a8ac75",
+            "dependencies": [
+              "\tlinux-vdso.so.1 (0x00007bf4db3cd000)",
+              "\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007bf4dae00000)",
+              "\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007bf4db1d8000)",
+              "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007bf4daa00000)",
+              "\t/lib64/ld-linux-x86-64.so.2 (0x00007bf4db3cf000)",
+              "\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007bf4db0ef000)"
+            ],
+            "c_exports": [
+              "gpu_ra_abort_v1",
+              "gpu_ra_after_consumer_v1",
+              "gpu_ra_after_tile_v1",
+              "gpu_ra_before_consumer_v1",
+              "gpu_ra_before_tile_v1",
+              "gpu_ra_begin_epoch_v1",
+              "gpu_ra_bind_storage_v1",
+              "gpu_ra_close_v1",
+              "gpu_ra_consume_compute_v1",
+              "gpu_ra_end_epoch_v1",
+              "gpu_ra_finish_v1",
+              "gpu_ra_initialize_v1",
+              "gpu_ra_load_plan_v1",
+              "gpu_ra_observe_tile_v1",
+              "gpu_ra_open_v1",
+              "gpu_ra_read_result_v1",
+              "gpu_ra_register_derived_v1"
+            ]
+          },
+          "libgpu-ra-activity.so": {
+            "actual_path": "/home/zyzeng/GPU_RA_platform/build/platform-v2-release/host/bin/libgpu-ra-activity.so",
+            "sha256": "c76128c02e7e61695bc1a7701fd59c0ab7cbf3573f26df924a6ff53bcf2874a9",
+            "dependencies": [
+              "\tlinux-vdso.so.1 (0x000070afee912000)",
+              "\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000070afee600000)",
+              "\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000070afee8b4000)",
+              "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000070afee200000)",
+              "\t/lib64/ld-linux-x86-64.so.2 (0x000070afee914000)",
+              "\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000070afee517000)"
+            ],
+            "c_exports": [
+              "gpu_ra_activity_begin_v1",
+              "gpu_ra_activity_close_v1",
+              "gpu_ra_activity_end_v1",
+              "gpu_ra_activity_error_v1",
+              "gpu_ra_activity_flush_idle_v1",
+              "gpu_ra_activity_open_v1"
+            ]
+          }
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P3-ABI/receipt.json",
+          "bytes": 6709,
+          "sha256": "bab9ed21b35a07c83d3f1a7b7a8de8051cca934b0e7f85fe281b03b6d49028f5"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P3-PTX-RECORD",
+      "stage": "PLAT-P3",
+      "run_id": "p3-release-003",
+      "original_verdict": "passed",
+      "original_report_commit": "e66c9234e720c69e756186ec06cdd8d73a027fd9",
+      "case_receipt": "data/PLAT-P3-PTX-RECORD/receipt.json",
+      "original_dependency_fingerprint": "4f935169021905eab2e229539942ff5f7f03b40129cc0d4870e436ab6909a05c",
+      "case_receipt_sha256": "1a70609dbfbff3cd26c4756bd7027a8ba065adc4535b33a627e5e4cd9c1821bd",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "6de5d7f885b766dd3272df2684170a9589c4bb0e94b5deb233aa32f056148eca"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "path": "data/prerequisites/hook-review/hook-manifest.json",
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        "PLAT-P1-ADMISSION": {
+          "path": "data/prerequisites/marker-in.stdout",
+          "sha256": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+        }
+      },
+      "required_evidence": [
+        "effective_fixed_tf32",
+        "matched_native_controlled",
+        "full_logits_kv",
+        "scope_requests_completions"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "outputs": {
+          "reference": "native",
+          "variants": [
+            "native",
+            "native-repeat",
+            "controlled"
+          ],
+          "files": {
+            "logits-0.f32": {
+              "bytes": 607744,
+              "sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+            },
+            "logits-1.f32": {
+              "bytes": 607744,
+              "sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+            },
+            "kv.bin": {
+              "bytes": 5162204,
+              "sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+            }
+          }
+        },
+        "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+        "profile": "llama_single_cuda0_v1",
+        "tf32": "0",
+        "native_cuda_sha256": "1c196dd3843ce84369dbad9a4a51864bb3d3ce9a278e20e80ff2a892c5325279",
+        "controlled_cuda_sha256": "f52d229573a0a92c786f840fdb437d1b8abfd7d4e4a12beec5f0cdb6a435b67d",
+        "pages": [
+          "1536",
+          "1536"
+        ],
+        "replayed_requests": "3072"
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P3-PTX-RECORD/native.stdout",
+          "bytes": 10244,
+          "sha256": "100d8a8b85a18445ef9c2116db61e6a2f3b957af2afa54464f08935770e263e4"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-RECORD/native-repeat.stdout",
+          "bytes": 10244,
+          "sha256": "4a037c812873721343852b795d3503b50c73376719362d271bded664fd09c1ce"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-RECORD/controlled/result.json",
+          "bytes": 16754,
+          "sha256": "013d44727b801e1d2cc4724b45092e977553a393118d860066fac9a599c2f9eb"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-RECORD/replay.stdout",
+          "bytes": 675,
+          "sha256": "44fad55bd4f524aeeddeb5a30ac464f47405fc327ee207188e81596aae6a4bb0"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-RECORD/receipt.json",
+          "bytes": 8996,
+          "sha256": "1a70609dbfbff3cd26c4756bd7027a8ba065adc4535b33a627e5e4cd9c1821bd"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P3-PTX-TARGET-RECORD",
+      "stage": "PLAT-P3",
+      "run_id": "p3-release-003",
+      "original_verdict": "passed",
+      "original_report_commit": "e66c9234e720c69e756186ec06cdd8d73a027fd9",
+      "case_receipt": "data/PLAT-P3-PTX-TARGET-RECORD/receipt.json",
+      "original_dependency_fingerprint": "60b45df340c2f507bd6bcb10e363383c9c0cf23ca2a045b4749c2359847dc7a0",
+      "case_receipt_sha256": "86860b7586aace8e61339fb0380ea2d46641402cafe863fac189275bbc1931c4",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "6de5d7f885b766dd3272df2684170a9589c4bb0e94b5deb233aa32f056148eca"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "path": "data/prerequisites/hook-review/hook-manifest.json",
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        "PLAT-P1-ADMISSION": {
+          "path": "data/prerequisites/marker-in.stdout",
+          "sha256": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+        }
+      },
+      "required_evidence": [
+        "effective_fixed_tf32",
+        "matched_native_profile_controlled",
+        "full_logits_kv",
+        "matched_frozen_table",
+        "target_clock_and_applicable_controls"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "outputs": {
+          "reference": "native",
+          "variants": [
+            "native",
+            "native-repeat",
+            "profile",
+            "recorded",
+            "base"
+          ],
+          "files": {
+            "logits-0.f32": {
+              "bytes": 607744,
+              "sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+            },
+            "logits-1.f32": {
+              "bytes": 607744,
+              "sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+            },
+            "kv.bin": {
+              "bytes": 5162204,
+              "sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+            }
+          }
+        },
+        "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+        "execution_profile": "llama_f16_ptx_serial_embedding_v1",
+        "tf32": "0",
+        "native_cuda_sha256": "1c196dd3843ce84369dbad9a4a51864bb3d3ce9a278e20e80ff2a892c5325279",
+        "controlled_cuda_sha256": "f52d229573a0a92c786f840fdb437d1b8abfd7d4e4a12beec5f0cdb6a435b67d",
+        "table": {
+          "path": "profile/compute-profile.json",
+          "sha256": "efc2841001e43fbeb53a8cf982bc12788111ca29bd267e61c607e79df0fecb51",
+          "identity_sha256": "23373ac43ca62e67acc3de8d9180799d7cf626213cf531296803ad1670044e74",
+          "segmentation": "serial_getrows_tile_prefix_folded_v1",
+          "rows": 5948,
+          "samples": 3,
+          "collector_sha256": "5ea1a9a11b445e2fc68bdb67f76262b17617d4ca0916d8fde6ec86a133ff8a0c"
+        },
+        "target_ps": {
+          "recorded": 18450610104,
+          "base": 18450610104,
+          "replay": 18450610104
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/case.json",
+          "bytes": 2075,
+          "sha256": "51c6ed18826ca0b9eebe6cf4bce01922fe8206a7950b35ec3e2f4cd2b95a4c38"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/native/audit.json",
+          "bytes": 289500,
+          "sha256": "efd07958db9e0c96bc35b7aa9329ee0efab25be0b47a3494606c2c40a14551cd"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/native-repeat/audit.json",
+          "bytes": 289500,
+          "sha256": "efd07958db9e0c96bc35b7aa9329ee0efab25be0b47a3494606c2c40a14551cd"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/ready/plan.json",
+          "bytes": 290917,
+          "sha256": "7605592b8d33379be8f99b2cbeb4c0202b964bb71972fff766ab9b1ffeeccb1e"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/profile/compute-profile.json",
+          "bytes": 7382354,
+          "sha256": "efc2841001e43fbeb53a8cf982bc12788111ca29bd267e61c607e79df0fecb51"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/recorded/result.json",
+          "bytes": 39658,
+          "sha256": "8fc7e3fba94bdad85d4421b555506967d64973819828418adf05d235d0321e4e"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/base/result.json",
+          "bytes": 39658,
+          "sha256": "5ab5335f0f5b4d5c9c4d9ced6b175dc6340ac1b7b59a16e42ae7b0f1a38c1cde"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/replay.stdout",
+          "bytes": 723,
+          "sha256": "5a22346de842e84b4ced691cecd0ee443ebea5465bad8c93421c7f14029cd0a0"
+        },
+        {
+          "path": "data/PLAT-P3-PTX-TARGET-RECORD/receipt.json",
+          "bytes": 30344,
+          "sha256": "86860b7586aace8e61339fb0380ea2d46641402cafe863fac189275bbc1931c4"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P3-REGION-RECORD",
+      "stage": "PLAT-P3",
+      "run_id": "p3-release-003",
+      "original_verdict": "passed",
+      "original_report_commit": "e66c9234e720c69e756186ec06cdd8d73a027fd9",
+      "case_receipt": "data/PLAT-P3-REGION-RECORD/receipt.json",
+      "original_dependency_fingerprint": "898d5150d793309b526ea4f845b3275fce0607ceb1e578ec4b8b07f49ef9ed7a",
+      "case_receipt_sha256": "53b8e9e28c1fd65281a749bf76be607c5d413108c36a39af7789feb3863257e6",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "6de5d7f885b766dd3272df2684170a9589c4bb0e94b5deb233aa32f056148eca"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "path": "data/prerequisites/hook-review/hook-manifest.json",
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        "PLAT-P1-ADMISSION": {
+          "path": "data/prerequisites/marker-in.stdout",
+          "sha256": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+        }
+      },
+      "required_evidence": [
+        "effective_fixed_tf32",
+        "matched_native_profile_controlled",
+        "full_logits_kv",
+        "matched_frozen_table",
+        "target_clock_and_applicable_controls"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "outputs": {
+          "reference": "native",
+          "variants": [
+            "native",
+            "native-repeat",
+            "profile",
+            "recorded",
+            "base"
+          ],
+          "files": {
+            "logits-0.f32": {
+              "bytes": 607744,
+              "sha256": "ddedf33c9aac01cd0d9c75c4eeadab0143054ffbb5019d58f509b5db94201307"
+            },
+            "logits-1.f32": {
+              "bytes": 607744,
+              "sha256": "8307d1b7cca113d459bbc969b40a6490b7589d4f9c15f04c4ef6d4cb34560afa"
+            },
+            "kv.bin": {
+              "bytes": 5162204,
+              "sha256": "20a296cf6f13dd6438e99382a7153cc616c8acb28daf475d661f64fe4fefef37"
+            }
+          }
+        },
+        "model_sha256": "74878aba1d10648eae3d6cfef822f8c59ce3217b3808b35fce2dd02d975952a2",
+        "execution_profile": "llama_single_cuda0_v1",
+        "tf32": "0",
+        "native_cuda_sha256": "1c196dd3843ce84369dbad9a4a51864bb3d3ce9a278e20e80ff2a892c5325279",
+        "controlled_cuda_sha256": "f52d229573a0a92c786f840fdb437d1b8abfd7d4e4a12beec5f0cdb6a435b67d",
+        "table": {
+          "path": "profile/compute-profile.json",
+          "sha256": "538be12fed6f5fb4fb6b00548f123b1eb2d3ba1d532257cc987912a4074c2191",
+          "identity_sha256": "b9b434bae241e11569ed71ee36dc2f510e77845cf0750a09fa51329a2d1f67c5",
+          "segmentation": "serial_getrows_tile_prefix_folded_v1",
+          "rows": 4506,
+          "samples": 3,
+          "collector_sha256": "5ea1a9a11b445e2fc68bdb67f76262b17617d4ca0916d8fde6ec86a133ff8a0c"
+        },
+        "target_ps": {
+          "recorded": 16832603604,
+          "base": 16832603604,
+          "replay": 16832603604
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P3-REGION-RECORD/case.json",
+          "bytes": 1857,
+          "sha256": "481e2088e3469b6320735e00663938a722619442babfaf73b87960563be4e923"
+        },
+        {
+          "path": "data/PLAT-P3-REGION-RECORD/native/audit.json",
+          "bytes": 4731,
+          "sha256": "42b9c883561189869406fd61edd2acb3ee6e2799f846ee6bee2162adb1626e7a"
+        },
+        {
+          "path": "data/PLAT-P3-REGION-RECORD/native-repeat/audit.json",
+          "bytes": 4731,
+          "sha256": "42b9c883561189869406fd61edd2acb3ee6e2799f846ee6bee2162adb1626e7a"
+        },
+        {
+          "path": "data/PLAT-P3-REGION-RECORD/ready/plan.json",
+          "bytes": 6333,
+          "sha256": "d5230668367e485e311bd7a143bb6a3a8d4489241567f9b5fb0a0ce28ab60ce3"
+        },
+        {
+          "path": "data/PLAT-P3-REGION-RECORD/profile/compute-profile.json",
+          "bytes": 5353386,
+          "sha256": "538be12fed6f5fb4fb6b00548f123b1eb2d3ba1d532257cc987912a4074c2191"
+        },
+        {
+          "path": "data/PLAT-P3-REGION-RECORD/recorded/result.json",
+          "bytes": 3142,
+          "sha256": "b8dfb142cea99fb48d774d439ea3ea3cf15c5e5e05585574c89cfb04de3c8a01"
+        },
+        {
+          "path": "data/PLAT-P3-REGION-RECORD/base/result.json",
+          "bytes": 3140,
+          "sha256": "95370cc76d81610ae45a9e7e12b4dda854af9e55360458afb96d0c3b40ef1b5b"
+        },
+        {
+          "path": "data/PLAT-P3-REGION-RECORD/replay.stdout",
+          "bytes": 720,
+          "sha256": "768d7907804abaedffc67d1ca26d157295a0c92f8eb5e301d2582aecdafbfc7a"
+        },
+        {
+          "path": "data/PLAT-P3-REGION-RECORD/receipt.json",
+          "bytes": 17233,
+          "sha256": "53b8e9e28c1fd65281a749bf76be607c5d413108c36a39af7789feb3863257e6"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P3-EVIDENCE",
+      "stage": "PLAT-P3",
+      "run_id": "p3-release-003",
+      "original_verdict": "passed",
+      "original_report_commit": "e66c9234e720c69e756186ec06cdd8d73a027fd9",
+      "case_receipt": "data/PLAT-P3-EVIDENCE/receipt.json",
+      "original_dependency_fingerprint": "db007e4088813a4fc96aaa4dd8357ebc2645beb6c0ef975e80d163985944a342",
+      "case_receipt_sha256": "f476ead88e4e171200dd392f750892524ec02857b5246b7bf6c51924a3453543",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "6de5d7f885b766dd3272df2684170a9589c4bb0e94b5deb233aa32f056148eca"
+        }
+      },
+      "required_evidence": [
+        "original_case_checks"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "negative_cases": {
+          "EVIDENCE_V1": [
+            "missing_footer",
+            "alter_completion_1ns",
+            "duplicate_completion",
+            "missing_completion",
+            "unknown_schema",
+            "truncated_record_budget"
+          ],
+          "PTX_TARGET_EVIDENCE_V1": [
+            "changed_arrival_1ns",
+            "changed_completion_1ns",
+            "missing_tile_cost",
+            "wrong_page_reuse",
+            "missing_first_touch_parent",
+            "missing_footer",
+            "alias-TILE_ADMITTED",
+            "alias-TILE_CONTEXT_PUBLISHED",
+            "alias-TILE_CLOSED",
+            "alias-GPU_LAUNCHED",
+            "alias-GPU_SYNCHRONIZED",
+            "alias-FROZEN_COMPUTE_CONSUMED",
+            "alias-OPTIONAL_FIRST_TOUCH_REQUEST",
+            "alias-OPTIONAL_EVENTLAB_COMPLETION",
+            "unknown_vocabulary"
+          ]
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P3-EVIDENCE/receipt.json",
+          "bytes": 10452,
+          "sha256": "f476ead88e4e171200dd392f750892524ec02857b5246b7bf6c51924a3453543"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P4-M1-PTX",
+      "stage": "PLAT-P4",
+      "run_id": "p4-release-002",
+      "original_verdict": "passed",
+      "original_report_commit": "08df23fac334d1585687c3a19403664162f4e20a",
+      "case_receipt": "data/PLAT-P4-M1-PTX/receipt.json",
+      "original_dependency_fingerprint": "3fc48e64cf1a36c80e9cfd3d439cc084b591a97a4bacc46c53375d7a3e574ef4",
+      "case_receipt_sha256": "0eef7c0c5794c73267e4aa35555d16e2ba9a3522e5a49d6e432e54addcf9e212",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "e358790cf28e1ee0b338f868ff7b4fd1fe09363fa3c3b95e5744f8973d8ed85d"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "path": "data/prerequisites/hook-review/hook-manifest.json",
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        "PLAT-P1-ADMISSION": {
+          "path": "data/prerequisites/marker-in.stdout",
+          "sha256": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+        }
+      },
+      "required_evidence": [
+        "effective_fixed_tf32",
+        "matched_native_controlled",
+        "full_logits_kv",
+        "scope_requests_completions"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "outputs": {
+          "reference": "native",
+          "variants": [
+            "native",
+            "native-repeat",
+            "controlled"
+          ],
+          "files": {
+            "logits-0.f32": {
+              "bytes": 607744,
+              "sha256": "1ce5e36402a99ea0ded7794b27764fb71ee8462628e526a21d2d30b744387046"
+            },
+            "logits-1.f32": {
+              "bytes": 607744,
+              "sha256": "7a126677f6f614b2fbd72e817eb0e21fc203132b10ad16723c6041e3ceccbef9"
+            },
+            "kv.bin": {
+              "bytes": 5162204,
+              "sha256": "7702c2d92fb4e04aae2b61e6fa865fc7849ea41794d879a6811e1c8d3b96ab0f"
+            }
+          }
+        },
+        "model_sha256": "f116fb8bb3237b7ee6acb2ea5058f4459ec6eb83f9bdbc890035935d45086a72",
+        "profile": "llama_single_cuda0_v1",
+        "tf32": "0",
+        "native_cuda_sha256": "1c196dd3843ce84369dbad9a4a51864bb3d3ce9a278e20e80ff2a892c5325279",
+        "controlled_cuda_sha256": "f52d229573a0a92c786f840fdb437d1b8abfd7d4e4a12beec5f0cdb6a435b67d",
+        "pages": [
+          "6176",
+          "6145"
+        ]
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P4-M1-PTX/native.stdout",
+          "bytes": 28014,
+          "sha256": "2c0c211917d681749d02fe972cdac5a33869b2f1873b3fab8dc36f23444f9c1c"
+        },
+        {
+          "path": "data/PLAT-P4-M1-PTX/native-repeat.stdout",
+          "bytes": 28013,
+          "sha256": "569161471db2a52e127a8e07c1da297b6895f285d83843e5dd8f81d57b16f1df"
+        },
+        {
+          "path": "data/PLAT-P4-M1-PTX/controlled/result.json",
+          "bytes": 44270,
+          "sha256": "46b39b793b650fffdf358ae6f2c5c2e2108f394a80db32677e561741a2c73f74"
+        },
+        {
+          "path": "data/PLAT-P4-M1-PTX/receipt.json",
+          "bytes": 7199,
+          "sha256": "0eef7c0c5794c73267e4aa35555d16e2ba9a3522e5a49d6e432e54addcf9e212"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P4-M1-PTX-TARGET",
+      "stage": "PLAT-P4",
+      "run_id": "p4-release-002",
+      "original_verdict": "passed",
+      "original_report_commit": "08df23fac334d1585687c3a19403664162f4e20a",
+      "case_receipt": "data/PLAT-P4-M1-PTX-TARGET/receipt.json",
+      "original_dependency_fingerprint": "01c2ad05d8a87cb4c336413c8d8d4a9f9b2a734d520f8996f9bf5e21e4d06576",
+      "case_receipt_sha256": "3c7544f70569680a9b8072836dd6b1733a31d2b580a9a23bbf2384857b16208c",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "e358790cf28e1ee0b338f868ff7b4fd1fe09363fa3c3b95e5744f8973d8ed85d"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "path": "data/prerequisites/hook-review/hook-manifest.json",
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        "PLAT-P1-ADMISSION": {
+          "path": "data/prerequisites/marker-in.stdout",
+          "sha256": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+        }
+      },
+      "required_evidence": [
+        "effective_fixed_tf32",
+        "matched_native_profile_controlled",
+        "full_logits_kv",
+        "matched_frozen_table",
+        "target_clock_and_applicable_controls"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "outputs": {
+          "reference": "native",
+          "variants": [
+            "native",
+            "native-repeat",
+            "profile",
+            "base"
+          ],
+          "files": {
+            "logits-0.f32": {
+              "bytes": 607744,
+              "sha256": "1ce5e36402a99ea0ded7794b27764fb71ee8462628e526a21d2d30b744387046"
+            },
+            "logits-1.f32": {
+              "bytes": 607744,
+              "sha256": "7a126677f6f614b2fbd72e817eb0e21fc203132b10ad16723c6041e3ceccbef9"
+            },
+            "kv.bin": {
+              "bytes": 5162204,
+              "sha256": "7702c2d92fb4e04aae2b61e6fa865fc7849ea41794d879a6811e1c8d3b96ab0f"
+            }
+          }
+        },
+        "model_sha256": "f116fb8bb3237b7ee6acb2ea5058f4459ec6eb83f9bdbc890035935d45086a72",
+        "execution_profile": "llama_f16_ptx_serial_embedding_v1",
+        "tf32": "0",
+        "native_cuda_sha256": "1c196dd3843ce84369dbad9a4a51864bb3d3ce9a278e20e80ff2a892c5325279",
+        "controlled_cuda_sha256": "f52d229573a0a92c786f840fdb437d1b8abfd7d4e4a12beec5f0cdb6a435b67d",
+        "table": {
+          "path": "profile/compute-profile.json",
+          "sha256": "54f3470889d74c7e53fbffbe6bb1864b9342178a861364ffd7d202c50779f2d1",
+          "identity_sha256": "ecee8101a34df50a8ba33ca89f22594a5272c3f220b3d0f9f05f8964fd0f90a3",
+          "segmentation": "serial_getrows_tile_prefix_folded_v1",
+          "rows": 7388,
+          "samples": 3,
+          "collector_sha256": "5ea1a9a11b445e2fc68bdb67f76262b17617d4ca0916d8fde6ec86a133ff8a0c"
+        },
+        "target_ps": {
+          "base": 45242540326
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P4-M1-PTX-TARGET/case.json",
+          "bytes": 2078,
+          "sha256": "d608a88d6b7eeed878d76eca5b1fca327707af7ef25cceb639480a80d6494cdd"
+        },
+        {
+          "path": "data/PLAT-P4-M1-PTX-TARGET/native/audit.json",
+          "bytes": 578268,
+          "sha256": "08bc33e91d6c012bfedc56b5aba92b771c32c2439078b4a4207c646001dbedc4"
+        },
+        {
+          "path": "data/PLAT-P4-M1-PTX-TARGET/native-repeat/audit.json",
+          "bytes": 578268,
+          "sha256": "08bc33e91d6c012bfedc56b5aba92b771c32c2439078b4a4207c646001dbedc4"
+        },
+        {
+          "path": "data/PLAT-P4-M1-PTX-TARGET/ready/plan.json",
+          "bytes": 579684,
+          "sha256": "36205e056b1d373070c44acd221b0bdc4accb50893b185c144bcbbef660cbf4b"
+        },
+        {
+          "path": "data/PLAT-P4-M1-PTX-TARGET/profile/compute-profile.json",
+          "bytes": 9418535,
+          "sha256": "54f3470889d74c7e53fbffbe6bb1864b9342178a861364ffd7d202c50779f2d1"
+        },
+        {
+          "path": "data/PLAT-P4-M1-PTX-TARGET/base/result.json",
+          "bytes": 39847,
+          "sha256": "509d28fa143f37c8b90f9a3d368aef18df9e669e73afbbb1e0b66b324b2f88e4"
+        },
+        {
+          "path": "data/PLAT-P4-M1-PTX-TARGET/receipt.json",
+          "bytes": 18185,
+          "sha256": "3c7544f70569680a9b8072836dd6b1733a31d2b580a9a23bbf2384857b16208c"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P4-M1-REGION",
+      "stage": "PLAT-P4",
+      "run_id": "p4-release-002",
+      "original_verdict": "passed",
+      "original_report_commit": "08df23fac334d1585687c3a19403664162f4e20a",
+      "case_receipt": "data/PLAT-P4-M1-REGION/receipt.json",
+      "original_dependency_fingerprint": "90f1242e22a83e67f7119912794a11bfb33bf5360e8468f8ed267845c4391939",
+      "case_receipt_sha256": "f4a0be9a1ea706c4e0dee6d8907734871940b20632f00a852c7e014c7f220156",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "e358790cf28e1ee0b338f868ff7b4fd1fe09363fa3c3b95e5744f8973d8ed85d"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "path": "data/prerequisites/hook-review/hook-manifest.json",
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        "PLAT-P1-ADMISSION": {
+          "path": "data/prerequisites/marker-in.stdout",
+          "sha256": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+        }
+      },
+      "required_evidence": [
+        "effective_fixed_tf32",
+        "matched_native_profile_controlled",
+        "full_logits_kv",
+        "matched_frozen_table",
+        "target_clock_and_applicable_controls"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "outputs": {
+          "reference": "native",
+          "variants": [
+            "native",
+            "native-repeat",
+            "profile",
+            "base"
+          ],
+          "files": {
+            "logits-0.f32": {
+              "bytes": 607744,
+              "sha256": "1ce5e36402a99ea0ded7794b27764fb71ee8462628e526a21d2d30b744387046"
+            },
+            "logits-1.f32": {
+              "bytes": 607744,
+              "sha256": "7a126677f6f614b2fbd72e817eb0e21fc203132b10ad16723c6041e3ceccbef9"
+            },
+            "kv.bin": {
+              "bytes": 5162204,
+              "sha256": "7702c2d92fb4e04aae2b61e6fa865fc7849ea41794d879a6811e1c8d3b96ab0f"
+            }
+          }
+        },
+        "model_sha256": "f116fb8bb3237b7ee6acb2ea5058f4459ec6eb83f9bdbc890035935d45086a72",
+        "execution_profile": "llama_single_cuda0_v1",
+        "tf32": "0",
+        "native_cuda_sha256": "1c196dd3843ce84369dbad9a4a51864bb3d3ce9a278e20e80ff2a892c5325279",
+        "controlled_cuda_sha256": "f52d229573a0a92c786f840fdb437d1b8abfd7d4e4a12beec5f0cdb6a435b67d",
+        "table": {
+          "path": "profile/compute-profile.json",
+          "sha256": "1d643d73c5dc14c303ee7b3f24c4ecc8a7b431a776f55900f380bec8dd80ed52",
+          "identity_sha256": "be1472a3876be69216f0d444cffe5d1b2ff9ea12af31804dc8f9d74bfbc8871e",
+          "segmentation": "serial_getrows_tile_prefix_folded_v1",
+          "rows": 4506,
+          "samples": 3,
+          "collector_sha256": "5ea1a9a11b445e2fc68bdb67f76262b17617d4ca0916d8fde6ec86a133ff8a0c"
+        },
+        "target_ps": {
+          "base": 42662084212
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P4-M1-REGION/case.json",
+          "bytes": 1860,
+          "sha256": "7b215873b70247c2242ccdc5c4993b5efd3e3b4e8c0b82b6a013b7fdfaad78d6"
+        },
+        {
+          "path": "data/PLAT-P4-M1-REGION/native/audit.json",
+          "bytes": 4731,
+          "sha256": "d864fd8346a43f14a347f098bb59811579dc1dea3fb52abc9eeaaab1053a7acb"
+        },
+        {
+          "path": "data/PLAT-P4-M1-REGION/native-repeat/audit.json",
+          "bytes": 4731,
+          "sha256": "d864fd8346a43f14a347f098bb59811579dc1dea3fb52abc9eeaaab1053a7acb"
+        },
+        {
+          "path": "data/PLAT-P4-M1-REGION/ready/plan.json",
+          "bytes": 6332,
+          "sha256": "2ac12e4ada12814febebc9ae9ec30e34a2858dd1ff6c5650b181ca1421406f68"
+        },
+        {
+          "path": "data/PLAT-P4-M1-REGION/profile/compute-profile.json",
+          "bytes": 5354728,
+          "sha256": "1d643d73c5dc14c303ee7b3f24c4ecc8a7b431a776f55900f380bec8dd80ed52"
+        },
+        {
+          "path": "data/PLAT-P4-M1-REGION/base/result.json",
+          "bytes": 3151,
+          "sha256": "a086af90133ee5d1765cb1cef8ad948909fd14948c594bec8cccbd96363880e1"
+        },
+        {
+          "path": "data/PLAT-P4-M1-REGION/receipt.json",
+          "bytes": 11305,
+          "sha256": "f4a0be9a1ea706c4e0dee6d8907734871940b20632f00a852c7e014c7f220156"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P4-TORCH-B1",
+      "stage": "PLAT-P4",
+      "run_id": "p4-release-002",
+      "original_verdict": "passed",
+      "original_report_commit": "08df23fac334d1585687c3a19403664162f4e20a",
+      "case_receipt": "data/PLAT-P4-TORCH-B1/receipt.json",
+      "original_dependency_fingerprint": "2b01643a781ba09ce57d7099c8d3799942b89cab6206ae9dbf21d654ba6347df",
+      "case_receipt_sha256": "efcfdec33901176d3d370621c38effde0687e4d568651cfc8c75d69cb0b83e60",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "e358790cf28e1ee0b338f868ff7b4fd1fe09363fa3c3b95e5744f8973d8ed85d"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "path": "data/prerequisites/hook-review/hook-manifest.json",
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        "PLAT-P1-ADMISSION": {
+          "path": "data/prerequisites/marker-in.stdout",
+          "sha256": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+        }
+      },
+      "required_evidence": [
+        "effective_fixed_tf32",
+        "matched_shape_dtype_weight",
+        "full_local_outputs",
+        "matched_frozen_table",
+        "hold_and_replay"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "weight_sha256": "444ef091e8d68d24772c054d7a968061072174f2fa4ffcaf8166c68705fcf103",
+        "environment_sha256": "ed46b91f950f3a13393c428c14dfd4589b641b188679ecf5e24980c493a4d65a",
+        "outputs": {
+          "reference": "native-warmup",
+          "variants": [
+            "native-warmup",
+            "native-repeat",
+            "native-0",
+            "native-1",
+            "native-2",
+            "base",
+            "held",
+            "held-record"
+          ],
+          "files": {
+            "output-1.f16": {
+              "bytes": 6144,
+              "sha256": "26363341e884cf11a7ad15ee26b7359380e9a75fde5e7bef2ee42747f58d1890"
+            },
+            "output-2.f16": {
+              "bytes": 6144,
+              "sha256": "26363341e884cf11a7ad15ee26b7359380e9a75fde5e7bef2ee42747f58d1890"
+            }
+          }
+        },
+        "tf32": "0",
+        "shape": [
+          "3072",
+          "1024"
+        ],
+        "batch": "1",
+        "target_ps": {
+          "base": 338302604,
+          "held": 338302604,
+          "held-record": 338302604,
+          "replay": 338302604
+        },
+        "table": {
+          "path": "torch/compute-profile.json",
+          "sha256": "cf2ad28500bc34dcfd608499bd0c6a3a333a6a52d411ced6a3bd7316a6b4d364",
+          "identity_sha256": "d5138a9bf4d70339ac9c4d9e9be66f80b61705118371fe36193d7ece97ba30ed",
+          "segmentation": "gap_linear_tail_v1",
+          "samples": 3,
+          "collector_sha256": "c76128c02e7e61695bc1a7701fd59c0ab7cbf3573f26df924a6ff53bcf2874a9"
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P4-TORCH-B1/f1/metadata.json",
+          "bytes": 1418,
+          "sha256": "9089fdff7afa94d31fd32f20b7bf9f5b74dcea1f3dfe8575349e43890a41d805"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-B1/torch/result.json",
+          "bytes": 11371,
+          "sha256": "7cd0a3fd273c1a5f66cd0751d80462c06ec861ae1d2f2bb9fbcc918bf4769c11"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-B1/torch/plan.json",
+          "bytes": 5113,
+          "sha256": "e0c095f8a0ff1636bfc95e9372f0cad01214e3a22d006abc67a00a84ff25428a"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-B1/torch/compute-profile.json",
+          "bytes": 14739,
+          "sha256": "cf2ad28500bc34dcfd608499bd0c6a3a333a6a52d411ced6a3bd7316a6b4d364"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-B1/torch/native-capture.json",
+          "bytes": 12587,
+          "sha256": "aaa18021feb5149c03de8ef6e33dd1813b2d6de788ab5b9b13448d2d137a27a2"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-B1/receipt.json",
+          "bytes": 18031,
+          "sha256": "efcfdec33901176d3d370621c38effde0687e4d568651cfc8c75d69cb0b83e60"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P4-TORCH-B8",
+      "stage": "PLAT-P4",
+      "run_id": "p4-release-002",
+      "original_verdict": "passed",
+      "original_report_commit": "08df23fac334d1585687c3a19403664162f4e20a",
+      "case_receipt": "data/PLAT-P4-TORCH-B8/receipt.json",
+      "original_dependency_fingerprint": "9c93208766ab27d2d44e4e6da022265beba3c30340e9906a6c0e48fccbcf6ecb",
+      "case_receipt_sha256": "44c5584dbcbd88ddd6f14136985841b3977ebbe495a454cc6232a2b98ac3346b",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "e358790cf28e1ee0b338f868ff7b4fd1fe09363fa3c3b95e5744f8973d8ed85d"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "path": "data/prerequisites/hook-review/hook-manifest.json",
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        "PLAT-P1-ADMISSION": {
+          "path": "data/prerequisites/marker-in.stdout",
+          "sha256": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+        }
+      },
+      "required_evidence": [
+        "effective_fixed_tf32",
+        "matched_shape_dtype_weight",
+        "full_local_outputs",
+        "matched_frozen_table",
+        "single_epoch_target_clock"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "weight_sha256": "444ef091e8d68d24772c054d7a968061072174f2fa4ffcaf8166c68705fcf103",
+        "environment_sha256": "ed46b91f950f3a13393c428c14dfd4589b641b188679ecf5e24980c493a4d65a",
+        "outputs": {
+          "reference": "native-warmup",
+          "variants": [
+            "native-warmup",
+            "native-repeat",
+            "native-0",
+            "native-1",
+            "native-2",
+            "base"
+          ],
+          "files": {
+            "output-1.f16": {
+              "bytes": 49152,
+              "sha256": "ac440279e97d3f8df5fdbff8a86b4a293bce665c7107f875f5b5766c8268ad15"
+            }
+          }
+        },
+        "tf32": "0",
+        "shape": [
+          "3072",
+          "1024"
+        ],
+        "batch": "8",
+        "target_ps": {
+          "base": 169359302
+        },
+        "table": {
+          "path": "torch/compute-profile.json",
+          "sha256": "854748a8391825369fd4f8148eb0f1242ea7de5b4040b0f9592627e137c809f1",
+          "identity_sha256": "49680f7def89730552be27ad880a884d680d8c783d02040af8803a3286454e44",
+          "segmentation": "gap_linear_tail_v1",
+          "samples": 3,
+          "collector_sha256": "c76128c02e7e61695bc1a7701fd59c0ab7cbf3573f26df924a6ff53bcf2874a9"
+        }
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P4-TORCH-B8/f1/metadata.json",
+          "bytes": 1418,
+          "sha256": "9089fdff7afa94d31fd32f20b7bf9f5b74dcea1f3dfe8575349e43890a41d805"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-B8/torch/result.json",
+          "bytes": 4453,
+          "sha256": "add09a46a71a9dcac18f562cbadd79018b4f7e20590477dfda55ce2ceabce7e7"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-B8/torch/plan.json",
+          "bytes": 4214,
+          "sha256": "c9e1961b49b0a067c9a3ba8b53b058910e00b61f306dd7de46be1e2294318209"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-B8/torch/compute-profile.json",
+          "bytes": 9083,
+          "sha256": "854748a8391825369fd4f8148eb0f1242ea7de5b4040b0f9592627e137c809f1"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-B8/torch/native-capture.json",
+          "bytes": 7758,
+          "sha256": "b86709046c634b1a97783e309882d02676c42b5ce17d6c79f409a91d6ac5c681"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-B8/receipt.json",
+          "bytes": 10284,
+          "sha256": "44c5584dbcbd88ddd6f14136985841b3977ebbe495a454cc6232a2b98ac3346b"
+        }
+      ]
+    },
+    {
+      "case_id": "PLAT-P4-TORCH-GUARD",
+      "stage": "PLAT-P4",
+      "run_id": "p4-release-002",
+      "original_verdict": "passed",
+      "original_report_commit": "08df23fac334d1585687c3a19403664162f4e20a",
+      "case_receipt": "data/PLAT-P4-TORCH-GUARD/receipt.json",
+      "original_dependency_fingerprint": "72136ab782ba63a4fa31d728d5ea1c8fb0377da9c328a9ae89abc3ddbf584268",
+      "case_receipt_sha256": "e144060af04926434897cec8c874496dd14cb24ea418bcd2fa07011419404f53",
+      "applicable_prior_evidence": {
+        "PLAT-P0-BASELINE": {
+          "path": "data/prerequisites/receipt.json",
+          "sha256": "e358790cf28e1ee0b338f868ff7b4fd1fe09363fa3c3b95e5744f8973d8ed85d"
+        },
+        "PLAT-P1-HOOK-REVIEW": {
+          "path": "data/prerequisites/hook-review/hook-manifest.json",
+          "sha256": "3b4273c51b981dd3528db120c8a47caf47175e28093742571ec4c4c729236d2a"
+        },
+        "PLAT-P1-ADMISSION": {
+          "path": "data/prerequisites/marker-in.stdout",
+          "sha256": "93d2b41f2528f583fe0ff8213b1d0b6aece4f4ae8407c61c9b2fbb2e3e20f58a"
+        }
+      },
+      "required_evidence": [
+        "framework_and_weight_identity",
+        "direct_and_alias_rejection_before_forward"
+      ],
+      "verdict": "passed",
+      "evidence": {
+        "weight_sha256": "444ef091e8d68d24772c054d7a968061072174f2fa4ffcaf8166c68705fcf103",
+        "environment_sha256": "ed46b91f950f3a13393c428c14dfd4589b641b188679ecf5e24980c493a4d65a",
+        "refused": [
+          "direct_linear_without_ticket",
+          "alias_view_without_ticket"
+        ]
+      },
+      "supporting_files": [
+        {
+          "path": "data/PLAT-P4-TORCH-GUARD/f1/metadata.json",
+          "bytes": 1418,
+          "sha256": "9089fdff7afa94d31fd32f20b7bf9f5b74dcea1f3dfe8575349e43890a41d805"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-GUARD/torch/result.json",
+          "bytes": 1124,
+          "sha256": "718b74f1fd4aedef110a2c6ceb8aed7e2a65a6bc60bd90b9b39883bcbaacfbba"
+        },
+        {
+          "path": "data/PLAT-P4-TORCH-GUARD/receipt.json",
+          "bytes": 6696,
+          "sha256": "e144060af04926434897cec8c874496dd14cb24ea418bcd2fa07011419404f53"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "passed": 21
+  }
+}

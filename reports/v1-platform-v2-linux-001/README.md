@@ -2,6 +2,8 @@
 
 在 `biglittle2:~/GPU_RA_platform` 的 RTX 6000 Ada（SM 8.9）完成了真实 GPU 接入的 HBF 仿真适配。驱动 595.99.02，CUDA 13.2。固定清单有 29 项，其中 26 项适用于 Linux。**25 项通过，原 TF32 数值等价用例保留为失败。** [26 项判定及证据索引](linux-case-matrix.json)
 
+**V2 验收勘误 1**　验收条件适用范围有误，现予纠正。上面的 25/26 是原 V2 执行结果。跨配置比较有效，结果为 `DIFFERENT`。在已确认的 `TF32=0` 基线上，P1–P4 的 21 项能力经逐项离线重评全部通过，新增 GPU 实验 0 次。[勘误与逐项判定](linux-v2-erratum-1.md) · [逐项证据及原回执身份](linux-v2-erratum-1-results.json)
+
 | 阶段 | 通过 / 适用 | 验收内容 |
 |---|---:|---|
 | [P0](linux-p0-comparison.json) | 4 / 5 | 来源、环境、PTX 规则和协议通过。两种 TF32 设置产生可复现的数值差异 |
