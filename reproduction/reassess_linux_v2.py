@@ -145,7 +145,7 @@ def between_settings(folder):
 
 def reassess_p0(data, integrity, source):
     name = "p0-sm89-002"
-    result = {"run_id": name, "original_verdict": "failed", "case_id": "PLAT-P0-IDENTITY"}
+    result = {"run_id": name, "case_id": "PLAT-P0-IDENTITY"}
     try:
         run = Run(name, data, integrity)
         case = "data/PLAT-P0-IDENTITY"
@@ -153,9 +153,10 @@ def reassess_p0(data, integrity, source):
         run.check_directory(folder)
         rec = run.read(case + "/receipt.json")
         stage = run.read("data/stage-receipt.json")
-        require(rec == next(c for c in stage["cases"] if c["case_id"] == result["case_id"])
+        require(rec == next((c for c in stage["cases"] if c["case_id"] == result["case_id"]), None)
                 and run.inventory["data/stage-receipt.json"]["sha256"] == source["stage_receipt_sha256"]
-                and rec["verdict"] == run.report["verdict"] == "failed" and stage["run_id"] == name, "Historical P0 identity")
+                and stage["run_id"] == name and stage["candidate_commit"] == rec["candidate_commit"] == run.record["code_commit"],
+                "Historical P0 identity")
         comparison = rules.compare_p0(folder, rec, name)
         require(comparison["comparison"] != "INCONCLUSIVE", comparison.get("reason", "Incomplete comparison"))
         delta = between_settings(folder)
@@ -166,7 +167,7 @@ def reassess_p0(data, integrity, source):
                       dependency_fingerprint=rec["dependency_fingerprint"], report_commit=run.verification["report_commit"],
                       code_commit=run.record["code_commit"])
     except ERRORS as e:
-        result.update(comparison="INCONCLUSIVE", full_witness_equality=None, reason=str(e))
+        result.update(verdict="inconclusive", comparison="INCONCLUSIVE", full_witness_equality=None, reason=str(e))
         return result
     try:
         reverse = []
@@ -220,23 +221,32 @@ def rules_commit():
     return revision
 
 
-def historical_p0(data, integrity, matrix):
+def p0_cases(data, integrity, matrix, comparison):
     rows = []
     for old in matrix["cases"]:
         if old["stage"] != "PLAT-P0":
             continue
-        row = dict(old)
+        case = old["case"]
+        rel = "data/" + case + "/receipt.json"
+        row = {"case_id": case, "stage": old["stage"], "run_id": old["run_id"],
+               "original_report_commit": old["report_commit"], "case_receipt": rel}
         try:
             run = Run(old["run_id"], data, integrity)
             stage = run.read("data/stage-receipt.json")
-            rel = "data/" + old["case"] + "/receipt.json"
             rec = run.read(rel)
-            require(rec == next((c for c in stage["cases"] if c["case_id"] == old["case"]), None)
+            require(rec == next((c for c in stage["cases"] if c["case_id"] == case), None)
                     and rec["verdict"] == old["verdict"] and rec["candidate_commit"] == run.record["code_commit"]
                     and run.verification["report_commit"] == old["report_commit"], "Historical case provenance")
-            row.update(original_receipt=run.inventory[rel], linked=True)
+            row.update(case_receipt_sha256=run.inventory[rel]["sha256"], original_dependency_fingerprint=rec["dependency_fingerprint"])
+            if case == comparison["case_id"]:
+                require(comparison["run_id"] == run.id, "TF32 comparison run identity")
+                row.update(verdict=comparison["verdict"], comparison=comparison["comparison"])
+                if comparison["verdict"] != "passed":
+                    row["reason"] = comparison["reason"]
+            else:
+                row["verdict"] = rec["verdict"]
         except ERRORS as exc:
-            row.update(linked=False, reason=str(exc))
+            row.update(verdict="inconclusive", reason=str(exc))
         rows.append(row)
     return rows
 
@@ -315,15 +325,18 @@ def evaluate(data):
                 row.update(verdict="inconclusive", reason=str(exc))
             results.append(row)
     require({r["case_id"] for r in results} == {c["id"] for c in cases if c["stage"] != "PLAT-P0"}, "Offline coverage")
-    return {"schema":"gpu_ra.linux_acceptance_reassessment.v1", "experiment_id":EXP, "endpoint":"linux-sm89",
+    capability_counts = dict(Counter(r["verdict"] for r in results))
+    current = p0_cases(data, integrity, matrix, p0) + results
+    require(Counter(r["case_id"] for r in current) == Counter(c["id"] for c in cases), "Current Linux case coverage")
+    return {"schema":"gpu_ra.linux_acceptance_reassessment.v2", "experiment_id":EXP, "endpoint":"linux-sm89",
             "acceptance_revision":catalog["acceptance_revision"], "rules_sha256":sha(rules.RULES),
             "rule_implementation_sha256":sha(Path(rules.__file__)), "reassessment_implementation_sha256":sha(Path(__file__)),
             "execution_delivery_commit":RELEASE, "scientific_source_commit":build["scientific_source_commit"],
             "original_catalog_sha256":catalog_sha, "acceptance_rules_commit":rules_commit(), "retention_report_commit":RETENTION,
             "sealed_run_root":retained["run_root"], "new_gpu_runs":0,
-            "prior_v2":matrix["counts"], "baseline":"NVIDIA_TF32_OVERRIDE=0", "p0_comparison":p0,
-            "historical_p0_cases":historical_p0(data, integrity, matrix),
-            "runs":run_index, "cases":results, "counts":dict(Counter(r["verdict"] for r in results))}
+            "source_case_matrix":REPORTS + "linux-case-matrix.json", "baseline":"NVIDIA_TF32_OVERRIDE=0", "p0_comparison":p0,
+            "runs":run_index, "cases":current, "counts":dict(Counter(r["verdict"] for r in current)),
+            "p1_p4_capability_counts":capability_counts}
 
 
 def main():
@@ -335,11 +348,13 @@ def main():
     if args.output:
         require(report["acceptance_rules_commit"], "Commit the acceptance revision before publishing an offline report")
         args.output.write_bytes((json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode())
-    print(report["p0_comparison"]["comparison"], report["p0_comparison"].get("reason", ""), report["counts"])
+    p0 = report["p0_comparison"]
+    print(p0["case_id"], p0["verdict"], p0["comparison"])
+    print("Linux", report["counts"], "P1-P4", report["p1_p4_capability_counts"])
     for row in report["cases"]:
         if row["verdict"] != "passed":
             print(row["case_id"], row["reason"])
-    return int(report["p0_comparison"]["comparison"] == "INCONCLUSIVE" or any(r["verdict"] != "passed" for r in report["cases"]))
+    return int(any(r["verdict"] != "passed" for r in report["cases"]))
 
 
 if __name__ == "__main__":

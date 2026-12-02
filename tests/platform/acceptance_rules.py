@@ -120,10 +120,10 @@ def compare_p0(folder, receipt, run_id):
                 and a["prompt_tokens"] == b["prompt_tokens"] and a["tokens"][0] == b["tokens"][0],
                 "Different binary, input or decode workload")
         equal = a["files"] == b["files"]
-        return {"comparison": "IDENTICAL" if equal else "DIFFERENT", "full_witness_equality": equal,
+        return {"verdict": "passed", "comparison": "IDENTICAL" if equal else "DIFFERENT", "full_witness_equality": equal,
                 "run_id": run_id, "legs": legs}
     except (ValueError, KeyError, IndexError, OSError, TypeError) as exc:
-        return {"comparison": "INCONCLUSIVE", "full_witness_equality": None, "run_id": run_id, "reason": str(exc)}
+        return {"verdict": "inconclusive", "comparison": "INCONCLUSIVE", "full_witness_equality": None, "run_id": run_id, "reason": str(exc)}
 
 
 def calibrated(path):

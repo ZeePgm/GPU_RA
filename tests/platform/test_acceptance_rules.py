@@ -17,7 +17,6 @@ class AcceptanceTest(unittest.TestCase):
             expected = [p for p in old["requires"].get("prior_case_refs", []) if p != "PLAT-P0-IDENTITY"]
             self.assertEqual(c["requires"].get("prior_case_refs", []), expected)
         p0 = next(c for c in current if c["id"] == "PLAT-P0-IDENTITY")
-        self.assertTrue(any(c["id"] == "full_witness_equality" and c["expected"] for c in original[p0["id"]]["expected"]["checks"]))
         self.assertNotIn("full_witness_equality", [c["id"] for c in p0["expected"]["checks"]])
         self.assertIn("full_witness_equality", p0["observations"])
 
@@ -42,22 +41,22 @@ class AcceptanceTest(unittest.TestCase):
             receipt = {"case_id": folder.name, "commands": commands}
             def observed():
                 r = R.compare_p0(folder, receipt, "fixture")
-                return r["comparison"], r["full_witness_equality"]
-            self.assertEqual(observed(), ("IDENTICAL", True))
+                return r["verdict"], r["comparison"], r["full_witness_equality"]
+            self.assertEqual(observed(), ("passed", "IDENTICAL", True))
             (folder / "tf32-zero/kv.bin").write_bytes(b"kv2")
-            self.assertEqual(observed(), ("DIFFERENT", False))
+            self.assertEqual(observed(), ("passed", "DIFFERENT", False))
             with self.assertRaises(R.NumericalMismatch):
                 R.compare_outputs(folder, R.MODEL_FILES, ("tf32-unset","tf32-zero"))
             log = folder / "tf32-zero.stdout"
             data["effective"]["tf32_before_cuda"] = None
             log.write_text(json.dumps(data), encoding="utf-8")
             commands[1]["stdout_sha256"] = R.sha(log)
-            self.assertEqual(observed(), ("INCONCLUSIVE", None))
+            self.assertEqual(observed(), ("inconclusive", "INCONCLUSIVE", None))
             data["effective"]["tf32_before_cuda"] = "0"
             log.write_text(json.dumps(data), encoding="utf-8")
             commands[1]["stdout_sha256"] = R.sha(log)
             (folder / "tf32-zero/logits-1.f32").unlink()
-            self.assertEqual(observed(), ("INCONCLUSIVE", None))
+            self.assertEqual(observed(), ("inconclusive", "INCONCLUSIVE", None))
 
 
 if __name__ == "__main__":

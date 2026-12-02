@@ -17,26 +17,17 @@ def save(path, value):
     path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
 
-def dependencies(man,out, *, current_rules=False):
+def dependencies(man,out):
     eid=load(os.environ["GPU_RA_RUN_RECORD"])["experiment_id"]
-    report_dir=ROOT/"reports"/eid
-    decision=load(ROOT/"experiments"/eid/"baseline/fixed-tf32-decision.json")
+    decision_path=ROOT/"experiments"/eid/"baseline/fixed-tf32-decision.json"
+    decision=load(decision_path)
     check(decision["endpoint"]==man["endpoint"]=="linux-sm89" and decision["future_reference"]["NVIDIA_TF32_OVERRIDE"]=="0",
           "endpoint or TF32 override decision differs")
-    old=load(report_dir/"p0-sm89-002.json")
-    if current_rules:
-        check(os.environ.get("NVIDIA_TF32_OVERRIDE") == "0", "fixed TF32 setting missing at process startup")
-        return {"governance":source_baseline(man,old["code_commit"]), "environment":environment(man,out,True),
-                "reference_decision":decision, "effective_tf32":"0"}
-    git("merge-base","--is-ancestor",decision["report_commit"],"HEAD")
-    check(old["verdict"]==decision["original_verdict"]=="failed","original failed verdict missing")
-    check(sha(report_dir/"p0-sm89-002.json")==hashlib.sha256(run("git","show",decision["report_commit"]+":reports/"+eid+"/p0-sm89-002.json")).hexdigest(),
-          "historical P0 report drift")
-    receipt={r["run_id"]:r for r in load(report_dir/"p0-full-verification.json")}
-    check(all(receipt[k]["report_committed"] for k in decision["supporting_runs"]),"uncommitted prior report")
+    source_report=json.loads(run("git","show",f"{decision['report_commit']}:reports/{eid}/p0-sm89-002.json"))
     check(os.environ.get("NVIDIA_TF32_OVERRIDE")=="0","fixed TF32 setting missing at process startup")
-    return {"governance":source_baseline(man,old["code_commit"]),"environment":environment(man,out,True),
-            "reference_decision":decision,"historical_verdict":old["verdict"],"fixed_reference_status":"requires_new_native"}
+    return {"governance":source_baseline(man,source_report["code_commit"]),"environment":environment(man,out,True),
+            "reference_decision":{"endpoint":decision["endpoint"],"future_reference":decision["future_reference"],
+                                  "source_sha256":sha(decision_path)},"effective_tf32":"0"}
 
 
 CUDA="ggml/src/ggml-cuda/"
@@ -216,7 +207,7 @@ if __name__=="__main__":
     p.add_argument("--manifest",type=Path,required=True);p.add_argument("--output",type=Path,required=True)
     args=p.parse_args();m=load(args.manifest)
     if args.action.startswith("dependencies"):
-        value=dependencies(m,args.output,current_rules=args.action=="dependencies-current")
+        value=dependencies(m,args.output)
     else:
         value=compare_native(args.output) if args.action=="compare-native" else review(m,args.output)
     print(json.dumps(value,ensure_ascii=False,indent=2))

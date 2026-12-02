@@ -7,24 +7,21 @@ param(
     [Parameter(Mandatory)][string]$Entry,
     [Parameter(Mandatory)][string]$Output,
     [string]$Case,
-    [ValidateSet('v2','v2-erratum-1')][string]$AcceptanceVersion='v2-erratum-1'
+    [ValidateSet('v2-erratum-1')][string]$AcceptanceVersion='v2-erratum-1'
 )
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$false
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location -LiteralPath $root
 $catalogPath=Join-Path $root 'tests/platform/cases-v2.json'
-$catalog=Get-Content -Raw -LiteralPath $catalogPath | ConvertFrom-Json -AsHashtable -Depth 100
 $local=Get-Content -Raw -LiteralPath $Manifest | ConvertFrom-Json -AsHashtable
 $record=Get-Content -Raw -LiteralPath $env:GPU_RA_RUN_RECORD | ConvertFrom-Json -AsHashtable
 $python=$record.host.python_executable
-$revised=$AcceptanceVersion -ceq 'v2-erratum-1'
 $policy=Join-Path $root 'tests/platform/acceptance_rules.py'
-if ($revised) {
-    $resolved=& $python $policy catalog
-    if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve versioned acceptance rules' }
-    $catalog=$resolved | ConvertFrom-Json -AsHashtable -Depth 100
-}
+$resolved=& $python $policy catalog
+if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve versioned acceptance rules' }
+$catalog=$resolved | ConvertFrom-Json -AsHashtable -Depth 100
+if ($catalog.acceptance_revision -cne $AcceptanceVersion) { throw 'Unexpected acceptance revision' }
 $pwsh=(Get-Process -Id $PID).Path
 $helper=Join-Path $root 'tests/platform/inspect_platform.py'
 function Assert-That([bool]$Value,[string]$Why) { if (-not $Value) { throw $Why } }
@@ -45,10 +42,8 @@ Assert-That ($catalog.cases.Count -eq 29 -and $cases.Count -gt 0) 'Invalid catal
 [void][IO.Directory]::CreateDirectory($out)
 $receipt=[ordered]@{schema='gpu_ra.stage_receipt.v2';experiment_id=$record.experiment_id;run_id=$record.run_id;stage=$Stage;endpoint=$Endpoint;candidate_commit=$record.code_commit;catalog_sha256=Hash $catalogPath;manifest_sha256=Hash $Manifest;cases=@()}
 $passed=@{}
-if ($revised) {
-    $receipt.acceptance_revision=$AcceptanceVersion
-    $receipt.acceptance_rules_sha256=Hash (Join-Path $root 'tests/platform/cases-v2-erratum-1.json')
-}
+$receipt.acceptance_revision=$catalog.acceptance_revision
+$receipt.acceptance_rules_sha256=Hash (Join-Path $root 'tests/platform/cases-v2-erratum-1.json')
 foreach ($ref in @($local.prior_receipts | Where-Object { $_ })) {
     $prior=Get-Content -Raw -LiteralPath $ref.path | ConvertFrom-Json -AsHashtable
     Assert-That ($prior.acceptance_rules_sha256 -ceq $receipt.acceptance_rules_sha256) 'Prior receipt uses a different acceptance revision'
@@ -139,8 +134,7 @@ if ($Stage -cin @('PLAT-P1','PLAT-P2','PLAT-P3','PLAT-P4')) {
     [void](Invoke-Entry 'capabilities' @('capabilities'))
     [void](Invoke-Entry 'ptx-resolve' @('contract-test','resolve-media','ptx','configs/platform-v1/ptx.json'))
     [void](Invoke-Entry 'region-resolve' @('contract-test','resolve-media','region','configs/platform-v1/region.ini'))
-    $action=if($revised){'dependencies-current'}else{'dependencies'}
-    $prereq=Invoke-Recorded 'prerequisites' $python @($p1Helper,$action,'--manifest',$Manifest,'--output',$caseDir) -Json
+    $prereq=Invoke-Recorded 'prerequisites' $python @($p1Helper,'dependencies-current','--manifest',$Manifest,'--output',$caseDir) -Json
     if($Stage -cin @('PLAT-P2','PLAT-P3','PLAT-P4') -and @($cases|Where-Object {$_.requires.prior_case_refs -contains 'PLAT-P1-ADMISSION'}).Count) {
         $dir=Join-Path $caseDir 'hook-review';[void][IO.Directory]::CreateDirectory($dir)
         [void](Invoke-Recorded 'hook-review' $python @($p1Helper,'review','--manifest',$Manifest,'--output',$dir) -Json)
@@ -155,19 +149,15 @@ if ($Stage -cin @('PLAT-P1','PLAT-P2','PLAT-P3','PLAT-P4')) {
     $dependencyHash=Hash (Join-Path $caseDir 'receipt.json')
     $passed['PLAT-P0-BASELINE']=$dependencyHash
     $passed['PLAT-P0-ENV']=$dependencyHash
-    if ($revised) { $receipt.reference_decision=$prereq.reference_decision }
-    else { $receipt.reference_decision=@{original_case='PLAT-P0-IDENTITY';original_verdict=$prereq.historical_verdict;authorization=$prereq.reference_decision;current_evidence='requires fixed-TF32 native repeat before controlled launch'} }
+    $receipt.reference_decision=$prereq.reference_decision
 }
 foreach ($item in $cases) {
     $caseDir=Join-Path $out $item.id
     [void][IO.Directory]::CreateDirectory($caseDir)
     $deps=[ordered]@{}
     foreach ($id in $item.requires.prior_case_refs) { $deps[$id]=$passed[$id] }
-    if (-not $revised -and $Stage -cne 'PLAT-P0' -and $deps.Contains('PLAT-P0-IDENTITY') -and $prereq.historical_verdict -ceq 'failed') {
-        $deps['PLAT-P0-IDENTITY']=[ordered]@{original_verdict='failed';decision_sha256=$dependencyHash;replacement='same-build TF32=0 reference checked in this case'}
-    }
     $identity=[ordered]@{candidate=$record.code_commit;catalog=$receipt.catalog_sha256;manifest=$receipt.manifest_sha256;case_id=$item.id;dependencies=$deps}
-    if ($revised) { $identity.acceptance_rules_sha256=$receipt.acceptance_rules_sha256 }
+    $identity.acceptance_rules_sha256=$receipt.acceptance_rules_sha256
     $fingerprint=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes(($identity|ConvertTo-Json -Compress -Depth 10)))).ToLowerInvariant()
     $current=[ordered]@{case_id=$item.id;stage=$Stage;endpoint=$Endpoint;experiment_id=$record.experiment_id;candidate_commit=$record.code_commit;dependency_fingerprint=$fingerprint;dependencies=$deps;state='not_run';verdict='pending';commands=@()}
     try {
@@ -220,13 +210,9 @@ foreach ($item in $cases) {
                         if ($null -eq $priorTf32) { Remove-Item Env:NVIDIA_TF32_OVERRIDE -ErrorAction SilentlyContinue }
                         else { $env:NVIDIA_TF32_OVERRIDE=$priorTf32 }
                     }
-                    if ($revised) {
-                        Save-Json $current (Join-Path $caseDir 'receipt.json')
-                        $current.result=Invoke-Recorded 'numerical-comparison' $python @($policy,'p0','--folder',$caseDir,'--run-id',$record.run_id) -Json
-                        if ($current.result.comparison -ceq 'INCONCLUSIVE') { $current.state='blocked'; $current.reason=$current.result.reason }
-                    } else {
-                        $current.result=Invoke-Recorded 'numerical-check' $python @($helper,'numeric','--output',$caseDir) -Json
-                    }
+                    Save-Json $current (Join-Path $caseDir 'receipt.json')
+                    $current.result=Invoke-Recorded 'numerical-comparison' $python @($policy,'p0','--folder',$caseDir,'--run-id',$record.run_id) -Json
+                    if ($current.result.verdict -cne 'passed') { $current.state='blocked'; $current.reason=$current.result.reason }
                 }
                 'PLAT-P1-SCOPE' {
                     $current.result=Invoke-Entry 'scope-contract' @('contract-test','scope',$catalogPath)
@@ -390,7 +376,7 @@ foreach ($item in $cases) {
                 default { $current.state='not_run';$current.reason='No implemented route for the requested case in this candidate' }
             }
             if ($current.Contains('result') -and $current.state -cne 'blocked') {
-                if ($revised -and $item.requires.acceptance_group) {
+                if ($item.requires.acceptance_group) {
                     Save-Json $current (Join-Path $caseDir 'receipt.json')
                     $current.acceptance_evidence=Invoke-Recorded 'acceptance-evidence' $python @($policy,'case','--folder',$caseDir) -Json
                 }
@@ -405,11 +391,11 @@ foreach ($item in $cases) {
         }
     } catch {
         $current.state='failed';$current.verdict='failed';$current.reason=$_.Exception.Message
-        if ($revised -and $item.id -ceq 'PLAT-P0-IDENTITY') { $current.state='blocked' }
+        if ($item.id -ceq 'PLAT-P0-IDENTITY') { $current.state='blocked' }
     }
     if ($current.state -cin @('blocked','not_run')) { $current.verdict='inconclusive' }
-    if ($revised -and $item.id -ceq 'PLAT-P0-IDENTITY' -and $current.verdict -ceq 'inconclusive') {
-        $current.result=@{comparison='INCONCLUSIVE';full_witness_equality=$null;run_id=$record.run_id;reason=$current.reason}
+    if ($item.id -ceq 'PLAT-P0-IDENTITY' -and $current.verdict -ceq 'inconclusive') {
+        $current.result=@{verdict='inconclusive';comparison='INCONCLUSIVE';full_witness_equality=$null;run_id=$record.run_id;reason=$current.reason}
     }
     Save-Json $current (Join-Path $caseDir 'receipt.json')
     $receipt.cases+=@($current)
