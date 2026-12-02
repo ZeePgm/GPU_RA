@@ -1,6 +1,18 @@
 {
   "schema": 1,
   "experiment_id": "platform-vllm-001",
-  "parameters": {},
-  "acceptance": {}
+  "framework": "vllm",
+  "capability": "vllm.embedding_f16_i64_serial_tile.v1",
+  "review_baseline": "1893f524117f30946624160ddb691db5f0d6fe61",
+  "bootstrap": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "parameters": {
+    "endpoint": "biglittle2", "architecture": "sm89", "vllm_version": "0.11.2",
+    "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "revision": "fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+    "selected": "model.embed_tokens.weight", "tf32": "0", "dtype": "float16",
+    "attention_backend": "FLASH_ATTN", "kv_dtype": "float16",
+    "prompt_token_ids": [100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],
+    "generated_tokens": 2, "tp": 1, "pp": 1, "max_num_seqs": 1, "hold_ns": [0,20000000]
+  },
+  "acceptance": {"revision": "vllm-r1", "catalog": "tests/vllm/cases-r1.json", "plan": "docs/vllm/implementation-r1.md"}
 }
