@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "acceptance-offline-002",
+  "version": "platform",
+  "code_commit": "256df79655e5a5b732eab45961f9f91523cafcaa",
+  "code_tree": "d31363fd997e69ab3034a9f124ad88f12d3adf35",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "All 46 checks across C01-C11 passed by rereading original CPU/GPU receipts, native stock/controlled tensor bytes, sampled activity intervals and target dependencies. C12 is finalized after committing reports.",
+  "manifest": "evidence/platform-vllm-001/acceptance-offline-002/manifest.json",
+  "manifest_sha256": "5ac419cead3e118944796d84272dac365c22226c0adcbd3b8124786e3c371c53",
+  "created_utc": "2026-12-02T14:39:19.406846+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

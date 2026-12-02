@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "ready-sm89-001",
+  "version": "platform",
+  "code_commit": "fd00adab8da451462aaee5329117a41633e6e2ae",
+  "code_tree": "485f55a53e3f8a5ebcb3dce55ba8a94e3a73b97c",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Validated the measured native identity and froze the READY plan with 2120 ordered boundaries.",
+  "manifest": "evidence/platform-vllm-001/ready-sm89-001/manifest.json",
+  "manifest_sha256": "0539b3b93978e6a0af15e57027a32ad2146416f9717ec7b2bb29b91f9dd8f51e",
+  "created_utc": "2026-12-02T14:39:20.037673+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

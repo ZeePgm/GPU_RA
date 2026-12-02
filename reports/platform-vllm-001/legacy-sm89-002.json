@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "legacy-sm89-002",
+  "version": "platform",
+  "code_commit": "5317c71b3a1dfea3295531864a53fe8557b66f56",
+  "code_tree": "191b6777300cb7a0a2ef6146e6bc7cfb7c047709",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "Relinked legacy tile positive, hold and device refusal and original-environment F1 B8 succeeded. The trailing CPU test wrongly required target_valid for a historical live-media diagnostic trace. These component receipts are preserved.",
+  "manifest": "evidence/platform-vllm-001/legacy-sm89-002/manifest.json",
+  "manifest_sha256": "be53532bc43dbc396380f7d8efa4dbde5daa4401361092d608ea1172d7c85e84",
+  "created_utc": "2026-12-02T14:39:19.814270+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

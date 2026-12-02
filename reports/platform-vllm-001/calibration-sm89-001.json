@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "calibration-sm89-001",
+  "version": "platform",
+  "code_commit": "fd00adab8da451462aaee5329117a41633e6e2ae",
+  "code_tree": "485f55a53e3f8a5ebcb3dce55ba8a94e3a73b97c",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "One uninstrumented warmup and three CUPTI requests yielded a model-specific frozen profile with 2120 rows.",
+  "manifest": "evidence/platform-vllm-001/calibration-sm89-001/manifest.json",
+  "manifest_sha256": "a6fc521badbf59e1ff4f3e0c12c26783a62c1e39f70760b0d66ae38a637ed426",
+  "created_utc": "2026-12-02T14:39:19.562894+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

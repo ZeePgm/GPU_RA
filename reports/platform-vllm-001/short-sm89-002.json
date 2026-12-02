@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "short-sm89-002",
+  "version": "platform",
+  "code_commit": "05629f8957a7901deb8c15937365fa8a203bdec8",
+  "code_tree": "b82e48df326dd44bf150f9485ad88aed51f658ca",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Two-row FP16 GPU fixture, independent gather oracle, cold/reuse counts and first-tile pre-load refusal.",
+  "manifest": "evidence/platform-vllm-001/short-sm89-002/manifest.json",
+  "manifest_sha256": "898da676637dd5f893185c797ecd964099305411d1f6dd2937dc5a3b07ab51a9",
+  "created_utc": "2026-12-02T14:39:20.247534+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

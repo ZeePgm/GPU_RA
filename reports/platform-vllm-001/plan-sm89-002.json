@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "plan-sm89-002",
+  "version": "platform",
+  "code_commit": "05629f8957a7901deb8c15937365fa8a203bdec8",
+  "code_tree": "b82e48df326dd44bf150f9485ad88aed51f658ca",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Bound the selected runtime storage, measured native path, scheduler tokens, two consumers and cost boundaries before calibration.",
+  "manifest": "evidence/platform-vllm-001/plan-sm89-002/manifest.json",
+  "manifest_sha256": "842ed69ed8bf76656cf6905a1a3f963ab383913a27920ff18c32b2c3cc738fb7",
+  "created_utc": "2026-12-02T14:39:19.993316+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

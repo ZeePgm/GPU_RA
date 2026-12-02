@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "legacy-offline-001",
+  "version": "platform",
+  "code_commit": "874fb6d9f2c6b7fa00a0ca79f304325d8b711f6a",
+  "code_tree": "06fa5e63f32a6795e62f3b902e3606f803cd6113",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Verified the relinked legacy GPU and F1 outputs from legacy-sm89-002 and reproduced the original REGION and live PTX replay receipts with their respective clock semantics. CPU only.",
+  "manifest": "evidence/platform-vllm-001/legacy-offline-001/manifest.json",
+  "manifest_sha256": "2b6d12a11e920d900ffe234f27dee717c148f1fa53e2cf8c6ab73c03a2ebca52",
+  "created_utc": "2026-12-02T14:39:19.716896+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "stock-sm89-002",
+  "version": "platform",
+  "code_commit": "05629f8957a7901deb8c15937365fa8a203bdec8",
+  "code_tree": "b82e48df326dd44bf150f9485ad88aed51f658ca",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Stock TinyLlama LLM.generate ran both phases and saved full embedding, logits, KV, real CUDA consumer and tokens.",
+  "manifest": "evidence/platform-vllm-001/stock-sm89-002/manifest.json",
+  "manifest_sha256": "db60d20f92a7148de5a94b4f15ae174fb82af5b0fcc5e560c3aec8d0897c4ff0",
+  "created_utc": "2026-12-02T14:39:20.346685+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

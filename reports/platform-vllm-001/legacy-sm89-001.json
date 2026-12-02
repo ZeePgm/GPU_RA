@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "legacy-sm89-001",
+  "version": "platform",
+  "code_commit": "bcd6d870ac4861a1cef15b9719a1e21a13361e45",
+  "code_tree": "92aeac1b9ccac4dda2877b853c434a4eb4ffb83c",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "The legacy smoke front end could not compile without the two published ELF SONAME defines. No model or fixture was launched.",
+  "manifest": "evidence/platform-vllm-001/legacy-sm89-001/manifest.json",
+  "manifest_sha256": "30de6c31285805da8a663142d672f885e9bb479158725b38987e4eb84d4a26a0",
+  "created_utc": "2026-12-02T14:39:19.766081+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

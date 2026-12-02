@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-vllm-001",
+  "run_id": "legacy-sm89-001",
+  "version": "platform",
+  "code_commit": "bcd6d870ac4861a1cef15b9719a1e21a13361e45",
+  "code_tree": "92aeac1b9ccac4dda2877b853c434a4eb4ffb83c",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-vllm-001/legacy-sm89-001"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 981,
+      "sha256": "c9cef2f80f30f9448b8a3530d4660c91ea1573a5d13595ba31e16b43554644e1"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 456,
+      "sha256": "2b54cd984e5574d9e2af70a7b34486433091410e60e7b6c9912d8349d1a05532"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 812,
+      "sha256": "f47b380ed0de745d52ee50fa586a611dfded7aa195bb0560dc1537c2b1b29708"
+    },
+    {
+      "path": "job.json",
+      "bytes": 143,
+      "sha256": "de9813799c736abe196cfa0a90a0175b43839ca46f7353bcd5abec83a2d3db22"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "8a26a57ca35e41916e4eab481a73e157857ddfb1d681e705ecd13764b85b97aa"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 3873,
+      "sha256": "da551af61259eb682073cf599b75a6e257ed7c2011089e2b17548d704bad9c12"
+    },
+    {
+      "path": "run-job-linux",
+      "bytes": 16984,
+      "sha256": "34d8c4fc20f19b53c57fea21e9958efe1c7cfe4cfff910f0f3ab79009ab9ddff"
+    },
+    {
+      "path": "run.json",
+      "bytes": 5437,
+      "sha256": "1d4f46f5cdef163ed7e304fd34f9f4c3239cfa72565412b577c0f6c143c469eb"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 3560,
+      "sha256": "7d9c979c384f31e3ba1be9592baa340c27c90e18155662caf2ed14736925a492"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "file_count": 10,
+  "total_bytes": 32349,
+  "input_objects": [
+    {
+      "storage_path": "inputs/dd29f61265ebe7f533e3f5fe770961ccf747eeb394c96d5d8f78610ac72a8345",
+      "bytes": 20226,
+      "sha256": "dd29f61265ebe7f533e3f5fe770961ccf747eeb394c96d5d8f78610ac72a8345"
+    },
+    {
+      "storage_path": "inputs/714d02ea3bf0bd9db19baaa7316110c071cb9faa6b9ae86c22641644901d0a87",
+      "bytes": 31305,
+      "sha256": "714d02ea3bf0bd9db19baaa7316110c071cb9faa6b9ae86c22641644901d0a87"
+    },
+    {
+      "storage_path": "inputs/21a686dc348a4d3f8243894d34b1ee84e3f2f8f996a77c7da714b25ea31b2f72",
+      "bytes": 52717,
+      "sha256": "21a686dc348a4d3f8243894d34b1ee84e3f2f8f996a77c7da714b25ea31b2f72"
+    }
+  ]
+}

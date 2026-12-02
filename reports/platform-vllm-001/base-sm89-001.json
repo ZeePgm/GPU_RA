@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "base-sm89-001",
+  "version": "platform",
+  "code_commit": "fd00adab8da451462aaee5329117a41633e6e2ae",
+  "code_tree": "485f55a53e3f8a5ebcb3dce55ba8a94e3a73b97c",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "First formal PTX request was stopped before tile launch by the strict common canonical field check. Original evidence retained.",
+  "manifest": "evidence/platform-vllm-001/base-sm89-001/manifest.json",
+  "manifest_sha256": "0ef81370a011801efb328adc57b6da828756a32a7866be8a5022c8d5c1c84322",
+  "created_utc": "2026-12-02T14:39:19.455094+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

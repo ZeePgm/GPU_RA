@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "native-sm89-001",
+  "version": "platform",
+  "code_commit": "fd00adab8da451462aaee5329117a41633e6e2ae",
+  "code_tree": "485f55a53e3f8a5ebcb3dce55ba8a94e3a73b97c",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Matched native CUDA tiled module supplied both real TinyLlama embedding outputs; full stage witnesses saved.",
+  "manifest": "evidence/platform-vllm-001/native-sm89-001/manifest.json",
+  "manifest_sha256": "30678f97ef116718176d23ab3d3181608cfa50001772537484641d8c58cd82a7",
+  "created_utc": "2026-12-02T14:39:19.859134+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

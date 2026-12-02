@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "base-sm89-002",
+  "version": "platform",
+  "code_commit": "05629f8957a7901deb8c15937365fa8a203bdec8",
+  "code_tree": "b82e48df326dd44bf150f9485ad88aed51f658ca",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Actual PTX record completed 2112 tiles and 67584 selected F16 reads. Frozen compute 8574711000 ps and exposed wait 3692774 ps.",
+  "manifest": "evidence/platform-vllm-001/base-sm89-002/manifest.json",
+  "manifest_sha256": "b99c22f779f1d1393a95a976f59bd2ccb2e7dc2954d63ce70ecc5f69b1da0b91",
+  "created_utc": "2026-12-02T14:39:19.510889+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

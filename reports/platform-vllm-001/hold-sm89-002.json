@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "hold-sm89-002",
+  "version": "platform",
+  "code_commit": "05629f8957a7901deb8c15937365fa8a203bdec8",
+  "code_tree": "b82e48df326dd44bf150f9485ad88aed51f658ca",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Seventeen 20-ms held publications each observed CUDA NotReady. The target, hashes and all numerical witnesses matched base.",
+  "manifest": "evidence/platform-vllm-001/hold-sm89-002/manifest.json",
+  "manifest_sha256": "6ff218bed6d72d03bcd48c06ab72c6858f1cecbb59ababe6339649493e9e54c9",
+  "created_utc": "2026-12-02T14:39:19.671001+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

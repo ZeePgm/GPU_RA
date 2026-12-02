@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-001",
+  "run_id": "acceptance-offline-001",
+  "version": "platform",
+  "code_commit": "f95c6af81e6a5aaca7420bc95d0ee48cc0ddbc64",
+  "code_tree": "f5d2058ea0e46d2762638fd3a7c34238ddee530d",
+  "base_commit": "372ccbe5ce3b232faa715169b58cb393e50c4bb2",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "45 of 46 scientific subchecks passed. C05 assumed the same stock kernel at both shapes; Decode actually used indexSelectSmallIndex. The original two dispatch and GPU receipts are preserved.",
+  "manifest": "evidence/platform-vllm-001/acceptance-offline-001/manifest.json",
+  "manifest_sha256": "7a54888df873241713b7cb8c9b62e3db250166d206ae04b5efb8eea936848cbc",
+  "created_utc": "2026-12-02T14:39:19.356059+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
