@@ -7,7 +7,7 @@
 ## 实验工作规范
 
 - 按 [实验入口说明](reproduction/EXPERIMENTS.md) 使用 `python reproduction/experiment.py new/start/finish/verify`。实验 ID 唯一，运行 ID 不复用；实验分支为 `codex/exp-ID`，默认独立工作树为 `GPU_RA/experiments/ID`。
-- 指定版本基线：v1=`main`，v2=`codex/v2-readonly`，v3=`codex/v3-joint`。V3 的真实实现是 `joint/source`；不要修改继承的第一版根目录 `src` 来替代第三版实现。
+- 实验按所属版本派生并回流。v1 对应 `main`，v2 对应 `codex/v2-readonly`，v3 对应 `codex/v3-joint`，platform 对应 `feat/Platform`。V3 的真实实现位于 `joint/source`。
 - 先把源码、脚本、配置及 `experiments/ID/{experiment.json,config.json}` 提交为 A，保持工作树干净后再 `start`。外部运行根为 `GPU_RA-local-data/runs/ID/RUN`，保存 `run.json`、配置快照、生成脚本和日志；数据根目录是其同级 `bundles`，本机配置保持 Git 忽略。
 - `start --id ID --run RUN [--input FILE ...] -- 实际命令` 只冻结代码提交、输入和参数，生成运行根下的 `launch.ps1` 后退出。随后直接用 PowerShell 7 执行 `pwsh -NoProfile -File <launch.ps1路径>`；启动脚本统一生成，不手工另写。模型前进行预检、模型后进行身份收尾，模型计时期间不驻留额外 Python 控制包装器，保持原科学资源守卫不变。
 - `start` 支持整参数占位符 `{run_dir}`（尚不存在的外部 `data/`）、`{resource_root}`（完整扫描根）、`{config}`（已提交配置），记录模板和实际 argv。直接登记原科学 runner，例如 `-- python path/to/actual_runner.py --output "{run_dir}" --resource-root "{resource_root}"`，按其实际参数填写；不要再用一个长期驻留的 Python 脚本调用原 Python runner。

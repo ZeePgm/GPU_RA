@@ -9,6 +9,7 @@
 | v1 | `main` | 第一版根目录源码 |
 | v2 | `codex/v2-readonly` | 第二版源码及 `reproduction/` 的只读权重入口 |
 | v3 | `codex/v3-joint` | `joint/source`；构建/运行入口在 `joint/reproduction/` |
+| platform | `feat/Platform` | 平台公共核心、设备路径与推理框架适配器 |
 
 第三版继承的第一版根目录 `src` 不代表第三版实现。实验 ID 不能重复，运行 ID 不复用；每个实验在 `codex/exp-ID` 分支、独立工作树中进行，当前三工作树布局下默认位置为 `GPU_RA/experiments/ID`。
 
@@ -109,7 +110,7 @@ B 引用真实执行代码的 A；不要把报告中尚不存在的自身提交�
 
 `verify` 检查代码、配置、输入、运行凭据、报告与原始清单是否可追溯且一致。哈希相同只证明文件身份，不能代替数值、资源、计时或统计判据。入口不自动批准科学验收，也不修改原定阈值；判据变化须形成新的实验配置和运行。
 
-验证通过后，用 Git merge 或 PR 合回实验所属版本：v1 回 `main`，v2 回 `codex/v2-readonly`，v3 回 `codex/v3-joint`。第二、三版实验不合入 `main`。合并报告与清单时，原始数据仍留在本地外部目录。
+验证通过后，用 Git merge 或 PR 合回表中所列的所属版本基线。平台实验合回 `feat/Platform`。合并报告与清单时，原始数据留在本地外部目录。
 
 当前三工作树布局的默认实验父目录为 `GPU_RA/experiments`；普通独立 clone 的默认父目录为其同级 `<clone-name>-experiments`，以 `new` 输出的实际路径为准，也可用 `--worktree-root` 覆盖。取消正在执行的生成启动脚本时，用 PowerShell 在该外部运行根创建 `cancel.request`，无需额外 Python 进程；Job 整树结束后登记为 `interrupted`。硬杀控制器或无法证明排空的运行保持 `incomplete`，不能 `finish --verdict passed`，也不能复用 RUN。
 

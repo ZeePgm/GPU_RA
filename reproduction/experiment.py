@@ -14,7 +14,12 @@ import uuid
 
 from data_paths import _configured_root, repository_root
 
-VERSIONS = {'v1': 'main', 'v2': 'codex/v2-readonly', 'v3': 'codex/v3-joint'}
+VERSIONS = {
+    'v1': 'main',
+    'v2': 'codex/v2-readonly',
+    'v3': 'codex/v3-joint',
+    'platform': 'feat/Platform',
+}
 TERMINAL = {'completed', 'failed', 'interrupted', 'launch_failed', 'identity_drift'}
 ENV_KEYS = ('PATH', 'CUDA_PATH', 'CUDA_VISIBLE_DEVICES', 'CUDA_DEVICE_ORDER', 'CUDA_MODULE_LOADING',
             'OMP_NUM_THREADS', 'OMP_WAIT_POLICY', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS',
