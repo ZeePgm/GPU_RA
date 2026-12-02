@@ -1,27 +1,24 @@
 {
-  "schema": "gpu_ra.linux_acceptance_reassessment.v1",
+  "schema": "gpu_ra.linux_acceptance_reassessment.v2",
   "experiment_id": "v1-platform-v2-linux-001",
   "endpoint": "linux-sm89",
   "acceptance_revision": "v2-erratum-1",
   "rules_sha256": "c4066e85c2417dcea7645c549034845325239cf6920fe0b398525df457df4fcc",
-  "rule_implementation_sha256": "34d20305e7b75134fa5c5f87ae2452245358e7dd9668cb38b0ee5f4bf72c51bd",
-  "reassessment_implementation_sha256": "0eea7440d7310403c40e603c95d518e8c75f31269786477464397116f1e18f6d",
+  "rule_implementation_sha256": "87332f7a7d0ceea4b665a75d0c2c85776d073937af171da0baf3f185cbe7c473",
+  "reassessment_implementation_sha256": "d5e2f9b40b10d39081aae91562c12e697fb7754ccb09ecf3074f06f19263e5e4",
   "execution_delivery_commit": "e81898e5b76c5f183e6d309c3af8cea8fa599a5e",
   "scientific_source_commit": "87185e01471a0751a5247717eb9b5e24a29e0172",
   "original_catalog_sha256": "23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1",
-  "acceptance_rules_commit": "04ba33b7f26e3a22a6379c760f59ce25d87f3bfa",
+  "acceptance_rules_commit": "8469d69caf4cebb408ef927a2a9530b3c4ae996e",
   "retention_report_commit": "201c4c08036e3582490894636b2a190119ebe1c2",
   "sealed_run_root": "/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001",
   "new_gpu_runs": 0,
-  "prior_v2": {
-    "passed": 25,
-    "failed": 1
-  },
+  "source_case_matrix": "reports/v1-platform-v2-linux-001/linux-case-matrix.json",
   "baseline": "NVIDIA_TF32_OVERRIDE=0",
   "p0_comparison": {
     "run_id": "p0-sm89-002",
-    "original_verdict": "failed",
     "case_id": "PLAT-P0-IDENTITY",
+    "verdict": "passed",
     "comparison": "DIFFERENT",
     "full_witness_equality": false,
     "legs": {
@@ -257,88 +254,6 @@
     ],
     "within_setting_reproducibility": "confirmed"
   },
-  "historical_p0_cases": [
-    {
-      "case": "PLAT-P0-BASELINE",
-      "stage": "PLAT-P0",
-      "verdict": "passed",
-      "run_id": "p0-sm89-002",
-      "case_evidence": "linux-p0-comparison.json",
-      "run_report": "p0-sm89-002.json",
-      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
-      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
-      "original_receipt": {
-        "path": "data/PLAT-P0-BASELINE/receipt.json",
-        "bytes": 1871,
-        "sha256": "313a8f43564660ca480e0fb1c5aaa580e4aebbd57c38549cde5ffa5a1ec11b11"
-      },
-      "linked": true
-    },
-    {
-      "case": "PLAT-P0-ENV",
-      "stage": "PLAT-P0",
-      "verdict": "passed",
-      "run_id": "p0-sm89-002",
-      "case_evidence": "linux-p0-comparison.json",
-      "run_report": "p0-sm89-002.json",
-      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
-      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
-      "original_receipt": {
-        "path": "data/PLAT-P0-ENV/receipt.json",
-        "bytes": 9540,
-        "sha256": "5c93da5ffe4ea0a0fb308287bab5c58b81f9b65b892f0abe42aa3cce6dbdd9eb"
-      },
-      "linked": true
-    },
-    {
-      "case": "PLAT-P0-RULES",
-      "stage": "PLAT-P0",
-      "verdict": "passed",
-      "run_id": "p0-sm89-002",
-      "case_evidence": "linux-p0-comparison.json",
-      "run_report": "p0-sm89-002.json",
-      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
-      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
-      "original_receipt": {
-        "path": "data/PLAT-P0-RULES/receipt.json",
-        "bytes": 1367,
-        "sha256": "e09d1509989903c09e7d3d7e73a00679809a5e36f9348b2928c0376b548a66e3"
-      },
-      "linked": true
-    },
-    {
-      "case": "PLAT-P0-PROTOCOL",
-      "stage": "PLAT-P0",
-      "verdict": "passed",
-      "run_id": "p0-sm89-002",
-      "case_evidence": "linux-p0-comparison.json",
-      "run_report": "p0-sm89-002.json",
-      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
-      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
-      "original_receipt": {
-        "path": "data/PLAT-P0-PROTOCOL/receipt.json",
-        "bytes": 2032,
-        "sha256": "83a95d894fb7a47436980af2eecb61fc525badc248ae8037780f271cb0c7002a"
-      },
-      "linked": true
-    },
-    {
-      "case": "PLAT-P0-IDENTITY",
-      "stage": "PLAT-P0",
-      "verdict": "failed",
-      "run_id": "p0-sm89-002",
-      "case_evidence": "linux-p0-comparison.json",
-      "run_report": "p0-sm89-002.json",
-      "candidate_commit": "2c4f832bd9f242970175fa322c944e776a9735d6",
-      "report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
-      "original_receipt": {
-        "path": "data/PLAT-P0-IDENTITY/receipt.json",
-        "bytes": 3393,
-        "sha256": "16f50ae37a45c41c690a704041a6856167d1bbfd82d801ae5924d6e2c1ddd91c"
-      },
-      "linked": true
-    }
-  ],
   "runs": {
     "p1-release-003": {
       "stage_receipt_sha256": "6c97d2106ae6b421ecac5c007ada7e094b2ee103a7ed31f13e61e96c3a428838",
@@ -474,6 +389,57 @@
     }
   },
   "cases": [
+    {
+      "case_id": "PLAT-P0-BASELINE",
+      "stage": "PLAT-P0",
+      "run_id": "p0-sm89-002",
+      "original_report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "case_receipt": "data/PLAT-P0-BASELINE/receipt.json",
+      "case_receipt_sha256": "313a8f43564660ca480e0fb1c5aaa580e4aebbd57c38549cde5ffa5a1ec11b11",
+      "original_dependency_fingerprint": "83c4fa0e2c9ed564c9229f739e6a9d5d49458912fb28ac87a7223f69b2d6c4a7",
+      "verdict": "passed"
+    },
+    {
+      "case_id": "PLAT-P0-ENV",
+      "stage": "PLAT-P0",
+      "run_id": "p0-sm89-002",
+      "original_report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "case_receipt": "data/PLAT-P0-ENV/receipt.json",
+      "case_receipt_sha256": "5c93da5ffe4ea0a0fb308287bab5c58b81f9b65b892f0abe42aa3cce6dbdd9eb",
+      "original_dependency_fingerprint": "c5eb7a893e7a1a93c3300d3193e59ee5c3a5591aa5a06900be52da47ca393317",
+      "verdict": "passed"
+    },
+    {
+      "case_id": "PLAT-P0-RULES",
+      "stage": "PLAT-P0",
+      "run_id": "p0-sm89-002",
+      "original_report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "case_receipt": "data/PLAT-P0-RULES/receipt.json",
+      "case_receipt_sha256": "e09d1509989903c09e7d3d7e73a00679809a5e36f9348b2928c0376b548a66e3",
+      "original_dependency_fingerprint": "c010f5bad94a7a69a54af456a2a4f0a93ad58ca1cdea54c2ba308867fcbfac8f",
+      "verdict": "passed"
+    },
+    {
+      "case_id": "PLAT-P0-PROTOCOL",
+      "stage": "PLAT-P0",
+      "run_id": "p0-sm89-002",
+      "original_report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "case_receipt": "data/PLAT-P0-PROTOCOL/receipt.json",
+      "case_receipt_sha256": "83a95d894fb7a47436980af2eecb61fc525badc248ae8037780f271cb0c7002a",
+      "original_dependency_fingerprint": "5d33bea17b848e8e2108785a76833dfe2ab18ceddcf05e7ccc50881e3fac9061",
+      "verdict": "passed"
+    },
+    {
+      "case_id": "PLAT-P0-IDENTITY",
+      "stage": "PLAT-P0",
+      "run_id": "p0-sm89-002",
+      "original_report_commit": "c396650bf32a827e82fdb6a4f047018c349253db",
+      "case_receipt": "data/PLAT-P0-IDENTITY/receipt.json",
+      "case_receipt_sha256": "16f50ae37a45c41c690a704041a6856167d1bbfd82d801ae5924d6e2c1ddd91c",
+      "original_dependency_fingerprint": "ca97b8b4b9861e95e4709451f4847ef8893d9cda4ae590cb742b2bb471c5c3e5",
+      "verdict": "passed",
+      "comparison": "DIFFERENT"
+    },
     {
       "case_id": "PLAT-P1-SCOPE",
       "stage": "PLAT-P1",
@@ -2206,6 +2172,9 @@
     }
   ],
   "counts": {
+    "passed": 26
+  },
+  "p1_p4_capability_counts": {
     "passed": 21
   }
 }

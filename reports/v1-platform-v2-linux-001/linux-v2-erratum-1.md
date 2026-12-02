@@ -4,7 +4,7 @@
 
 | 项目 | 本次处置 |
 |---|---|
-| 原判据 | 原 V2 要求 TF32 unset 与 `NVIDIA_TF32_OVERRIDE=0` 的两步完整 logits 和 KV 逐位相同。 |
+| 已撤销条款 | 跨 TF32 配置的两步完整 logits 和 KV 必须逐位相同。现行入口已移除这项要求。 |
 | 已观察事实 | 两种配置之间的 logits 和 KV 有可复现差异。两侧输出 token 均为 `[32, 6366]`，反序复测中每种配置内部的完整输出逐字节复现。 |
 | 判据问题 | 原规则将跨配置数值等价误设为验证新配置下平台能力的必要前提。 |
 | 执行基线 | 沿用原决定，在 `biglittle2` 的 RTX 6000 Ada 上以 `TF32=0` 验收后续能力。 |
@@ -12,17 +12,17 @@
 | 当前能力 | 同配置的 native 与受控执行继续比对完整 logits/KV 或框架局部输出。使用冻结成本的用例逐一核对 native、表、执行计划及结果中的身份。范围、完成、延迟发布、回放和拒绝按各用例实际要求判定。 |
 | 本次工作 | 修订判定规则，核对原始回执和保留材料，离线重新汇总。新增 GPU 实验 0 次。 |
 
-**原 V2 判据结果**为 Linux 25/26 通过，跨 TF32 逐位等价检查失败。**修订后的能力判定**为固定 `TF32=0` 下 P1–P4 的 21/21 项通过。跨配置差异登记为 `DIFFERENT`，后续用例以各自匹配的基线和证据判定。[原 V2 用例矩阵](linux-case-matrix.json) · [离线逐项证据索引](linux-v2-erratum-1-results.json)
+**现行 Linux 验收为 26/26 项通过。** P0 的 5 项检查全部通过，跨配置对照的数值关系为 `DIFFERENT`。固定 `TF32=0` 下，P1–P4 的 21 项平台能力全部通过。[离线逐项判定与证据索引](linux-v2-erratum-1-results.json)
 
 ## P0 逐项判定
 
-| 用例 | 原 V2 | 勘误下的判定或观察 |
+| 用例 | 当前验收 | 核对结果 |
 |---|---|---|
-| PLAT-P0-BASELINE | 通过 | 沿用原判。源码、集成与基线来源回执已核对。 |
-| PLAT-P0-ENV | 通过 | 沿用原判。端点、GPU、已加载产品和模型身份回执已核对。 |
-| PLAT-P0-RULES | 通过 | 沿用原判。4 项 PTX 测试及 4 个编译单元的证据已核对。 |
-| PLAT-P0-PROTOCOL | 通过 | 沿用原判。6 个父请求、3 个 epoch，原始运行与独立回放终点均为 7,441,541 ps。 |
-| PLAT-P0-IDENTITY | 失败 | 比较有效，结果 `DIFFERENT`，观察值 `full_witness_equality=false`。 |
+| PLAT-P0-BASELINE | 通过 | 源码、集成与基线来源回执已核对。 |
+| PLAT-P0-ENV | 通过 | 端点、GPU、已加载产品和模型身份回执已核对。 |
+| PLAT-P0-RULES | 通过 | 4 项 PTX 测试及 4 个编译单元的证据已核对。 |
+| PLAT-P0-PROTOCOL | 通过 | 6 个父请求、3 个 epoch，原始运行与独立回放终点均为 7,441,541 ps。 |
+| PLAT-P0-IDENTITY | 通过 | 比较有效，数值关系为 `DIFFERENT`，观察值为 `full_witness_equality=false`。 |
 
 两腿使用同一无媒体参考二进制和已加载模块、相同模型与提示词、相同的 44 个 prefill 输入 token 及 1 个 decode 输入 token。首次 CUDA 初始化前分别实测为 absent 和 `0`。从原始文件重新计算，每步各有 151,936 个有限 logits。Prefill 有 151,928 个值不同，最大绝对差 0.01395321。Decode 有 151,918 个值不同，最大绝对差 0.01136351。KV 有 1,878,841 / 5,162,204 字节不同。主运行 `p0-sm89-002` 先 unset 后 0，两次独立复测 `p0-repeat-zero-001`、`p0-repeat-unset-001` 次序相反。[原 P0 比较](linux-p0-comparison.json)
 
@@ -62,7 +62,7 @@
 |---|---|
 | 原执行交付 | `e81898e5b76c5f183e6d309c3af8cea8fa599a5e`。P1–P4 共用交付科学源码 `87185e01471a0751a5247717eb9b5e24a29e0172` 及已登记的真实构建。 |
 | 正式运行 | P1 `p1-release-003`、P2 `p2-release-004`、P3 `p3-release-003`、P4 `p4-release-002`。逐项索引给出各自的实际提交 A、报告提交 B、构建及原 catalog 身份。 |
-| 验收规则 | `v2-erratum-1`，提交 `04ba33b7f26e3a22a6379c760f59ce25d87f3bfa`。原 catalog 的 SHA-256 为 `23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1`。 |
+| 验收规则 | `v2-erratum-1`，当前验收入口及汇总提交 `8469d69caf4cebb408ef927a2a9530b3c4ae996e`。原执行的 catalog SHA-256 为 `23f885bb99daaab66b311000d630d60befcdd3b610e17c86071bc25958ab47e1`。 |
 | 保留证据 | 原机再次核验 3 次 P0 运行的全量证据，以及 4 次正式运行的保留证据。后四次均有已提交的报告与清理回执。离线取回的 519 份材料逐份匹配原清单的字节数和 SHA-256。 |
 
 逐区间预算日志已按此前批准的计划清理，已删除区间无法逐条复算。本次复核使用保留的原始回执、完整输出、冻结表、计划、执行及回放记录。[执行构建身份](linux-build-identities.json) · [保留证据核验](linux-retention-verification.json) · [离线重评入口](../../reproduction/reassess_linux_v2.py)

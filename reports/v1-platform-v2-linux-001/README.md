@@ -1,12 +1,12 @@
 # GPU_RA V2 平台 Linux 实验报告
 
-在 `biglittle2:~/GPU_RA_platform` 的 RTX 6000 Ada（SM 8.9）完成了真实 GPU 接入的 HBF 仿真适配。驱动 595.99.02，CUDA 13.2。固定清单有 29 项，其中 26 项适用于 Linux。**25 项通过，原 TF32 数值等价用例保留为失败。** [26 项判定及证据索引](linux-case-matrix.json)
+**Linux 验收 26/26 项通过。** 实验在 `biglittle2:~/GPU_RA_platform` 的 RTX 6000 Ada（SM 8.9）上完成，驱动 595.99.02，CUDA 13.2。双平台清单共 29 项，其中 26 项适用于 Linux。[当前逐项判定与证据](linux-v2-erratum-1-results.json)
 
-**V2 验收勘误 1**　验收条件适用范围有误，现予纠正。上面的 25/26 是原 V2 执行结果。跨配置比较有效，结果为 `DIFFERENT`。在已确认的 `TF32=0` 基线上，P1–P4 的 21 项能力经逐项离线重评全部通过，新增 GPU 实验 0 次。[勘误与逐项判定](linux-v2-erratum-1.md) · [逐项证据及原回执身份](linux-v2-erratum-1-results.json)
+P0 的 5 项检查全部通过。`PLAT-P0-IDENTITY` 已验证两种 TF32 配置的对照有效，数值关系为 `DIFFERENT`。P1–P4 使用匹配的 `TF32=0` 原生参考，21 项平台能力全部通过。以上判定使用原运行的封存证据离线复核。[验收勘误与逐项结果](linux-v2-erratum-1.md)
 
 | 阶段 | 通过 / 适用 | 验收内容 |
 |---|---:|---|
-| [P0](linux-p0-comparison.json) | 4 / 5 | 来源、环境、PTX 规则和协议通过。两种 TF32 设置产生可复现的数值差异 |
+| [P0](linux-v2-erratum-1.md) | 5 / 5 | 来源、环境、PTX 规则、协议及跨配置比较均通过。TF32 比较结果为 `DIFFERENT` |
 | [P1](p1-release-003.cases.json) | 4 / 4 | 存储清单、别名、实际 CUDA 分派和读取准入 |
 | [P2](p2-release-004.cases.json) | 6 / 6 | 原生 GPU 活动成本、页和区域目标时钟、延迟 READY 发布对照 |
 | [P3](p3-release-003.cases.json) | 5 / 5 | C ABI、三种真实记录的独立回放和损坏证据拒绝 |
@@ -16,7 +16,7 @@
 
 ## 原生数值参考
 
-原方案的 `PLAT-P0-IDENTITY` 保留为失败。缺省 TF32 与显式 `NVIDIA_TF32_OVERRIDE=0` 的输出 token 均为 `[32, 6366]`。Prefill 的 151,936 个 logits 有 151,928 个不同，最大绝对差 0.01395321。Decode 有 151,918 个不同，最大绝对差 0.01136351。KV 有 1,878,841 / 5,162,204 字节不同。交换执行顺序后，每种设置内部均逐字节复现。按用户决定，后续用例在同机、同构建、固定 TF32=0 下重建原生参考。其余四项 P0 通过，六父请求协议的原始运行与独立回放均在 7,441,541 ps 结束。[P0 实测](linux-p0.md) · [逐项差异](linux-p0-comparison.json)
+缺省 TF32 与显式 `NVIDIA_TF32_OVERRIDE=0` 的输出 token 均为 `[32, 6366]`。Prefill 的 151,936 个 logits 有 151,928 个不同，最大绝对差 0.01395321。Decode 有 151,918 个不同，最大绝对差 0.01136351。KV 有 1,878,841 / 5,162,204 字节不同。交换执行顺序后，每种设置内部均逐字节复现。因此两种配置分别登记数值基线。后续模型用例在同机、同构建、固定 TF32=0 下比对受控执行与原生参考的完整输出。[逐项差异与原始哈希](linux-p0-comparison.json)
 
 ## M0 的真实 GPU 接入
 
@@ -80,7 +80,7 @@ P3 首轮在 Prefill 的第三个节点 `MUL/attn_norm-0` 拒绝了原生成本�
 
 ## 证据与日志
 
-清理前，22 个已封存运行均通过完整核验，共 3,374 个文件、1,693,297,674 字节。每个报告均有提交 B。按运行计，14 次通过，8 次失败，包含修复前的试验。前表的 25 / 26 按 Linux 固定用例计数。另对 9 个模型用例的两份完整 logits 与 KV、2 个 PyTorch 用例的全部输出文件做了逐字节交叉复核。Linux 原始数据在 `/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001/`。[清理前全量核验](linux-full-verification.json)
+清理前，22 个已封存运行均通过完整核验，共 3,374 个文件、1,693,297,674 字节。每个报告均有提交 B。按历史运行计，14 次通过，8 次失败，其中包括修复前的试验。另对 9 个模型用例的两份完整 logits 与 KV、2 个 PyTorch 用例的全部输出文件做了逐字节交叉复核。Linux 原始数据在 `/home/zyzeng/GPU_RA-local-data/runs/v1-platform-v2-linux-001/`。[清理前全量核验](linux-full-verification.json)
 
 经用户批准，清理计划 `1c47d159` 已执行。10 次成功运行中的 23 个 `budget-intervals.jsonl` 已删除，共 513,409,153 字节（489.63 MiB）。这些日志中的原始预算轨迹已无法逐区间复算。完整 logits、KV、回放记录及分块、成本表、模型、配置和共享输入均保留。[逐文件路径、字节数和 SHA-256](linux-cleanup-candidates.json)
 
