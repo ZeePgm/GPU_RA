@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 from types import SimpleNamespace
 
 import experiment as E
@@ -29,16 +30,21 @@ def committed(root, path, content, revision='HEAD'):
     return E.git_text(root, 'log', '-1', '--format=%H', revision, '--', relative)
 
 
-def trace_name(relative):
+def trace_name(relative, budget_only=False):
     parts = PurePosixPath(relative).parts
-    require(len(parts) >= 3 and parts[0] == 'data' and parts[-1] in TRACE_NAMES, 'Not an eligible raw trace: ' + relative)
+    if budget_only:
+        require(len(parts) == 4 and parts[0] == 'data' and re.fullmatch(r'PLAT-P[1-4]-[A-Z0-9-]+', parts[1])
+                and parts[2] in {'base', 'held', 'controlled', 'recorded'} and parts[3] == 'budget-intervals.jsonl',
+                'Not an eligible platform budget trace: ' + relative)
+    else:
+        require(len(parts) >= 3 and parts[0] == 'data' and parts[-1] in TRACE_NAMES, 'Not an eligible raw trace: ' + relative)
     require(not PurePosixPath(relative).is_absolute() and '..' not in parts and ':' not in relative and '\\' not in relative
             and '\x00' not in relative and PurePosixPath(relative).as_posix() == relative, 'Unsafe trace path')
     return parts
 
 
-def trace_path(run_dir, relative):
-    parts = trace_name(relative)
+def trace_path(run_dir, relative, budget_only=False):
+    parts = trace_name(relative, budget_only)
     # Reject every reparse point before resolving; never unlink through a junction.
     base = Path(run_dir).absolute()
     target = base.joinpath(*parts)
@@ -53,6 +59,35 @@ def trace_path(run_dir, relative):
     resolved = target.resolve()
     require(resolved != base.resolve() and resolved.is_relative_to(base.resolve()), 'Trace leaves resolved run root')
     return resolved
+
+
+def budget_selection(root, manifest, revision):
+    require(isinstance(revision, str) and re.fullmatch(r'[0-9a-f]{40}', revision), 'Expected the full proposal commit')
+    require(E.git(root, 'merge-base', '--is-ancestor', revision, 'HEAD', check=False).returncode == 0,
+            'Budget proposal is outside the current history')
+    relative = 'reports/' + manifest['experiment_id'] + '/linux-cleanup-candidates.json'
+    raw = E.git_file(root, revision, relative)
+    offer = json.loads(raw)
+    require(offer['experiment_id'] == manifest['experiment_id'], 'Budget proposal experiment differs')
+    group = offer['runs'][manifest['run_id']]
+    rows = group['files']
+    require(rows and len({r['path'] for r in rows}) == len(rows) and group['bytes'] == sum(r['bytes'] for r in rows),
+            'Invalid budget proposal group')
+    sealed = {r['path']: r for r in manifest['files']}
+    for row in rows:
+        trace_name(row['path'], budget_only=True)
+        require(sealed.get(row['path']) == row, 'Proposed budget trace differs from sealed identity')
+    return {'commit': revision, 'path': relative, 'sha256': E.sha_bytes(raw), 'run_root': offer['root']}, rows
+
+
+def check_budget_cases(run_dir, manifest, rows):
+    receipt = E.load(run_dir / 'data' / 'stage-receipt.json')
+    require(receipt['schema'] == 'gpu_ra.stage_receipt.v2' and receipt['endpoint'] == 'linux-sm89'
+            and receipt['run_id'] == manifest['run_id'] and receipt['experiment_id'] == manifest['experiment_id'],
+            'Budget trace stage receipt identity differs')
+    passed = {case['case_id'] for case in receipt['cases'] if case['verdict'] == 'passed'}
+    require(all(trace_name(r['path'], budget_only=True)[1] in passed for r in rows),
+            'Budget trace lacks a passed case receipt')
 
 
 def checked_plan(root, paths, manifest, report):
@@ -73,9 +108,13 @@ def checked_plan(root, paths, manifest, report):
     original = {r['path']: r for r in manifest['files']}
     removed = p.get('remove', [])
     require(removed and len({r['path'] for r in removed}) == len(removed), 'Empty/duplicate removal list')
+    budget_only = 'budget_proposal' in p
+    if budget_only:
+        source, expected = budget_selection(root, manifest, p['budget_proposal']['commit'])
+        require(source == p['budget_proposal'] and removed == expected, 'Removal list differs from approved budget proposal')
     for row in removed:
         require(original.get(row['path']) == row, 'Removal row differs from original sealed manifest')
-        trace_name(row['path'])
+        trace_name(row['path'], budget_only)
     require(p['remove_bytes'] == sum(r['bytes'] for r in removed), 'Removal byte count')
     keep = [r for r in manifest['files'] if r['path'] not in {r['path'] for r in removed}]
     require(p['retained_inventory_sha256'] == E.sha_bytes(E.encoded(keep)), 'Retained inventory identity')
@@ -111,10 +150,18 @@ def prepare(args):
     require(args.approval_text.strip(), 'Nonempty approval text required; an agent must obtain actual user approval first')
     plan_path, result_path = names(paths)
     require(not plan_path.exists() and not result_path.exists(), 'A retention record already exists')
+    require(report['verdict'] == 'passed', 'Only accepted runs are eligible; failed/interrupted evidence stays intact')
     verification = full_verify(args)
-    removed = [r for r in manifest['files'] if r['path'].startswith('data/') and Path(r['path']).name in TRACE_NAMES]
+    revision = getattr(args, 'linux_budget_proposal', None)
+    source = None
+    if revision is not None:
+        source, removed = budget_selection(root, manifest, revision)
+        require(source['run_root'] == str(run_dir.parent), 'Run root differs from approved budget proposal')
+        check_budget_cases(run_dir, manifest, removed)
+    else:
+        removed = [r for r in manifest['files'] if r['path'].startswith('data/') and Path(r['path']).name in TRACE_NAMES]
     for row in removed:
-        trace_path(run_dir, row['path'])
+        trace_path(run_dir, row['path'], source is not None)
     keep = [r for r in manifest['files'] if r not in removed]
     plan = {'schema': 1, 'kind': 'approved-trace-retention', 'experiment_id': args.id, 'run_id': args.run,
             'created_utc': E.now(), 'approval': {'source': 'explicit_user_message', 'text': args.approval_text},
@@ -122,6 +169,9 @@ def prepare(args):
             'full_verification_before_cleanup': verification, 'remove': removed,
             'remove_bytes': sum(r['bytes'] for r in removed), 'retained_inventory_sha256': E.sha_bytes(E.encoded(keep)),
             'scope_after_cleanup': 'Retained references and reports remain verifiable; complete raw trace replay/recalculation is unavailable.'}
+    if source is not None:
+        plan['budget_proposal'] = source
+        plan['scope_after_cleanup'] = 'Per-interval budget rows cannot be rechecked. Replay records and complete outputs remain verifiable.'
     checked = E.encoded(plan)
     E.write_new(plan_path, checked)
     checked_plan(root, paths, manifest, report)
@@ -148,6 +198,10 @@ def apply(args):
     plan_path, result_path = names(paths)
     require(not result_path.exists(), 'Cleanup is already recorded; do not repeat it')
     p, raw, keep = checked_plan(root, paths, manifest, report)
+    budget_only = 'budget_proposal' in p
+    if budget_only:
+        require(p['budget_proposal']['run_root'] == str(run_dir.parent), 'Run root differs from approved budget proposal')
+        check_budget_cases(run_dir, manifest, p['remove'])
     plan_commit = committed(root, plan_path, raw)
     require(plan_commit, 'Approved exact removal plan must be committed before deletion')
     directory = E.external(root, home / 'retentions' / args.id / args.run)
@@ -179,7 +233,7 @@ def apply(args):
             stream.flush()
             os.fsync(stream.fileno())
     for row in p['remove']:
-        target = trace_path(run_dir, row['path'])
+        target = trace_path(run_dir, row['path'], budget_only)
         if target.exists():
             require(E.identity(target) == {k: row[k] for k in ('bytes', 'sha256')}, 'Trace changed before deletion')
             event('before_unlink', row)
@@ -240,6 +294,7 @@ def main():
         p.add_argument('--data-root', type=Path)
         if action == 'plan':
             p.add_argument('--approval-text', required=True)
+            p.add_argument('--linux-budget-proposal', metavar='COMMIT', help='Exact commit of the approved Linux budget file list')
     args = parser.parse_args()
     try:
         {'plan': prepare, 'apply': apply}[args.action](args)
