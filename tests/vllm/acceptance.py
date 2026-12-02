@@ -194,7 +194,9 @@ def evaluate(args):
     plan=j("ready","plan.json")
     consumers=[p["consumer"]["consumer"] for p in phase["native"]]
     check("C05-consumers",consumers==plan["required_consumers"] and len(w["stock"]["dispatch"])==2 and all(x["operator"]=="aten.embedding.default" and x["consumer"] for x in w["stock"]["dispatch"])
-          and all(any("gather_kernel" in k for k in p["stock_gpu_kernels"]) for p in phase["stock"]),
+          and [x["epoch"] for x in w["stock"]["dispatch"]]==["1","2"] and
+          all(len(p["stock_gpu_kernels"])==1 and symbol in p["stock_gpu_kernels"][0]
+              for p,symbol in zip(phase["stock"],("vectorized_gather_kernel","indexSelectSmallIndex"))),
           {"stock":w["stock"]["dispatch"],"gpu_kernels":[p["stock_gpu_kernels"] for p in phase["stock"]],"controlled":consumers},["stock/worker-0.json","stock/request-0/witness.json","ready/plan.json"])
     check("C05-semantic",witnesses(paths["stock"]/"request-0",reference)==tokens,{"tokens":tokens,"full_bytes":[{k:t["bytes"] for k,t in p["tensors"].items()} for p in phase["stock"]]},["stock/request-0","native/request-0"])
     arguments=[p["arguments"] for p in phase["native"]]
