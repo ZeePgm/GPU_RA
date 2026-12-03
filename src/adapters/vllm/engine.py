@@ -15,7 +15,7 @@ def configure_worker():
                       PYTHONDONTWRITEBYTECODE="1",PYTHONNOUSERSITE="1")
     os.environ["PYTHONPATH"]=os.pathsep.join(filter(None,[str(ROOT),os.environ.get("PYTHONPATH","")]))
     if os.name=="nt":
-        os.environ.update(CUBLAS_WORKSPACE_CONFIG=":4096:8", VLLM_USE_V2_MODEL_RUNNER="0",
+        os.environ.update(CUBLAS_WORKSPACE_CONFIG=":4096:8", VLLM_USE_V2_MODEL_RUNNER="0", VLLM_HOST_IP="127.0.0.1",
                           VLLM_USE_FLASHINFER_SAMPLER="0", USE_LIBUV="0")
 
 
