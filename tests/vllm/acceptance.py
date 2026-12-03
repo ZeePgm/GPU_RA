@@ -277,7 +277,7 @@ def evaluate(args):
         check("C11-impact",reg["baseline"]==baseline and git("diff",baseline,science,"--",*reg["unchanged"])==""
               and len(reg["inherited"])==6,{"baseline":baseline,"unchanged":reg["unchanged"],"routes":sorted(reg["inherited"]),
               "rebuilt":["host CLI and host libraries","vLLM bridge and module pair"]},refs)
-        check("C11-abi",host["candidate"]["result"]==host["installed"]["result"] and host["candidate"]["exports"]==host["installed"]["exports"]
+        check("C11-abi",host["candidate"]["semantic"]==host["installed"]["semantic"] and host["candidate"]["exports"]==host["installed"]["exports"]
               and host["candidate"]["bad_version"]==2 and host["candidate"]["result"]["parent_reads_completed"]=="1",
               {"host_versions":{k:v["library"] for k,v in host.items()},"prior_F1":hist},refs)
         check("C11-reuse",len(history)==2 and all(sha(h["report"]["path"])==h["report"]["sha256"] and

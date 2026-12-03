@@ -39,7 +39,10 @@ def host_region(dll):
     result = s.snapshot()
     expect(result["parent_reads_completed"] == "1", "HOST_REGION_MISMATCH")
     s.close()
-    return dict(library=product(dll), exports=sorted(s.api), result=result, bad_version=rc)
+    wall_names=("initialization_ns","finish_ns")
+    expect(all(int(result[k])>=0 for k in wall_names), "HOST_TIME_INVALID")
+    comparison={k:v for k,v in result.items() if k not in wall_names}
+    return dict(library=product(dll), exports=sorted(s.api), result=result, semantic=comparison, bad_version=rc)
 
 
 def suite(args):
@@ -57,7 +60,7 @@ def suite(args):
         inherited[name] = verified
     host = {k:host_region(Path(v).with_name("gpu-ra-host.dll")) for k,v in
             (("installed",old["host"]["binary"]),("candidate",env["host_cli"]["path"]))}
-    expect(host["installed"]["result"] == host["candidate"]["result"] and
+    expect(host["installed"]["semantic"] == host["candidate"]["semantic"] and
            host["installed"]["exports"] == host["candidate"]["exports"], "HOST_ABI_DRIFT")
     def probe(tag, adapter, action, *extra, rc=0):
         cmd = [old[adapter]["binary"],"contract-test",action,str(ROOT/"tests/platform/cases-v2.json"),
