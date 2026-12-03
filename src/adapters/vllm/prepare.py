@@ -68,7 +68,8 @@ def main():
             dist=md.distribution(name)
             lock["native_extensions"][rel]=product(dist.locate_file(rel))
         expect(md.version("xgrammar")=="0.2.0" and md.version("apache-tvm-ffi")=="0.1.9","WINDOWS_DEPENDENCY_MISMATCH")
-        lock["runtime"].update(flash_attn_version=2, cublas_workspace=":4096:8", runner="GPUModelRunner",worker_rendezvous="127.0.0.1")
+        lock["runtime"].update(flash_attn_version=2, cublas_workspace=":4096:8", runner="GPUModelRunner",
+                               worker_rendezvous="127.0.0.1",gpu_memory_utilization=0.75,kv_cache_bytes=64*1024*1024)
     else:
         expect("8.9" in lock["gpu"] and "RTX 6000 Ada" in lock["gpu"],"ENDPOINT_MISMATCH")
     lock["torch_build"]=product(Path(md.distribution("torch").locate_file("torch/version.py")))

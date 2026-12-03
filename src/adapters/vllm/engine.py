@@ -38,7 +38,8 @@ def execute(args,case,plan,env):
     write(args.output/"worker-job.json",job)
     os.environ["GPU_RA_VLLM_JOB"]=str(args.output/"worker-job.json")
     start=time.monotonic()
-    attention_opts={"attention_config":{"backend":"FLASH_ATTN","flash_attn_version":2}} if os.name=="nt" else {}
+    attention_opts={"attention_config":{"backend":"FLASH_ATTN","flash_attn_version":2},
+                    "gpu_memory_utilization":0.75} if os.name=="nt" else {}
     llm=LLM(model=env["model_dir"],tokenizer=env["model_dir"],model_impl="vllm",dtype="float16",**attention_opts,
             tensor_parallel_size=1,pipeline_parallel_size=1,enforce_eager=True,enable_prefix_caching=False,
             enable_chunked_prefill=False,async_scheduling=False,max_num_seqs=1,max_num_batched_tokens=64,max_model_len=64,
