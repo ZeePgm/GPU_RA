@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "legacy-sm120a-004",
+  "version": "platform",
+  "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+  "code_tree": "e5fb23bafeec43b203ee930133cbe6ba398add87",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-vllm-win-001/legacy-sm120a-004"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 1979,
+      "sha256": "9228838e1fdac6e38f2f00b1841a82c558d4121be456cf18d53952687b23beed"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 464,
+      "sha256": "5b7f8de6a4389801f4ba0731e86a5f5a39240a0152959f99e38ac97d47be082d"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 838,
+      "sha256": "66d6c661de2f0b1440d5daa606f4c20f3e89cbea63367c18411a6cd51c3c1175"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "27ebeb0b28548e048ac7a3c6d3170edb518f4d3dacbf16821c01f36794fc7574"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 4956,
+      "sha256": "72f1da03adfff28110360168e3605f4291180e1f0b8d807e71e2c45eb017753f"
+    },
+    {
+      "path": "run.json",
+      "bytes": 10238,
+      "sha256": "87949cafb1522f05e21117765775779d13c78cf1c754cc014faa1bd605617f8f"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 590,
+      "sha256": "639aa35a5316d5709c77cf1d28415913b0a6a5a2234353145a572695c561b942"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "file_count": 8,
+  "total_bytes": 19168,
+  "input_objects": [
+    {
+      "storage_path": "inputs/f86a391b4d730ba9c94e62435b8c14fb57ad8ff88cf0e2b9f16f94fb797ed7d4",
+      "bytes": 23189,
+      "sha256": "f86a391b4d730ba9c94e62435b8c14fb57ad8ff88cf0e2b9f16f94fb797ed7d4"
+    },
+    {
+      "storage_path": "inputs/a668a2091d3a1d7832a4d47ec86f0229cdd98c72b163217c99a304d4db414c0f",
+      "bytes": 21152,
+      "sha256": "a668a2091d3a1d7832a4d47ec86f0229cdd98c72b163217c99a304d4db414c0f"
+    },
+    {
+      "storage_path": "inputs/62247f5162845c0187033750885cbd66ef197e3c68f260461f84c9f9a6021cf1",
+      "bytes": 17696,
+      "sha256": "62247f5162845c0187033750885cbd66ef197e3c68f260461f84c9f9a6021cf1"
+    }
+  ]
+}

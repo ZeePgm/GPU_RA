@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "native-sm120a-004",
+  "version": "platform",
+  "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+  "code_tree": "e5fb23bafeec43b203ee930133cbe6ba398add87",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "真实 worker 使用同源未插桩模块完成两阶段请求，保存未插桩参考和实际模块身份。",
+  "manifest": "evidence/platform-vllm-win-001/native-sm120a-004/manifest.json",
+  "manifest_sha256": "975d5b8e0f2184d7c3b6c91cd1ef4238d84274c7bc4b12e89a7cda53874b43a3",
+  "created_utc": "2026-12-03T07:21:39.867173+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "ready-sm120a-004",
+  "version": "platform",
+  "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+  "code_tree": "e5fb23bafeec43b203ee930133cbe6ba398add87",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-vllm-win-001/ready-sm120a-004"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 1979,
+      "sha256": "9228838e1fdac6e38f2f00b1841a82c558d4121be456cf18d53952687b23beed"
+    },
+    {
+      "path": "data/plan.json",
+      "bytes": 475476,
+      "sha256": "c0433c03f3d3e4fa1899c530d8ab03910a5a14f942327f208133d0205c5b8784"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 465,
+      "sha256": "ee9dfafb3a64fdb638e8e195b6d97781a3deb01009c0329800e88102e5a8b1cc"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 838,
+      "sha256": "66d6c661de2f0b1440d5daa606f4c20f3e89cbea63367c18411a6cd51c3c1175"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "e327c399c98dda511e7ea0dfe2a23c837182da25054761aec1de40bce313c39a"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 5350,
+      "sha256": "b7ea3009b6e15e16c0f0e30820a2e3844fa564cc342c1c7e0fd41d4838daa59f"
+    },
+    {
+      "path": "run.json",
+      "bytes": 10745,
+      "sha256": "237dca1cf9808b036b7bfed57b6840d73059cab582e812f4a67125dfd729c02f"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 36,
+      "sha256": "13d6c80e93a06c2a27026defe84061d26c09d2f75b8b975d22e44ee3bab51936"
+    }
+  ],
+  "file_count": 9,
+  "total_bytes": 494992,
+  "input_objects": [
+    {
+      "storage_path": "inputs/f86a391b4d730ba9c94e62435b8c14fb57ad8ff88cf0e2b9f16f94fb797ed7d4",
+      "bytes": 23189,
+      "sha256": "f86a391b4d730ba9c94e62435b8c14fb57ad8ff88cf0e2b9f16f94fb797ed7d4"
+    },
+    {
+      "storage_path": "inputs/a668a2091d3a1d7832a4d47ec86f0229cdd98c72b163217c99a304d4db414c0f",
+      "bytes": 21152,
+      "sha256": "a668a2091d3a1d7832a4d47ec86f0229cdd98c72b163217c99a304d4db414c0f"
+    },
+    {
+      "storage_path": "inputs/89c4d3cbc31b9c6d5bdef26a95654b05c661b15df67183fdb6bfd81bd481c122",
+      "bytes": 2735860,
+      "sha256": "89c4d3cbc31b9c6d5bdef26a95654b05c661b15df67183fdb6bfd81bd481c122"
+    }
+  ]
+}

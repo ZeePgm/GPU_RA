@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "routing-sm120a-001",
+  "version": "platform",
+  "code_commit": "6c4f708897f48622790c5375ea6a83bf4ac2dfb3",
+  "code_tree": "40fbfb40c911b262992c27667bad32bcc512ed37",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "默认 llama 与显式、推断 vLLM 路由通过，框架冲突及变更产物均被拒绝。",
+  "manifest": "evidence/platform-vllm-win-001/routing-sm120a-001/manifest.json",
+  "manifest_sha256": "a08afcde39a9e54bb9cf06bb400ec53d505161c8d5d56f25873e846951bcfed3",
+  "created_utc": "2026-12-03T07:21:42.132404+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

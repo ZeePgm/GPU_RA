@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "stock-sm120a-001",
+  "version": "platform",
+  "code_commit": "aeba7777f2b3ba7cc2a3865b2483f4d71a44a92d",
+  "code_tree": "a696b11cd673c80f8ae77cf85a57a34fc1a8b23d",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-vllm-win-001/stock-sm120a-001"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 1979,
+      "sha256": "9228838e1fdac6e38f2f00b1841a82c558d4121be456cf18d53952687b23beed"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 463,
+      "sha256": "1467a310bdf4094291cd2284fcd0d36fbc72cfdc63cd9360e61d60801b78e48c"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 838,
+      "sha256": "66d6c661de2f0b1440d5daa606f4c20f3e89cbea63367c18411a6cd51c3c1175"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "7be0081da49acd86a10d695f57bd569255f952d73391c7a5dfa3aaa0dc0272bd"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 4818,
+      "sha256": "1edd6544559ce15b5479cbb80cb332a3b839707ac5964f583c749db55c35da3a"
+    },
+    {
+      "path": "run.json",
+      "bytes": 9720,
+      "sha256": "cee3f21d517db6dd91fb3bf7cc01bb1c59ab4987a4abaccfff7e40c4a6b8ca16"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 5533,
+      "sha256": "838d6b794ac046ac160aeb598c52eaa493df7d4189c656e6992831b1cab9f87e"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 259,
+      "sha256": "83254dc72bf44f1a378ef13dff7a22697d981cd09d37eea134b0b2857ef1db49"
+    }
+  ],
+  "file_count": 8,
+  "total_bytes": 23713,
+  "input_objects": [
+    {
+      "storage_path": "inputs/c3be6148b63aae677c1406e429a355545e04384bb3644dc9a55896a0f3612712",
+      "bytes": 22479,
+      "sha256": "c3be6148b63aae677c1406e429a355545e04384bb3644dc9a55896a0f3612712"
+    },
+    {
+      "storage_path": "inputs/c2a4f4ec785ef8a1ab35da68a5e8c8df0b6fed9aeea1189a632cd54e150ea986",
+      "bytes": 21152,
+      "sha256": "c2a4f4ec785ef8a1ab35da68a5e8c8df0b6fed9aeea1189a632cd54e150ea986"
+    }
+  ]
+}

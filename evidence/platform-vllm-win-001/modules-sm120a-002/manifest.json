@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "modules-sm120a-002",
+  "version": "platform",
+  "code_commit": "d7b94d5f240344e22b3238630c0af6ae53ebdf1f",
+  "code_tree": "78a304f636243c83e7523d59cd016ab5133387e9",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-vllm-win-001/modules-sm120a-002"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 1979,
+      "sha256": "9228838e1fdac6e38f2f00b1841a82c558d4121be456cf18d53952687b23beed"
+    },
+    {
+      "path": "data/module-proof.json",
+      "bytes": 877,
+      "sha256": "66e8ec1e57ef4d272eb4515a3a040f4e394f6e783714d61c7dd090c3b114173a"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 464,
+      "sha256": "00eb59ab66f431a1ac1894ea78b099d191f3046b311442e99ee873738cf05c8e"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 838,
+      "sha256": "66d6c661de2f0b1440d5daa606f4c20f3e89cbea63367c18411a6cd51c3c1175"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "d1f0f370d3a7468c682d0918994f2482c867b372772ee75a611111aa7830de6e"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 4864,
+      "sha256": "7c0740d76762918cafce76c23bb53eb884e16d535b8cb2b0a043cd88f75cfc07"
+    },
+    {
+      "path": "run.json",
+      "bytes": 10005,
+      "sha256": "971a9e5653840340856cba8b34d512c0cdc40b8b24d6bd0ea74fd72f0983db19"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "file_count": 9,
+  "total_bytes": 19130,
+  "input_objects": [
+    {
+      "storage_path": "inputs/02e5b86fa91e8fc3d70ae4b575ac8a04823f0b6408ca53d6a3d2c1665652cf96",
+      "bytes": 23119,
+      "sha256": "02e5b86fa91e8fc3d70ae4b575ac8a04823f0b6408ca53d6a3d2c1665652cf96"
+    },
+    {
+      "storage_path": "inputs/a3afa486cf92282d4f1f5fae3bc57b319e2c70be00b2dd55f865024d4ad8f531",
+      "bytes": 21152,
+      "sha256": "a3afa486cf92282d4f1f5fae3bc57b319e2c70be00b2dd55f865024d4ad8f531"
+    },
+    {
+      "storage_path": "inputs/e5c33c801ec20e6ae8d7cce3634e6a1448f1d665533217f6efc1208c5d1970d5",
+      "bytes": 6777,
+      "sha256": "e5c33c801ec20e6ae8d7cce3634e6a1448f1d665533217f6efc1208c5d1970d5"
+    }
+  ]
+}

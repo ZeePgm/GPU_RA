@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "replay-sm120a-004",
+  "version": "platform",
+  "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+  "code_tree": "e5fb23bafeec43b203ee930133cbe6ba398add87",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "公共入口回放 base 与 hold；篡改头部与删除完成事件的副本按各自错误码被拒绝。",
+  "manifest": "evidence/platform-vllm-win-001/replay-sm120a-004/manifest.json",
+  "manifest_sha256": "92438c672ae68b10c90fb25f4dece97074d8166a7c54a421ea822a4c4ee407fa",
+  "created_utc": "2026-12-03T07:21:41.574883+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "modules-sm120a-002",
+  "version": "platform",
+  "code_commit": "d7b94d5f240344e22b3238630c0af6ae53ebdf1f",
+  "code_tree": "78a304f636243c83e7523d59cd016ab5133387e9",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "从两份最终 PE 各提取并核对唯一对应设备映像，独立重建了权重 load 的 PTX 改写。",
+  "manifest": "evidence/platform-vllm-win-001/modules-sm120a-002/manifest.json",
+  "manifest_sha256": "c3d9cbe77d54dea9630d110168a386464d494fde3754590a74ab997a36e13a2a",
+  "created_utc": "2026-12-03T07:21:39.290596+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

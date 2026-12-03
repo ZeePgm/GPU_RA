@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "short-sm120a-004",
+  "version": "platform",
+  "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+  "code_tree": "e5fb23bafeec43b203ee930133cbe6ba398add87",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "本机两行 GPU fixture 验证 192 tiles、6144 次有效读取、2 个冷页和 190 次复用；校准、门控与错误拒绝见回执。",
+  "manifest": "evidence/platform-vllm-win-001/short-sm120a-004/manifest.json",
+  "manifest_sha256": "1afe34ceef19ec3d596f58d677d6da371676e23664ffe9eabf115f9bf1d718cc",
+  "created_utc": "2026-12-03T07:21:44.022951+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

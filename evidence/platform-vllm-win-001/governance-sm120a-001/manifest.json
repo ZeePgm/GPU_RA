@@ -1,0 +1,1010 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "governance-sm120a-001",
+  "version": "platform",
+  "code_commit": "6c4f708897f48622790c5375ea6a83bf4ac2dfb3",
+  "code_tree": "40fbfb40c911b262992c27667bad32bcc512ed37",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-vllm-win-001/governance-sm120a-001"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 1979,
+      "sha256": "9228838e1fdac6e38f2f00b1841a82c558d4121be456cf18d53952687b23beed"
+    },
+    {
+      "path": "data/external/runs/fixture-platform/cpu-001/config.json",
+      "bytes": 97,
+      "sha256": "9ac0c46076cc0548b55d721d3df696e6c90aeca32d50e42c4e4f61eaf1e40722"
+    },
+    {
+      "path": "data/external/runs/fixture-platform/cpu-001/data/value.txt",
+      "bytes": 2,
+      "sha256": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+    },
+    {
+      "path": "data/external/runs/fixture-platform/cpu-001/execution.json",
+      "bytes": 464,
+      "sha256": "539b3190b4d6f9a6cd72b94f7cb8cd56d40ad565ff7cab303e34ca03ec97f4ca"
+    },
+    {
+      "path": "data/external/runs/fixture-platform/cpu-001/experiment.json",
+      "bytes": 540,
+      "sha256": "f3cd724f0beec6df71e52d2089514b4ebe16d0cb78ad468a3c5c7c846317bb60"
+    },
+    {
+      "path": "data/external/runs/fixture-platform/cpu-001/launch.lock",
+      "bytes": 103,
+      "sha256": "99a519fcf18d5665474f9b87d315be358a7897deeba1625cf2f612fefa0850c4"
+    },
+    {
+      "path": "data/external/runs/fixture-platform/cpu-001/launch.ps1",
+      "bytes": 4645,
+      "sha256": "66a5564a78ab7650b90436c4066d05ed294d1d5da14d3abf6a8e05594f44d9af"
+    },
+    {
+      "path": "data/external/runs/fixture-platform/cpu-001/run.json",
+      "bytes": 8902,
+      "sha256": "92c2fc7c36b8f8939c636d7002ac48ac5edfec8325e225e3126669d4767ae83f"
+    },
+    {
+      "path": "data/external/runs/fixture-platform/cpu-001/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/external/runs/fixture-platform/cpu-001/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/external/seals/fixture-platform/cpu-001/manifest.json",
+      "bytes": 1813,
+      "sha256": "2c491966d54ab0ba6e708e718809e1053deaeb210c8f1fb232b6f97eb24827c2"
+    },
+    {
+      "path": "data/external/seals/fixture-platform/cpu-001/seal.json",
+      "bytes": 406,
+      "sha256": "1e173f54debe737dad4b25d76be953413e53b05fa2dbf8bfe18a5cb8d59a2640"
+    },
+    {
+      "path": "data/source/.git/COMMIT_EDITMSG",
+      "bytes": 9,
+      "sha256": "5087250a6ab1d3397e7f6e4b2d3bacd0b3f9c3b4e55544a8519cca17dea208d1"
+    },
+    {
+      "path": "data/source/.git/config",
+      "bytes": 372,
+      "sha256": "84c4ea6a103b3c9d8f825ba00d1f1c475defc4cc03e641e6067f63c052868bfe"
+    },
+    {
+      "path": "data/source/.git/description",
+      "bytes": 73,
+      "sha256": "85ab6c163d43a17ea9cf7788308bca1466f1b0a8d1cc92e26e9bf63da4062aee"
+    },
+    {
+      "path": "data/source/.git/HEAD",
+      "bytes": 30,
+      "sha256": "d8a2d46e2eed4d1b5187971a2aa99bb99341dd4be8a74e7315647dcd682d5e33"
+    },
+    {
+      "path": "data/source/.git/hooks/applypatch-msg.sample",
+      "bytes": 478,
+      "sha256": "0223497a0b8b033aa58a3a521b8629869386cf7ab0e2f101963d328aa62193f7"
+    },
+    {
+      "path": "data/source/.git/hooks/commit-msg.sample",
+      "bytes": 1972,
+      "sha256": "efc1401b0e99d1ff51494d154d98b46c1e99059bcd8bf9f73cecde19fd3eb23b"
+    },
+    {
+      "path": "data/source/.git/hooks/fsmonitor-watchman.sample",
+      "bytes": 4611,
+      "sha256": "9159720099ad5595b8e66645cbfd47763c1e920f46e0b50ae75e642bbec57ef0"
+    },
+    {
+      "path": "data/source/.git/hooks/post-update.sample",
+      "bytes": 189,
+      "sha256": "81765af2daef323061dcbc5e61fc16481cb74b3bac9ad8a174b186523586f6c5"
+    },
+    {
+      "path": "data/source/.git/hooks/pre-applypatch.sample",
+      "bytes": 424,
+      "sha256": "e15c5b469ea3e0a695bea6f2c82bcf8e62821074939ddd85b77e0007ff165475"
+    },
+    {
+      "path": "data/source/.git/hooks/pre-commit.sample",
+      "bytes": 1649,
+      "sha256": "57185b7b9f05239d7ab52db045f5b89eb31348d7b2177eab214f5eb872e1971b"
+    },
+    {
+      "path": "data/source/.git/hooks/pre-merge-commit.sample",
+      "bytes": 416,
+      "sha256": "d3825a70337940ebbd0a5c072984e13245920cdf8898bd225c8d27a6dfc9cb53"
+    },
+    {
+      "path": "data/source/.git/hooks/pre-push.sample",
+      "bytes": 1374,
+      "sha256": "ecce9c7e04d3f5dd9d8ada81753dd1d549a9634b26770042b58dda00217d086a"
+    },
+    {
+      "path": "data/source/.git/hooks/pre-rebase.sample",
+      "bytes": 4898,
+      "sha256": "4febce867790052338076f4e66cc47efb14879d18097d1d61c8261859eaaa7b3"
+    },
+    {
+      "path": "data/source/.git/hooks/pre-receive.sample",
+      "bytes": 544,
+      "sha256": "a4c3d2b9c7bb3fd8d1441c31bd4ee71a595d66b44fcf49ddb310252320169989"
+    },
+    {
+      "path": "data/source/.git/hooks/prepare-commit-msg.sample",
+      "bytes": 1492,
+      "sha256": "e9ddcaa4189fddd25ed97fc8c789eca7b6ca16390b2392ae3276f0c8e1aa4619"
+    },
+    {
+      "path": "data/source/.git/hooks/push-to-checkout.sample",
+      "bytes": 2783,
+      "sha256": "a53d0741798b287c6dd7afa64aee473f305e65d3f49463bb9d7408ec3b12bf5f"
+    },
+    {
+      "path": "data/source/.git/hooks/sendemail-validate.sample",
+      "bytes": 2308,
+      "sha256": "44ebfc923dc5466bc009602f0ecf067b9c65459abfe8868ddc49b78e6ced7a92"
+    },
+    {
+      "path": "data/source/.git/hooks/update.sample",
+      "bytes": 3650,
+      "sha256": "8d5f2fa83e103cf08b57eaa67521df9194f45cbdbcb37da52ad586097a14d106"
+    },
+    {
+      "path": "data/source/.git/index",
+      "bytes": 999,
+      "sha256": "503a61567ba94fc23e242031a9fcb6be230d8d1b2657bc5712b1eef2da20ba9c"
+    },
+    {
+      "path": "data/source/.git/info/exclude",
+      "bytes": 240,
+      "sha256": "6671fe83b7a07c8932ee89164d1f2793b2318058eb8b98dc5c06ee0a5a3b0ec1"
+    },
+    {
+      "path": "data/source/.git/logs/HEAD",
+      "bytes": 1228,
+      "sha256": "25617e6ae6488b14afce2e51e974465c78b711dcea96fe27453502f8ddebf825"
+    },
+    {
+      "path": "data/source/.git/logs/refs/heads/codex/exp-fixture-platform",
+      "bytes": 558,
+      "sha256": "ce431d235d443a14295a332905e80eaf6bdc16b92867ba855ea15356626616e1"
+    },
+    {
+      "path": "data/source/.git/logs/refs/heads/codex/exp-fixture-v1",
+      "bytes": 206,
+      "sha256": "824b0751e00cc46e5095e64aff5d39bc46bb5f4b4d2f42fe34eab92d04ef0759"
+    },
+    {
+      "path": "data/source/.git/logs/refs/heads/codex/exp-fixture-v2",
+      "bytes": 206,
+      "sha256": "eea7cc805f3e34f68219846a21daff2bbd49a7e1b2976ee712deff4f5ed8dd73"
+    },
+    {
+      "path": "data/source/.git/logs/refs/heads/codex/exp-fixture-v3",
+      "bytes": 206,
+      "sha256": "6fc2809bea9196d411b9bac103d65262d01bd882ac6eeb5a147ad4abc523da2f"
+    },
+    {
+      "path": "data/source/.git/logs/refs/heads/codex/v2-readonly",
+      "bytes": 325,
+      "sha256": "c30db8ecceb109aa84faa85696b67f3353b8f35723dab2533eab57b35dbca43c"
+    },
+    {
+      "path": "data/source/.git/logs/refs/heads/codex/v3-joint",
+      "bytes": 325,
+      "sha256": "366efdf95ceeb977a51a3ba4f19895aef9c1819716ea89e4ab28fbfc0498ba96"
+    },
+    {
+      "path": "data/source/.git/logs/refs/heads/feat/Platform",
+      "bytes": 331,
+      "sha256": "ed4fb709d5a11f3e8452667bd2c80b27e12d28c8432181e071ecee6e08bcde06"
+    },
+    {
+      "path": "data/source/.git/logs/refs/heads/main",
+      "bytes": 165,
+      "sha256": "10c2878e1798a83eebb27c2c5d5475cebbb37a276d15c343eac01531dc2bdd2f"
+    },
+    {
+      "path": "data/source/.git/objects/07/f0e5d0d46cf43a8c2ab165939bc4d3b1a5e093",
+      "bytes": 370,
+      "sha256": "f0aa30e6ba81319f4b16e09d458511b7e3431d729430df000d838880041c4026"
+    },
+    {
+      "path": "data/source/.git/objects/0d/3c4c63ceca2a051ad35840fe9eec5d2b0beb96",
+      "bytes": 1193,
+      "sha256": "e4e5501f3d9d66b3b40f84684e1b5fd0842a9eec96262c65e0a931b3e0584656"
+    },
+    {
+      "path": "data/source/.git/objects/29/ef827e8a45b1039d908884aae4490157bcb2b4",
+      "bytes": 18,
+      "sha256": "0b2cc81d6f56e63ad49fdf6bc78886040320a27467afa6eef6751eed9636dabf"
+    },
+    {
+      "path": "data/source/.git/objects/2b/d4173939291534b563194904b44357ec4cda89",
+      "bytes": 58,
+      "sha256": "32e8272485e59f1eb822cad468dcfb440da7f2c97130968d1df0a601c0c75f52"
+    },
+    {
+      "path": "data/source/.git/objects/2e/d525591f29c390a898c658d09ff37b5dad0dff",
+      "bytes": 135,
+      "sha256": "9c1100510ee80a164d6f2cbf6a7a54528a08e29e01d2bd6ff58c1a0945f096d1"
+    },
+    {
+      "path": "data/source/.git/objects/31/1822ba2c214478b7a718975250ac7c5e940be2",
+      "bytes": 1548,
+      "sha256": "edb2dbfae915cb769bc718c4574b47c6bd554f68d706b2e4b0e0624c3978dcaa"
+    },
+    {
+      "path": "data/source/.git/objects/32/dc322f6a7148226263f6748c95ed4d18333395",
+      "bytes": 227,
+      "sha256": "eecd1ebfa486f891552d5368bef8dbbbb1c2fb161e274d1db3be9376aec66a61"
+    },
+    {
+      "path": "data/source/.git/objects/37/a3f7b49e3063dd35fa2a24146cec7e49b04819",
+      "bytes": 58,
+      "sha256": "8074d68cb7118ecdf1bb0cb044b7fc639ad2211e3cfafbdd90a76f193f04c045"
+    },
+    {
+      "path": "data/source/.git/objects/40/5cf65900ce0178abfd51f5f4082428f980ed2d",
+      "bytes": 58,
+      "sha256": "e3424287d6135fbad2acd5af96213cca77aeca3551f5b8638d519956bd6f52e1"
+    },
+    {
+      "path": "data/source/.git/objects/49/eb4813d7443da586975b79be968de13b4224fe",
+      "bytes": 799,
+      "sha256": "a44906dcb7fd4f0b05b1c1b542f2c90ad3fe961539109fbe5d4c7bd270833016"
+    },
+    {
+      "path": "data/source/.git/objects/4b/fb68269894296a2f32f9d4069b30a5362cfd7a",
+      "bytes": 165,
+      "sha256": "bc20fb4b1985c29ed183c4a9c30c9da0aa744bc018564e636c5beda2c0ebcef2"
+    },
+    {
+      "path": "data/source/.git/objects/4e/943d83048d8f1db2acb3e843fed016b376a350",
+      "bytes": 452,
+      "sha256": "61ec72e6f8fe9757d30f8361698b91bde8f83708931327f4a1ed7b002db06850"
+    },
+    {
+      "path": "data/source/.git/objects/59/66047952b2aabd629e8f4c0889f20f5ec25fee",
+      "bytes": 117,
+      "sha256": "25d2767fa6d1ca24b908712681f3828f4a0453d351b4f2426570b2641af87614"
+    },
+    {
+      "path": "data/source/.git/objects/62/6799f0f85326a8c1fc522db584e86cdfccd51f",
+      "bytes": 18,
+      "sha256": "b6fdecc33017066291292e6ed4a9c691951d1f7c6c4f883d8ebe735da83a17ee"
+    },
+    {
+      "path": "data/source/.git/objects/6c/be9be091964344d33e7da38892cc068b6a995d",
+      "bytes": 110,
+      "sha256": "3ef178efd7fc4f04cd795aa8b176212dd000b9ad4153f23730b268890257878c"
+    },
+    {
+      "path": "data/source/.git/objects/6f/ff66d71b7820bf1e43f5bdf2f9db2575e113d2",
+      "bytes": 49,
+      "sha256": "4aa3464c406e2374c08bfc6ca2457bcec411572cc2f5b09d7f2e23bf2b236991"
+    },
+    {
+      "path": "data/source/.git/objects/7a/a04fe030c15d4f575dfaadd815c2b1593ae50c",
+      "bytes": 58,
+      "sha256": "b18620ad02ad9417e061768a5810a1cd3c0ee9e9efdb6b9155da633963f0b5ce"
+    },
+    {
+      "path": "data/source/.git/objects/8b/f1547a5b64267b5208b2e3d7ba25ab1c97e572",
+      "bytes": 11837,
+      "sha256": "8da56662a9f61ad2755611999d7a81d8ccfb2fbdb54e0f91b0f97c9b596bd9f1"
+    },
+    {
+      "path": "data/source/.git/objects/8c/1384d825dbbe41309b7dc18ee7991a9085c46e",
+      "bytes": 18,
+      "sha256": "d9e1d9b19416c583a94ff0a0bbe00b3694452f4ba1f7b37ce0629042dfba253c"
+    },
+    {
+      "path": "data/source/.git/objects/97/4bee258e5219f6b004ef809334d69a22d394df",
+      "bytes": 368,
+      "sha256": "0349a8fad2131f8aa11099149d04e79cab8d05ed06b02f1c61dfee04085d7b16"
+    },
+    {
+      "path": "data/source/.git/objects/a1/8d9e7e8218a7ed13160178e615ebff5902304a",
+      "bytes": 54,
+      "sha256": "4095b5625b71797d2dd1755044a7ea5e0a188654631891a3bb6ce9c9ad361def"
+    },
+    {
+      "path": "data/source/.git/objects/a6/af2f86e8632178230f6d13820b0898433ebe82",
+      "bytes": 5950,
+      "sha256": "52b5d499f3251aeb3100478f1354842e1b58eb107a0c229f2e7ea8db1e2bafbd"
+    },
+    {
+      "path": "data/source/.git/objects/a7/4937eba69db9db75ee8e873fe9bbe2b3a07161",
+      "bytes": 165,
+      "sha256": "4012a7e06609e52e3398d89713229c3f72796839e9985b53e6d4ba464ff99ee8"
+    },
+    {
+      "path": "data/source/.git/objects/a7/4b236345fc1797fd9d514cfed2b6999e80c819",
+      "bytes": 166,
+      "sha256": "f9cb62a090d10de8a26e78910153a7956643f5e3fed762efa18d15f44110d791"
+    },
+    {
+      "path": "data/source/.git/objects/b5/4ff2227f6a4a333277f0be8530aa7cd8695494",
+      "bytes": 169,
+      "sha256": "ddf24d96dad1373c075695ea44bd96191d604ddc2743f3734b89c798aec4cc00"
+    },
+    {
+      "path": "data/source/.git/objects/be/71d1b58b68b0bafef1527bd1ce0125d96c464e",
+      "bytes": 43,
+      "sha256": "c36595dedf200e259fd515c7d3b13e02ddecce8915fefc87d417187cc8d7fbdb"
+    },
+    {
+      "path": "data/source/.git/objects/c2/6cd9b1d7450eb8ce167d0ecf0711e3a23b4cc3",
+      "bytes": 345,
+      "sha256": "705dc6af459f2c8b9a9b6bfc191c1cfaa070f2cb7241ab7fbabe1b76307b7805"
+    },
+    {
+      "path": "data/source/.git/objects/c2/99209eb0449a70024ed70d11899845b1412fc2",
+      "bytes": 543,
+      "sha256": "e156e89d8580ba52b0957edc0af380c6a470794a20d160a78887f71814235e33"
+    },
+    {
+      "path": "data/source/.git/objects/c7/153c9a5f5889a9cd03e87909b61a931562471a",
+      "bytes": 181,
+      "sha256": "1569ea60862b5d08a19b949492382a3500da0c74724f009fa15a5acdcb88ed9e"
+    },
+    {
+      "path": "data/source/.git/objects/cd/4fb6e5c662c2c706e444b37c131a4a7c6fffc8",
+      "bytes": 263,
+      "sha256": "ee64387abda1689e8d943f72b0ce4da30fd70629fe0544603808cfbb2eacdaf6"
+    },
+    {
+      "path": "data/source/.git/objects/d0/bd8b3055d7ba68eaf4e5ca37ea820090a7c4ba",
+      "bytes": 178,
+      "sha256": "b8903c0d5632e3fd1529bc4c953658e5faa0ef2f72b645d3c3cfb575b9fdf41f"
+    },
+    {
+      "path": "data/source/.git/objects/e4/cf7185267e297fb2f1bbb1d7ec7f594ca7bd2e",
+      "bytes": 165,
+      "sha256": "dcdbcede39df3251dbcb81a8c78501266c8d6cf44a90829cbc0737f6d8fedd1c"
+    },
+    {
+      "path": "data/source/.git/objects/e5/137f813e10c5457d28b3ec1c78746bb93ddc7e",
+      "bytes": 165,
+      "sha256": "b6412b47782d295fd0bdd2641a88b6fd4d572c54f8c24c347ed25cd7af2c276a"
+    },
+    {
+      "path": "data/source/.git/objects/e5/dc713eb4119f805a8f0ad4799b5d9544997cb6",
+      "bytes": 91,
+      "sha256": "65dc7a4a384411a11d6b12490fd939cbacb2b869b91d2a83ca1ef293b1160c65"
+    },
+    {
+      "path": "data/source/.git/objects/e7/42761a91ba799d9caea3316d9b684aa28d8984",
+      "bytes": 1052,
+      "sha256": "276e0a4fd310a6f9374e1858340d9273d32a81fe33f55624cf3fcb346c1ee3e1"
+    },
+    {
+      "path": "data/source/.git/objects/eb/bb2e7d07236578687d66364e700835dcdbfea2",
+      "bytes": 45,
+      "sha256": "7cd8e6dfecf27bf00f3851b0dd1ed5462062b02307e401e99cc586ea9fe61419"
+    },
+    {
+      "path": "data/source/.git/objects/f3/0620962fd7d5ca820754674fb627ad02872758",
+      "bytes": 259,
+      "sha256": "1f6a4e0f5be15db4e762d1edbaabf57a4b8a13ebe15ef4dd7deb8e4a171e23a3"
+    },
+    {
+      "path": "data/source/.git/objects/f6/95b4591ac85bb9fb64ede56cf70597e943908a",
+      "bytes": 5299,
+      "sha256": "64ab05db9a5318f10b385456624280daf1a9a64a30cbe622b08261ac01ca5641"
+    },
+    {
+      "path": "data/source/.git/objects/f6/cb548cbcbf223b36081cc98c135147b2a3dbfe",
+      "bytes": 58,
+      "sha256": "140991cab40698a4723f710d6f530e8080d0dcaafa3ba753c9dac190547bad94"
+    },
+    {
+      "path": "data/source/.git/objects/f9/9e8394e7be7aff045fceb369a89ae5e0766f2e",
+      "bytes": 24,
+      "sha256": "302b5040557db59b9a10aa56e671f57b260d5fac03f93f8a8fa15f05059bd608"
+    },
+    {
+      "path": "data/source/.git/objects/fa/d450d54089b1e770d1feda7ed6c0a9391c71a0",
+      "bytes": 165,
+      "sha256": "e63672c8392d32e777790b74e86897a7d1ff711e002857262a30e69886a9a801"
+    },
+    {
+      "path": "data/source/.git/objects/fd/84c046e133e27ff36ea9879844ffef2c37a755",
+      "bytes": 96,
+      "sha256": "7974689fe4fe939d65619ff3348dc8c0a6e771b2009e42aeb0d2efe93a1e3152"
+    },
+    {
+      "path": "data/source/.git/refs/heads/codex/exp-fixture-platform",
+      "bytes": 41,
+      "sha256": "b9411935b0fcea93bd5359ba587963705c70ab745254bdbf5052c2f3f244defc"
+    },
+    {
+      "path": "data/source/.git/refs/heads/codex/exp-fixture-v1",
+      "bytes": 41,
+      "sha256": "fb7e30b74b268c45d1710b363e48c281eefb59ac66a47a06b3f0044e4b1ba2d1"
+    },
+    {
+      "path": "data/source/.git/refs/heads/codex/exp-fixture-v2",
+      "bytes": 41,
+      "sha256": "95f5aab817d0c9108a311e60b5115552862bf8f8c733538b4e6615495eed6a23"
+    },
+    {
+      "path": "data/source/.git/refs/heads/codex/exp-fixture-v3",
+      "bytes": 41,
+      "sha256": "7cd38fed12ea45b841c246c545a583eaf2acb140caa2d7c369859f49f173d272"
+    },
+    {
+      "path": "data/source/.git/refs/heads/codex/v2-readonly",
+      "bytes": 41,
+      "sha256": "95f5aab817d0c9108a311e60b5115552862bf8f8c733538b4e6615495eed6a23"
+    },
+    {
+      "path": "data/source/.git/refs/heads/codex/v3-joint",
+      "bytes": 41,
+      "sha256": "7cd38fed12ea45b841c246c545a583eaf2acb140caa2d7c369859f49f173d272"
+    },
+    {
+      "path": "data/source/.git/refs/heads/feat/Platform",
+      "bytes": 41,
+      "sha256": "7b121ad59226781de4086e75cf5df18f7a056ae22956fcd6f86cc480ac19968c"
+    },
+    {
+      "path": "data/source/.git/refs/heads/main",
+      "bytes": 41,
+      "sha256": "fb7e30b74b268c45d1710b363e48c281eefb59ac66a47a06b3f0044e4b1ba2d1"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-platform/COMMIT_EDITMSG",
+      "bytes": 22,
+      "sha256": "09323f6ae5b5eb0e409d0daff006e7e73351fe07dfc22bbe6664cde349b814f6"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-platform/commondir",
+      "bytes": 6,
+      "sha256": "340ddcb67a6204f742cd1e28e5b462622dde7daaa8ee36001897196aacdc6d47"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-platform/gitdir",
+      "bytes": 129,
+      "sha256": "2d7ca7d209041f6c6a39d37c3b979f5d8afd94dfce12ce009aa03f2409bef719"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-platform/HEAD",
+      "bytes": 43,
+      "sha256": "b07ba0fc7cff1953a9369459ef79706b768557acc3650c5a152de3d9708ae018"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-platform/index",
+      "bytes": 1895,
+      "sha256": "87c407b217cd58122b87911a3f0d00da6a2a955d229cfac3ae66da96ea0452ac"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-platform/logs/HEAD",
+      "bytes": 662,
+      "sha256": "01c34d2cb72a5b71d871390b87f9af476c916521b6676a3b4c99ba143b3a6e60"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-platform/ORIG_HEAD",
+      "bytes": 41,
+      "sha256": "7b121ad59226781de4086e75cf5df18f7a056ae22956fcd6f86cc480ac19968c"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v1/commondir",
+      "bytes": 6,
+      "sha256": "340ddcb67a6204f742cd1e28e5b462622dde7daaa8ee36001897196aacdc6d47"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v1/gitdir",
+      "bytes": 123,
+      "sha256": "51468a7db36c5a7a2dc20cfc3109926851b235c03d1717f0a188e397c00036b4"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v1/HEAD",
+      "bytes": 37,
+      "sha256": "4fe09d30ae5e72d22049e02dfc552f0210b9ec409a4673c93331d543371ce60b"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v1/index",
+      "bytes": 999,
+      "sha256": "4564e4aaa2c26aa52c3d097a881b119f5de6d648d41981152c3159d613115c38"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v1/logs/HEAD",
+      "bytes": 310,
+      "sha256": "f657fb5696835c7a995797308d8954fa8567ce187cc1445dd5aca0e6403d230f"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v1/ORIG_HEAD",
+      "bytes": 41,
+      "sha256": "fb7e30b74b268c45d1710b363e48c281eefb59ac66a47a06b3f0044e4b1ba2d1"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v2/commondir",
+      "bytes": 6,
+      "sha256": "340ddcb67a6204f742cd1e28e5b462622dde7daaa8ee36001897196aacdc6d47"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v2/gitdir",
+      "bytes": 123,
+      "sha256": "3b69ba4de2bb5cba8e2a0c10eab8cd17f3e21d48166603d04972a55d7e54500e"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v2/HEAD",
+      "bytes": 37,
+      "sha256": "56a78be9d723932b085948d36cdbaf5406e1c724a28708385dda945fdfc753c4"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v2/index",
+      "bytes": 999,
+      "sha256": "5d14efbb6d04ab4c78ee557bba8e2ea81b7d5385fdd15a7375230b88417fdc36"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v2/logs/HEAD",
+      "bytes": 310,
+      "sha256": "5e65a92a1eea5c3dc86efb2891da24f75997e473337801a460c188532096d0c6"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v2/ORIG_HEAD",
+      "bytes": 41,
+      "sha256": "95f5aab817d0c9108a311e60b5115552862bf8f8c733538b4e6615495eed6a23"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v3/commondir",
+      "bytes": 6,
+      "sha256": "340ddcb67a6204f742cd1e28e5b462622dde7daaa8ee36001897196aacdc6d47"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v3/gitdir",
+      "bytes": 123,
+      "sha256": "a477059bbd1df4b1be9caa364b7c35131c5dc4aa35ed6e2186058db1c03ebd8b"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v3/HEAD",
+      "bytes": 37,
+      "sha256": "dfeff98437a1ab2a4a4d283ff835461bdfa6673fba571b830145b62e5cd639b3"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v3/index",
+      "bytes": 999,
+      "sha256": "d9f2f82ed7e217b559c5d69f7e2b8eafaabd02d7c49223d5d9fda75d93808fec"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v3/logs/HEAD",
+      "bytes": 310,
+      "sha256": "7c660689ba5b620341a4a9a85614374003322ec9ecdc7f27ec79a0e478e3fb64"
+    },
+    {
+      "path": "data/source/.git/worktrees/fixture-v3/ORIG_HEAD",
+      "bytes": 41,
+      "sha256": "7cd38fed12ea45b841c246c545a583eaf2acb140caa2d7c369859f49f173d272"
+    },
+    {
+      "path": "data/source/.gitignore",
+      "bytes": 31,
+      "sha256": "393f5f16371f9b5dc4d970957915106d7bb322206c26a11ba10304f3da747d0b"
+    },
+    {
+      "path": "data/source/DATASETS.json",
+      "bytes": 28,
+      "sha256": "f04a22de2cf512812fae272b9049d43133a86ecbd56a79817184c688219fe66e"
+    },
+    {
+      "path": "data/source/reproduction/data_paths.py",
+      "bytes": 4092,
+      "sha256": "bdaf0aabd2b17cfb9564c67607b5c49eca78fccf900ed10157b5c549ab1b4f82"
+    },
+    {
+      "path": "data/source/reproduction/experiment.py",
+      "bytes": 38412,
+      "sha256": "d3f35bfb8bfc9456b02fd280c4a94f5dc629303ff558b8def9bed1f42d90dcd4"
+    },
+    {
+      "path": "data/source/reproduction/launch_linux.ps1.in",
+      "bytes": 2263,
+      "sha256": "1a2cd94d2b1ef7d62d7d13383f39f90f850e95b33b108f0545d04636f36f17e2"
+    },
+    {
+      "path": "data/source/reproduction/linux_launcher.py",
+      "bytes": 915,
+      "sha256": "e250c1fff430325f278d07fc83348b67fdb79c566c2fb6951f6f24e9e4c11a07"
+    },
+    {
+      "path": "data/source/reproduction/retention.py",
+      "bytes": 17539,
+      "sha256": "2a7f8845ea0050bd9282b72a7753e769f5ba79625cc633a3f68cdc3051838f36"
+    },
+    {
+      "path": "data/source/reproduction/run_job.cs",
+      "bytes": 21056,
+      "sha256": "533389f216641b9cf998bb23bc8d87c396acf1c601fa285db14ffe9956423ee2"
+    },
+    {
+      "path": "data/source/reproduction/run_job_linux.c",
+      "bytes": 2700,
+      "sha256": "2c5fb9ce756c27a26b7f030d5c7bc421ed4d65190b688a26db08c82cdde68630"
+    },
+    {
+      "path": "data/source/version.txt",
+      "bytes": 10,
+      "sha256": "ae4368a28750fe225a3856b1bb21680a58f0b814fdf76cfade96bd6b2352dddd"
+    },
+    {
+      "path": "data/trees/fixture-platform/.git",
+      "bytes": 148,
+      "sha256": "9a608ae3283a712a2f221d59560ecc457cef203a5f7108e8a6171a1cbdb23052"
+    },
+    {
+      "path": "data/trees/fixture-platform/.gitignore",
+      "bytes": 31,
+      "sha256": "393f5f16371f9b5dc4d970957915106d7bb322206c26a11ba10304f3da747d0b"
+    },
+    {
+      "path": "data/trees/fixture-platform/data.local.json",
+      "bytes": 148,
+      "sha256": "b66120a3528bdafcb0b1842f79239e28e0037deb2857923742e42fc99e6843eb"
+    },
+    {
+      "path": "data/trees/fixture-platform/DATASETS.json",
+      "bytes": 724,
+      "sha256": "cf2ccafc5be1e0374022f630bb546ab2c69b36abaf513fa71397a5a964c2d26f"
+    },
+    {
+      "path": "data/trees/fixture-platform/evidence/fixture-platform/cpu-001/manifest.json",
+      "bytes": 1813,
+      "sha256": "2c491966d54ab0ba6e708e718809e1053deaeb210c8f1fb232b6f97eb24827c2"
+    },
+    {
+      "path": "data/trees/fixture-platform/experiments/fixture-platform/config.json",
+      "bytes": 97,
+      "sha256": "9ac0c46076cc0548b55d721d3df696e6c90aeca32d50e42c4e4f61eaf1e40722"
+    },
+    {
+      "path": "data/trees/fixture-platform/experiments/fixture-platform/experiment.json",
+      "bytes": 540,
+      "sha256": "f3cd724f0beec6df71e52d2089514b4ebe16d0cb78ad468a3c5c7c846317bb60"
+    },
+    {
+      "path": "data/trees/fixture-platform/reports/fixture-platform/cpu-001.json",
+      "bytes": 727,
+      "sha256": "ed1ea8b20690ebe4755a4e3a385320672d8059730d2d528b62d5501c92448d97"
+    },
+    {
+      "path": "data/trees/fixture-platform/reports/fixture-platform/cpu-001.md",
+      "bytes": 503,
+      "sha256": "ae106f54ef8ba2df5a0bc681a184758d6c2038edb7f9c48f2c70aa2b1b8d3ca7"
+    },
+    {
+      "path": "data/trees/fixture-platform/reports/fixture-platform/README.md",
+      "bytes": 109,
+      "sha256": "38f32029f14b2eac5f9683c353a7ef0344e8bc15a56e23c8f1a5b41f8b883d6f"
+    },
+    {
+      "path": "data/trees/fixture-platform/reproduction/data_paths.py",
+      "bytes": 4180,
+      "sha256": "82f8eae5edbb443ae0ef34d55925cb9e9b791f8966d801b5666c2244ec71613e"
+    },
+    {
+      "path": "data/trees/fixture-platform/reproduction/experiment.py",
+      "bytes": 38412,
+      "sha256": "d3f35bfb8bfc9456b02fd280c4a94f5dc629303ff558b8def9bed1f42d90dcd4"
+    },
+    {
+      "path": "data/trees/fixture-platform/reproduction/launch_linux.ps1.in",
+      "bytes": 2304,
+      "sha256": "7249ae71399926ca737a8a22d20254588b18057d6203e99f6bbd602684b59e3e"
+    },
+    {
+      "path": "data/trees/fixture-platform/reproduction/linux_launcher.py",
+      "bytes": 934,
+      "sha256": "2db1f5c93f46dd5f37acc4c06f94338b9f5b997085b0ae85da3a53072c7f4d77"
+    },
+    {
+      "path": "data/trees/fixture-platform/reproduction/retention.py",
+      "bytes": 17847,
+      "sha256": "1ca709c5fc1568bc3dc52888e013e6a891b21ac5704ff0b6e13958a38b0da8e5"
+    },
+    {
+      "path": "data/trees/fixture-platform/reproduction/run_job.cs",
+      "bytes": 21463,
+      "sha256": "b52b66807e481a084c389914d7879b2bfd5f6195bb2241e0af69721ac9d70bbe"
+    },
+    {
+      "path": "data/trees/fixture-platform/reproduction/run_job_linux.c",
+      "bytes": 2774,
+      "sha256": "5c2915d839c4a964773a73293b48ac9a11c02977eacc16fe810ffaa6d5170f12"
+    },
+    {
+      "path": "data/trees/fixture-platform/version.txt",
+      "bytes": 10,
+      "sha256": "ae4368a28750fe225a3856b1bb21680a58f0b814fdf76cfade96bd6b2352dddd"
+    },
+    {
+      "path": "data/trees/fixture-v1/.git",
+      "bytes": 142,
+      "sha256": "fa932593be139ad28571ab14174df983da8edc9c486a66fd138d079c9792dc7a"
+    },
+    {
+      "path": "data/trees/fixture-v1/.gitignore",
+      "bytes": 31,
+      "sha256": "393f5f16371f9b5dc4d970957915106d7bb322206c26a11ba10304f3da747d0b"
+    },
+    {
+      "path": "data/trees/fixture-v1/data.local.json",
+      "bytes": 148,
+      "sha256": "b66120a3528bdafcb0b1842f79239e28e0037deb2857923742e42fc99e6843eb"
+    },
+    {
+      "path": "data/trees/fixture-v1/DATASETS.json",
+      "bytes": 28,
+      "sha256": "f04a22de2cf512812fae272b9049d43133a86ecbd56a79817184c688219fe66e"
+    },
+    {
+      "path": "data/trees/fixture-v1/experiments/fixture-v1/config.json",
+      "bytes": 91,
+      "sha256": "510665930aba96b111813e450dfe8d8494cd0f45969572cd49345ea56ebd0d03"
+    },
+    {
+      "path": "data/trees/fixture-v1/experiments/fixture-v1/experiment.json",
+      "bytes": 507,
+      "sha256": "1fcb8e82c88d97fb3b734478472583872e74c0a9b9871c35d3682ef232488d5e"
+    },
+    {
+      "path": "data/trees/fixture-v1/reports/fixture-v1/README.md",
+      "bytes": 103,
+      "sha256": "23b8284ad20121781ea06fe6495eda04f5cb96ea2724b1e8f4ea7f08f330ce1a"
+    },
+    {
+      "path": "data/trees/fixture-v1/reproduction/data_paths.py",
+      "bytes": 4180,
+      "sha256": "82f8eae5edbb443ae0ef34d55925cb9e9b791f8966d801b5666c2244ec71613e"
+    },
+    {
+      "path": "data/trees/fixture-v1/reproduction/experiment.py",
+      "bytes": 38412,
+      "sha256": "d3f35bfb8bfc9456b02fd280c4a94f5dc629303ff558b8def9bed1f42d90dcd4"
+    },
+    {
+      "path": "data/trees/fixture-v1/reproduction/launch_linux.ps1.in",
+      "bytes": 2304,
+      "sha256": "7249ae71399926ca737a8a22d20254588b18057d6203e99f6bbd602684b59e3e"
+    },
+    {
+      "path": "data/trees/fixture-v1/reproduction/linux_launcher.py",
+      "bytes": 934,
+      "sha256": "2db1f5c93f46dd5f37acc4c06f94338b9f5b997085b0ae85da3a53072c7f4d77"
+    },
+    {
+      "path": "data/trees/fixture-v1/reproduction/retention.py",
+      "bytes": 17847,
+      "sha256": "1ca709c5fc1568bc3dc52888e013e6a891b21ac5704ff0b6e13958a38b0da8e5"
+    },
+    {
+      "path": "data/trees/fixture-v1/reproduction/run_job.cs",
+      "bytes": 21463,
+      "sha256": "b52b66807e481a084c389914d7879b2bfd5f6195bb2241e0af69721ac9d70bbe"
+    },
+    {
+      "path": "data/trees/fixture-v1/reproduction/run_job_linux.c",
+      "bytes": 2774,
+      "sha256": "5c2915d839c4a964773a73293b48ac9a11c02977eacc16fe810ffaa6d5170f12"
+    },
+    {
+      "path": "data/trees/fixture-v1/version.txt",
+      "bytes": 4,
+      "sha256": "2dfede0e6610c473959c963b292fcec325452acba33fd1bba21110e04933df53"
+    },
+    {
+      "path": "data/trees/fixture-v2/.git",
+      "bytes": 142,
+      "sha256": "2b02c4de454b1b35965543fbef381f577ffdc77604891526ba8bd75bb029ca82"
+    },
+    {
+      "path": "data/trees/fixture-v2/.gitignore",
+      "bytes": 31,
+      "sha256": "393f5f16371f9b5dc4d970957915106d7bb322206c26a11ba10304f3da747d0b"
+    },
+    {
+      "path": "data/trees/fixture-v2/data.local.json",
+      "bytes": 148,
+      "sha256": "b66120a3528bdafcb0b1842f79239e28e0037deb2857923742e42fc99e6843eb"
+    },
+    {
+      "path": "data/trees/fixture-v2/DATASETS.json",
+      "bytes": 28,
+      "sha256": "f04a22de2cf512812fae272b9049d43133a86ecbd56a79817184c688219fe66e"
+    },
+    {
+      "path": "data/trees/fixture-v2/experiments/fixture-v2/config.json",
+      "bytes": 91,
+      "sha256": "fa3fcd57365793c31a7ce6e0bc6c5fc7f86d5ac0c109890b439c3a17f4465b73"
+    },
+    {
+      "path": "data/trees/fixture-v2/experiments/fixture-v2/experiment.json",
+      "bytes": 520,
+      "sha256": "e96e692bbc14c1c6cf55800ebe71728d801cd02a83431d551dca70dffd570816"
+    },
+    {
+      "path": "data/trees/fixture-v2/reports/fixture-v2/README.md",
+      "bytes": 103,
+      "sha256": "f4826e4ad43e4fa16b26495815f6de6eee9d297984305fae2857e988be55035c"
+    },
+    {
+      "path": "data/trees/fixture-v2/reproduction/data_paths.py",
+      "bytes": 4180,
+      "sha256": "82f8eae5edbb443ae0ef34d55925cb9e9b791f8966d801b5666c2244ec71613e"
+    },
+    {
+      "path": "data/trees/fixture-v2/reproduction/experiment.py",
+      "bytes": 38412,
+      "sha256": "d3f35bfb8bfc9456b02fd280c4a94f5dc629303ff558b8def9bed1f42d90dcd4"
+    },
+    {
+      "path": "data/trees/fixture-v2/reproduction/launch_linux.ps1.in",
+      "bytes": 2304,
+      "sha256": "7249ae71399926ca737a8a22d20254588b18057d6203e99f6bbd602684b59e3e"
+    },
+    {
+      "path": "data/trees/fixture-v2/reproduction/linux_launcher.py",
+      "bytes": 934,
+      "sha256": "2db1f5c93f46dd5f37acc4c06f94338b9f5b997085b0ae85da3a53072c7f4d77"
+    },
+    {
+      "path": "data/trees/fixture-v2/reproduction/retention.py",
+      "bytes": 17847,
+      "sha256": "1ca709c5fc1568bc3dc52888e013e6a891b21ac5704ff0b6e13958a38b0da8e5"
+    },
+    {
+      "path": "data/trees/fixture-v2/reproduction/run_job.cs",
+      "bytes": 21463,
+      "sha256": "b52b66807e481a084c389914d7879b2bfd5f6195bb2241e0af69721ac9d70bbe"
+    },
+    {
+      "path": "data/trees/fixture-v2/reproduction/run_job_linux.c",
+      "bytes": 2774,
+      "sha256": "5c2915d839c4a964773a73293b48ac9a11c02977eacc16fe810ffaa6d5170f12"
+    },
+    {
+      "path": "data/trees/fixture-v2/version.txt",
+      "bytes": 4,
+      "sha256": "aa9f2b1ade2d2326597eb648bedb4f13bb5b4f4e1228fe317fdd2ead71b85b68"
+    },
+    {
+      "path": "data/trees/fixture-v3/.git",
+      "bytes": 142,
+      "sha256": "57edc3955cf0509001a60dc9a9413c3afbbe2e67816c63265ef81211babd5780"
+    },
+    {
+      "path": "data/trees/fixture-v3/.gitignore",
+      "bytes": 31,
+      "sha256": "393f5f16371f9b5dc4d970957915106d7bb322206c26a11ba10304f3da747d0b"
+    },
+    {
+      "path": "data/trees/fixture-v3/data.local.json",
+      "bytes": 148,
+      "sha256": "b66120a3528bdafcb0b1842f79239e28e0037deb2857923742e42fc99e6843eb"
+    },
+    {
+      "path": "data/trees/fixture-v3/DATASETS.json",
+      "bytes": 28,
+      "sha256": "f04a22de2cf512812fae272b9049d43133a86ecbd56a79817184c688219fe66e"
+    },
+    {
+      "path": "data/trees/fixture-v3/experiments/fixture-v3/config.json",
+      "bytes": 91,
+      "sha256": "0372a3232f9ce9d8eec609e9e3c21a25ae75a7cb1950f39d5eb63b22012e46a2"
+    },
+    {
+      "path": "data/trees/fixture-v3/experiments/fixture-v3/experiment.json",
+      "bytes": 528,
+      "sha256": "f4f561089d9d09b83245c07368a798275863a1074c2d3c9848c6d431fa0428d2"
+    },
+    {
+      "path": "data/trees/fixture-v3/reports/fixture-v3/README.md",
+      "bytes": 103,
+      "sha256": "e9fd68118e582fd3a60c4cdba4ba89cce547ed2429169e4676bcafeec19a355c"
+    },
+    {
+      "path": "data/trees/fixture-v3/reproduction/data_paths.py",
+      "bytes": 4180,
+      "sha256": "82f8eae5edbb443ae0ef34d55925cb9e9b791f8966d801b5666c2244ec71613e"
+    },
+    {
+      "path": "data/trees/fixture-v3/reproduction/experiment.py",
+      "bytes": 38412,
+      "sha256": "d3f35bfb8bfc9456b02fd280c4a94f5dc629303ff558b8def9bed1f42d90dcd4"
+    },
+    {
+      "path": "data/trees/fixture-v3/reproduction/launch_linux.ps1.in",
+      "bytes": 2304,
+      "sha256": "7249ae71399926ca737a8a22d20254588b18057d6203e99f6bbd602684b59e3e"
+    },
+    {
+      "path": "data/trees/fixture-v3/reproduction/linux_launcher.py",
+      "bytes": 934,
+      "sha256": "2db1f5c93f46dd5f37acc4c06f94338b9f5b997085b0ae85da3a53072c7f4d77"
+    },
+    {
+      "path": "data/trees/fixture-v3/reproduction/retention.py",
+      "bytes": 17847,
+      "sha256": "1ca709c5fc1568bc3dc52888e013e6a891b21ac5704ff0b6e13958a38b0da8e5"
+    },
+    {
+      "path": "data/trees/fixture-v3/reproduction/run_job.cs",
+      "bytes": 21463,
+      "sha256": "b52b66807e481a084c389914d7879b2bfd5f6195bb2241e0af69721ac9d70bbe"
+    },
+    {
+      "path": "data/trees/fixture-v3/reproduction/run_job_linux.c",
+      "bytes": 2774,
+      "sha256": "5c2915d839c4a964773a73293b48ac9a11c02977eacc16fe810ffaa6d5170f12"
+    },
+    {
+      "path": "data/trees/fixture-v3/version.txt",
+      "bytes": 4,
+      "sha256": "5c59b213e8e1efa6f60b0b3fe9c8efe3e206adfb92ed8481e1e8bb37f1503bea"
+    },
+    {
+      "path": "data/workflow-cpu-check.json",
+      "bytes": 926,
+      "sha256": "046e5c652fc43a46142c1e3f640fd1951485a187241fc86796cd7221d14f7f4e"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 467,
+      "sha256": "f2e2d34b3796824175767eebc50ef78e3624fc6bc0a84310564b4e885edfdf2e"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 838,
+      "sha256": "66d6c661de2f0b1440d5daa606f4c20f3e89cbea63367c18411a6cd51c3c1175"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "562f87e63ae918f27bbfc5c1ce56a5b17d536645671c063cc85d4859a2d29f99"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 4242,
+      "sha256": "1d12faeec4ca7218c63c848de5569fd3b1aa537315ecb83e3784156dd358d37c"
+    },
+    {
+      "path": "run.json",
+      "bytes": 8950,
+      "sha256": "ddb0cb7637e8690d1cfeecd54f24bc914320e2fcdb50f747e6b4db2f0fcee520"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 799,
+      "sha256": "3a74770eba8c4d0eab0a4b9e9e6153c55efab04a9178f365117e016551de3715"
+    }
+  ],
+  "file_count": 197,
+  "total_bytes": 554891,
+  "input_objects": [
+    {
+      "storage_path": "inputs/21a686dc348a4d3f8243894d34b1ee84e3f2f8f996a77c7da714b25ea31b2f72",
+      "bytes": 52717,
+      "sha256": "21a686dc348a4d3f8243894d34b1ee84e3f2f8f996a77c7da714b25ea31b2f72"
+    }
+  ]
+}

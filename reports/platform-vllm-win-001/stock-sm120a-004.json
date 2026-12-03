@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "stock-sm120a-004",
+  "version": "platform",
+  "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+  "code_tree": "e5fb23bafeec43b203ee930133cbe6ba398add87",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "真实 vLLM stock 请求完成。保存 Prefill 和 Decode 的 ATen/GPU 消费者、embedding、完整 logits、有效 KV 和采样 token。",
+  "manifest": "evidence/platform-vllm-win-001/stock-sm120a-004/manifest.json",
+  "manifest_sha256": "8f7140ef2429f99636a43b083fd2c1adcd93e8eb52be3d9c5e08fe2854062e34",
+  "created_utc": "2026-12-03T07:21:46.235144+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

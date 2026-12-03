@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "legacy-sm120a-005",
+  "version": "platform",
+  "code_commit": "a825a9699c6b90a38c6b9b9f0d4c55d51430828e",
+  "code_tree": "e8c647d8cb551b52e1220fe692c246765fbf9961",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "原 Windows 安装产品身份匹配，旧 tile fixture、错误索引、两份 Host DLL 的 C ABI 正负例通过。F1 的历史执行端点独立标识。",
+  "manifest": "evidence/platform-vllm-win-001/legacy-sm120a-005/manifest.json",
+  "manifest_sha256": "a139dc429de9c4b687e07bb4452cd49ecd3cfc8cf0e06e0ff2ba587a90620af7",
+  "created_utc": "2026-12-03T07:21:38.192389+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "stock-sm120a-003",
+  "version": "platform",
+  "code_commit": "d7b94d5f240344e22b3238630c0af6ae53ebdf1f",
+  "code_tree": "78a304f636243c83e7523d59cd016ab5133387e9",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-vllm-win-001/stock-sm120a-003"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 1979,
+      "sha256": "9228838e1fdac6e38f2f00b1841a82c558d4121be456cf18d53952687b23beed"
+    },
+    {
+      "path": "data/worker-job.json",
+      "bytes": 291,
+      "sha256": "74b4b37253a8235ba6647a6ff47f647fd9ee882d92dfdd6dcee896ac5e038f93"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 465,
+      "sha256": "76e810ef4b2643c4b97f5cd499c543e79c119088d8efeca07c70774e580f8f40"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 838,
+      "sha256": "66d6c661de2f0b1440d5daa606f4c20f3e89cbea63367c18411a6cd51c3c1175"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "8005abb4964facfbc38eb82aec5494944ab7ed3819fe81686741d019daddc93c"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 4818,
+      "sha256": "c0ca4b2abc2c3f0a8731593f9fc8b1592188173a3ffd72379ff346b51245c692"
+    },
+    {
+      "path": "run.json",
+      "bytes": 9946,
+      "sha256": "b98e16a49924058f001c49894b7797a1a3482c1a7263bfd18d04c23332d9bd77"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 4618,
+      "sha256": "1a9b050d8b19471aac83ac749cee9175fd64ecb796ebd14e09d09fbc0b138d72"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 6715,
+      "sha256": "3921e90c0f4888f0702c403c5e7c6083cd0a5c21e41a182ccf0dbf52f881ce03"
+    }
+  ],
+  "file_count": 9,
+  "total_bytes": 29773,
+  "input_objects": [
+    {
+      "storage_path": "inputs/02e5b86fa91e8fc3d70ae4b575ac8a04823f0b6408ca53d6a3d2c1665652cf96",
+      "bytes": 23119,
+      "sha256": "02e5b86fa91e8fc3d70ae4b575ac8a04823f0b6408ca53d6a3d2c1665652cf96"
+    },
+    {
+      "storage_path": "inputs/a3afa486cf92282d4f1f5fae3bc57b319e2c70be00b2dd55f865024d4ad8f531",
+      "bytes": 21152,
+      "sha256": "a3afa486cf92282d4f1f5fae3bc57b319e2c70be00b2dd55f865024d4ad8f531"
+    }
+  ]
+}

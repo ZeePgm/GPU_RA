@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "short-sm120a-001",
+  "version": "platform",
+  "code_commit": "aeba7777f2b3ba7cc2a3865b2483f4d71a44a92d",
+  "code_tree": "a696b11cd673c80f8ae77cf85a57a34fc1a8b23d",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "未插桩预热在跨 Windows CUDA 运行时查询宿主函数属性时返回 invalid resource handle，尚未取得有效短测。",
+  "manifest": "evidence/platform-vllm-win-001/short-sm120a-001/manifest.json",
+  "manifest_sha256": "f12ae45b8f9cb09db340105f0fbb982d50ca76424eefba3d31b2bf7138ffd200",
+  "created_utc": "2026-12-03T07:21:42.674682+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

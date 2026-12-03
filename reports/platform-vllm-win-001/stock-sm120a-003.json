@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "stock-sm120a-003",
+  "version": "platform",
+  "code_commit": "d7b94d5f240344e22b3238630c0af6ae53ebdf1f",
+  "code_tree": "78a304f636243c83e7523d59cd016ab5133387e9",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "worker 建立回环通信后，框架默认显存预留 92% 超过启动时空闲显存，启动检查拒绝。未执行模型请求。",
+  "manifest": "evidence/platform-vllm-win-001/stock-sm120a-003/manifest.json",
+  "manifest_sha256": "10729b96c14f8cb9eea1f98ee84e9bbd2869ee95afb49dcc70b9bc1385be1f04",
+  "created_utc": "2026-12-03T07:21:45.670513+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

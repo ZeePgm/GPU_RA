@@ -1575,6 +1575,405 @@
         "relative_to": "data_root.parent",
         "path": "runs/platform-vllm-001/stock-sm89-002"
       }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "acceptance-sm120a-001",
+      "code_commit": "a825a9699c6b90a38c6b9b9f0d4c55d51430828e",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/acceptance-sm120a-001/manifest.json",
+        "bytes": 3584,
+        "sha256": "5efd5f2c4c339fcc1de6c15a9d00e5b8a5fd5eaad0aa01207ad173ccf4069e47"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/acceptance-sm120a-001.json",
+        "bytes": 840,
+        "sha256": "a2ad391dddf18d03da510890f988353fdb99e840d2e647c018717617f1723b0e"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/acceptance-sm120a-001"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "base-sm120a-004",
+      "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/base-sm120a-004/manifest.json",
+        "bytes": 7458,
+        "sha256": "cbddb3b2b46442e439e182d2ef4efd880c9ec7c9cbd05dc919ff1d53dc0e1a46"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/base-sm120a-004.json",
+        "bytes": 834,
+        "sha256": "a9fe31b42dac8cb0cbdfa35666c704c2873d2c6ea320ab47ebb0cfdb4cd83d0a"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/base-sm120a-004"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "calibration-sm120a-004",
+      "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/calibration-sm120a-004/manifest.json",
+        "bytes": 8476,
+        "sha256": "cdb5057e8e67b41bfcf7ca942cb36b82f1a8734d94dfbe31db383e02d054cdf5"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/calibration-sm120a-004.json",
+        "bytes": 864,
+        "sha256": "155bdd19282cd6a789788a23831cbb3fa486527e3ff5107499af97fca5e64fe3"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/calibration-sm120a-004"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "governance-sm120a-001",
+      "code_commit": "6c4f708897f48622790c5375ea6a83bf4ac2dfb3",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/governance-sm120a-001/manifest.json",
+        "bytes": 36718,
+        "sha256": "26c1173c28bd96302f089bbcffa8dc6b286027b19b281b3bdfb8810e1d80efdb"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/governance-sm120a-001.json",
+        "bytes": 825,
+        "sha256": "21fb6a615563c2547f37dfabe988d4616954777e5ec60639abcf93625e559342"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/governance-sm120a-001"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "hold-sm120a-004",
+      "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/hold-sm120a-004/manifest.json",
+        "bytes": 7458,
+        "sha256": "ff3f549cb2bb0ad0e62fed52fa04601a2542453f686e8e53374feb2e1201389a"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/hold-sm120a-004.json",
+        "bytes": 830,
+        "sha256": "002a2d99ef90e299a2f6f13329605b17908e0ca8ceb9972854987f890feeaadc"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/hold-sm120a-004"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "legacy-sm120a-004",
+      "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/legacy-sm120a-004/manifest.json",
+        "bytes": 2349,
+        "sha256": "0cdf14242e401f5f68775e242afa10206bf91c519c2a903b92797bf856ec723e"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/legacy-sm120a-004.json",
+        "bytes": 903,
+        "sha256": "59b6c43650eb595ee407d7f60651a63e7a98df4ad6f520f33509b77b0ed30d4e"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/legacy-sm120a-004"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "legacy-sm120a-005",
+      "code_commit": "a825a9699c6b90a38c6b9b9f0d4c55d51430828e",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/legacy-sm120a-005/manifest.json",
+        "bytes": 6010,
+        "sha256": "a139dc429de9c4b687e07bb4452cd49ecd3cfc8cf0e06e0ff2ba587a90620af7"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/legacy-sm120a-005.json",
+        "bytes": 889,
+        "sha256": "fe579e46794b280f4bd4d06999b6dfcaaa10881d75cbbe85bd27c7b0e4809969"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/legacy-sm120a-005"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "modules-sm120a-001",
+      "code_commit": "6c4f708897f48622790c5375ea6a83bf4ac2dfb3",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/modules-sm120a-001/manifest.json",
+        "bytes": 2073,
+        "sha256": "09722e0cb13af1d2296995a0699e51b68d8784af6da9bbe90e1717f00dbad1d3"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/modules-sm120a-001.json",
+        "bytes": 843,
+        "sha256": "0a55831455b6ac7eb7f82641037a64f38d910213884531862ccd6f5a52bb0261"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/modules-sm120a-001"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "modules-sm120a-002",
+      "code_commit": "d7b94d5f240344e22b3238630c0af6ae53ebdf1f",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/modules-sm120a-002/manifest.json",
+        "bytes": 2504,
+        "sha256": "c3d9cbe77d54dea9630d110168a386464d494fde3754590a74ab997a36e13a2a"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/modules-sm120a-002.json",
+        "bytes": 843,
+        "sha256": "fe8ca54cba25d336a5af4c3a394ae8fd083db772e9243dfa83ed83eba0eb0d3d"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/modules-sm120a-002"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "native-sm120a-004",
+      "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/native-sm120a-004/manifest.json",
+        "bytes": 4096,
+        "sha256": "975d5b8e0f2184d7c3b6c91cd1ef4238d84274c7bc4b12e89a7cda53874b43a3"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/native-sm120a-004.json",
+        "bytes": 843,
+        "sha256": "7af4ed15e2619729df39f157d96303317c3dfb321371965cf32511efa7fe4422"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/native-sm120a-004"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "plan-sm120a-004",
+      "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/plan-sm120a-004/manifest.json",
+        "bytes": 2281,
+        "sha256": "55726f5ff49593d5eb1c6add9914fab75a7e26cb2a64566920bcd8eb09591e93"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/plan-sm120a-004.json",
+        "bytes": 835,
+        "sha256": "6ea8456f1b348b4bab62c4f204da8242ce18447ea3401ae1e73dfda526fe4731"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/plan-sm120a-004"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "ready-sm120a-004",
+      "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/ready-sm120a-004/manifest.json",
+        "bytes": 2500,
+        "sha256": "04b790a3995bedec80964535cc37f5e414a40a1f571d67eff033afd554ff1af9"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/ready-sm120a-004.json",
+        "bytes": 809,
+        "sha256": "444f62094e3fa2ba05f1b85c874ace22766c2a7bd7e898becaecd993fe4caafe"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/ready-sm120a-004"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "replay-sm120a-004",
+      "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/replay-sm120a-004/manifest.json",
+        "bytes": 7416,
+        "sha256": "92438c672ae68b10c90fb25f4dece97074d8166a7c54a421ea822a4c4ee407fa"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/replay-sm120a-004.json",
+        "bytes": 840,
+        "sha256": "5df06d76ad5f6ac2b19bd2b474a681d144d36630b85ffd99bca490fd75658cf9"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/replay-sm120a-004"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "routing-sm120a-001",
+      "code_commit": "6c4f708897f48622790c5375ea6a83bf4ac2dfb3",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/routing-sm120a-001/manifest.json",
+        "bytes": 2677,
+        "sha256": "a08afcde39a9e54bb9cf06bb400ec53d505161c8d5d56f25873e846951bcfed3"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/routing-sm120a-001.json",
+        "bytes": 829,
+        "sha256": "c5e45de47e564b1e7bceaab6b8e8b861c49fd00ffd717ef5c589d14c36328a0b"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/routing-sm120a-001"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "short-sm120a-001",
+      "code_commit": "aeba7777f2b3ba7cc2a3865b2483f4d71a44a92d",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/short-sm120a-001/manifest.json",
+        "bytes": 2132,
+        "sha256": "f12ae45b8f9cb09db340105f0fbb982d50ca76424eefba3d31b2bf7138ffd200"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/short-sm120a-001.json",
+        "bytes": 859,
+        "sha256": "ec3e46208e5fb8213321cc66dfdb5dbb66052f5c4262d5144eb9c147b0595d40"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/short-sm120a-001"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "short-sm120a-002",
+      "code_commit": "18e4b5611a5a360a38e65b38266a8a7021876b5e",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/short-sm120a-002/manifest.json",
+        "bytes": 8564,
+        "sha256": "8ae4f2ca4db94d3d35ebafab349bc38c77474ade0213ee30dd7c28e053b0b915"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/short-sm120a-002.json",
+        "bytes": 871,
+        "sha256": "d385f40a1ef63e22d63c25a115d798a85e7972d9c820cd547ec2629ca605c239"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/short-sm120a-002"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "short-sm120a-004",
+      "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/short-sm120a-004/manifest.json",
+        "bytes": 8564,
+        "sha256": "1afe34ceef19ec3d596f58d677d6da371676e23664ffe9eabf115f9bf1d718cc"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/short-sm120a-004.json",
+        "bytes": 871,
+        "sha256": "c293f66f61160a7b75eba28e61a15bd4e59f63ed05ff44d51c9194599d89a095"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/short-sm120a-004"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "stock-sm120a-001",
+      "code_commit": "aeba7777f2b3ba7cc2a3865b2483f4d71a44a92d",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/stock-sm120a-001/manifest.json",
+        "bytes": 2134,
+        "sha256": "b163904c707f677b98b701b8574537e34d9017e55753aeed16c54098569ecd15"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/stock-sm120a-001.json",
+        "bytes": 819,
+        "sha256": "ac282f0db25e5ac8afe1a79b75291d7bf15eae0f27df5d3e094c0ed1989540ca"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/stock-sm120a-001"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "stock-sm120a-002",
+      "code_commit": "18e4b5611a5a360a38e65b38266a8a7021876b5e",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/stock-sm120a-002/manifest.json",
+        "bytes": 2290,
+        "sha256": "d1342e8cb8efd0ee879cb3e589cb165d28ba16420e323fa570e153beaa879b07"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/stock-sm120a-002.json",
+        "bytes": 895,
+        "sha256": "52dfc59768b29970fd21022e3d1d87d4c70a2029cd910ad45ecf4a8cc18cd9e3"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/stock-sm120a-002"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "stock-sm120a-003",
+      "code_commit": "d7b94d5f240344e22b3238630c0af6ae53ebdf1f",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/stock-sm120a-003/manifest.json",
+        "bytes": 2289,
+        "sha256": "10729b96c14f8cb9eea1f98ee84e9bbd2869ee95afb49dcc70b9bc1385be1f04"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/stock-sm120a-003.json",
+        "bytes": 863,
+        "sha256": "5014b087a9be3a9955a98f6dd2155256b397cc6f92d469063710a904750932ad"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/stock-sm120a-003"
+      }
+    },
+    {
+      "experiment_id": "platform-vllm-win-001",
+      "run_id": "stock-sm120a-004",
+      "code_commit": "d97b84550035514c96a1688a87375eec52aaf928",
+      "manifest": {
+        "path": "evidence/platform-vllm-win-001/stock-sm120a-004/manifest.json",
+        "bytes": 4092,
+        "sha256": "8f7140ef2429f99636a43b083fd2c1adcd93e8eb52be3d9c5e08fe2854062e34"
+      },
+      "report": {
+        "path": "reports/platform-vllm-win-001/stock-sm120a-004.json",
+        "bytes": 871,
+        "sha256": "ea710757744f7458b426c867d67cc2919bbc4251a72f0d9d6fb0ae8ac84656da"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-vllm-win-001/stock-sm120a-004"
+      }
     }
   ]
 }

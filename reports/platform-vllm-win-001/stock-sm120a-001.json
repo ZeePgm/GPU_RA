@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "stock-sm120a-001",
+  "version": "platform",
+  "code_commit": "aeba7777f2b3ba7cc2a3865b2483f4d71a44a92d",
+  "code_tree": "a696b11cd673c80f8ae77cf85a57a34fc1a8b23d",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "原 xgrammar 原生库无法在冻结的 TVM FFI 0.1.9 下加载，未进入模型请求。",
+  "manifest": "evidence/platform-vllm-win-001/stock-sm120a-001/manifest.json",
+  "manifest_sha256": "b163904c707f677b98b701b8574537e34d9017e55753aeed16c54098569ecd15",
+  "created_utc": "2026-12-03T07:21:44.570881+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "stock-sm120a-002",
+  "version": "platform",
+  "code_commit": "18e4b5611a5a360a38e65b38266a8a7021876b5e",
+  "code_tree": "d77ae9d5dc70f21f8c310c5f01a08077b4923991",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "run_status": "failed",
+  "exit_code": -1,
+  "verdict": "failed",
+  "conclusion": "单机 worker 选到虚拟网卡的 198.18.0.1，TCPStore 套接字连接失败并持续重试。结束该次子进程以保留启动失败记录，未执行请求。",
+  "manifest": "evidence/platform-vllm-win-001/stock-sm120a-002/manifest.json",
+  "manifest_sha256": "d1342e8cb8efd0ee879cb3e589cb165d28ba16420e323fa570e153beaa879b07",
+  "created_utc": "2026-12-03T07:21:45.118149+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

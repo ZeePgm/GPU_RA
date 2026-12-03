@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-vllm-win-001",
+  "run_id": "legacy-sm120a-005",
+  "version": "platform",
+  "code_commit": "a825a9699c6b90a38c6b9b9f0d4c55d51430828e",
+  "code_tree": "e8c647d8cb551b52e1220fe692c246765fbf9961",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-vllm-win-001/legacy-sm120a-005"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 1979,
+      "sha256": "9228838e1fdac6e38f2f00b1841a82c558d4121be456cf18d53952687b23beed"
+    },
+    {
+      "path": "data/base/budget-intervals.jsonl",
+      "bytes": 3700,
+      "sha256": "1d9facba71e6760033c42e63b6720eaf12505f652938f7030581765ec2ca1b01"
+    },
+    {
+      "path": "data/base/controlled.f32",
+      "bytes": 24576,
+      "sha256": "ac30831b4d51efd9d7e0ee19fc20835ab171f1ca8ea4f0cfad4fe699a867fbcc"
+    },
+    {
+      "path": "data/base/initialization-budget.json",
+      "bytes": 4573,
+      "sha256": "5798f5ead96cb9cac81976df5c3eee7182a33340f669e1ee045803c48cf963d0"
+    },
+    {
+      "path": "data/base/result.json",
+      "bytes": 2477,
+      "sha256": "5e25298a6dea83763d0b218a7741437370383480a0a111c0bd2ca060204f8ef2"
+    },
+    {
+      "path": "data/base.log",
+      "bytes": 1387,
+      "sha256": "53d6decdd17e71a404ccafd0c58ae7d1fa0b1d1735695267c1097d2532089abd"
+    },
+    {
+      "path": "data/hold/budget-intervals.jsonl",
+      "bytes": 3700,
+      "sha256": "c5ff72c7601cfb99883bf23dcaaefb7c32bdd82014b58b2cb0705f9dcb87eda8"
+    },
+    {
+      "path": "data/hold/controlled.f32",
+      "bytes": 24576,
+      "sha256": "ac30831b4d51efd9d7e0ee19fc20835ab171f1ca8ea4f0cfad4fe699a867fbcc"
+    },
+    {
+      "path": "data/hold/initialization-budget.json",
+      "bytes": 4566,
+      "sha256": "40a1ed2e5dc0450993ef43d4841410b59792e9cac09cda942f4a993cd024a575"
+    },
+    {
+      "path": "data/hold/result.json",
+      "bytes": 2743,
+      "sha256": "53e9fd2f6c4890ab8c3a83e603c71b42502d3475c3f897ab9e6ed22f0ee24185"
+    },
+    {
+      "path": "data/hold.log",
+      "bytes": 1566,
+      "sha256": "f98b61a308f4022fef495d5fa5130bbed1b1b34c8da3243f6cc9be1d8da51a4a"
+    },
+    {
+      "path": "data/pending/plan.json",
+      "bytes": 690,
+      "sha256": "177bc1dda90a909a9ae0bde9b2164979518f163f5201a91b400efaded1cd2dad"
+    },
+    {
+      "path": "data/pending.log",
+      "bytes": 590,
+      "sha256": "646bd2f375ef63e3e537d6bc2f477957f09ed6652655dfaea5b13f7837d5fe31"
+    },
+    {
+      "path": "data/profile/compute-profile.json",
+      "bytes": 273177,
+      "sha256": "4fd3119c680a50d9c8921145969a1a9d6eb991202dd01008220a20915ef3e1d9"
+    },
+    {
+      "path": "data/profile/result.json",
+      "bytes": 418,
+      "sha256": "b7f89e5fd6b84429226064694136b6fe2c87dc2c6fb5422115810fcecdd09a72"
+    },
+    {
+      "path": "data/profile/sliced.f32",
+      "bytes": 24576,
+      "sha256": "ac30831b4d51efd9d7e0ee19fc20835ab171f1ca8ea4f0cfad4fe699a867fbcc"
+    },
+    {
+      "path": "data/profile/unsliced.f32",
+      "bytes": 24576,
+      "sha256": "ac30831b4d51efd9d7e0ee19fc20835ab171f1ca8ea4f0cfad4fe699a867fbcc"
+    },
+    {
+      "path": "data/profile.log",
+      "bytes": 359,
+      "sha256": "5f496fd0dc5349dcde6882b2c13f8675cbc6917efd15e01b75caf5d51bf2d0b0"
+    },
+    {
+      "path": "data/ready/plan.json",
+      "bytes": 764,
+      "sha256": "cc173de56e0455e34e36ceced23cb5e63dd2717741a723bc53fbb5556b6ed889"
+    },
+    {
+      "path": "data/ready.log",
+      "bytes": 660,
+      "sha256": "71e8a23101449de61c7e060a64862c7c63aee40c52a6cba737e4674bf2b70f0a"
+    },
+    {
+      "path": "data/regression-check.json",
+      "bytes": 23252,
+      "sha256": "92696f312aaa50e0e79c74f5fcf163e0a3e26502823fb359bafe532ef6df45eb"
+    },
+    {
+      "path": "data/wrong-index/budget-intervals.jsonl",
+      "bytes": 2355,
+      "sha256": "0567cf6ddc1cbe05e531653c74f612d9fced9132d15717fc4b6a8bd7bde67b0f"
+    },
+    {
+      "path": "data/wrong-index/fault.json",
+      "bytes": 124,
+      "sha256": "4dbad01377d7aa16e78e4d24e0470c5ada7b3ed61003aa726b2f94a4ccffdf1d"
+    },
+    {
+      "path": "data/wrong-index.log",
+      "bytes": 111,
+      "sha256": "69ba2741779f1c9ae93bb240409eb3198daee213f36a5e29d66f57ed2ebc278f"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 466,
+      "sha256": "835fe9d2784e82c05aa25b842396743c7513904a1b8b8f2b45a6c6c55635af17"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 838,
+      "sha256": "66d6c661de2f0b1440d5daa606f4c20f3e89cbea63367c18411a6cd51c3c1175"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "61d89d2184b74dd6e7e67d83bf5047e91be913639bb22417064768b38e628a2e"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 4956,
+      "sha256": "1104082d0dd1fa98d9ff9eb1db6948bb29d2e4f1efd4f4968fb29f4f6c233d56"
+    },
+    {
+      "path": "run.json",
+      "bytes": 10241,
+      "sha256": "6133fe45d1e77262c4fc95c471bca24a6ad31fd577c698e36e0f9608e7ca5438"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "file_count": 31,
+  "total_bytes": 444099,
+  "input_objects": [
+    {
+      "storage_path": "inputs/f86a391b4d730ba9c94e62435b8c14fb57ad8ff88cf0e2b9f16f94fb797ed7d4",
+      "bytes": 23189,
+      "sha256": "f86a391b4d730ba9c94e62435b8c14fb57ad8ff88cf0e2b9f16f94fb797ed7d4"
+    },
+    {
+      "storage_path": "inputs/a668a2091d3a1d7832a4d47ec86f0229cdd98c72b163217c99a304d4db414c0f",
+      "bytes": 21152,
+      "sha256": "a668a2091d3a1d7832a4d47ec86f0229cdd98c72b163217c99a304d4db414c0f"
+    },
+    {
+      "storage_path": "inputs/62247f5162845c0187033750885cbd66ef197e3c68f260461f84c9f9a6021cf1",
+      "bytes": 17696,
+      "sha256": "62247f5162845c0187033750885cbd66ef197e3c68f260461f84c9f9a6021cf1"
+    }
+  ]
+}
