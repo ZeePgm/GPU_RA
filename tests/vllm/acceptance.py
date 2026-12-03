@@ -133,6 +133,10 @@ def evaluate(args):
     dest.mkdir(parents=True,exist_ok=False)
     roots={k:args.runs/(k+"-"+args.endpoint+"-"+args.suffix) for k in ("short","stock","native","plan","calibration","ready","base","hold")}
     roots.update(replay=args.runs/args.replay,legacy=args.runs/args.legacy)
+    if args.run_map:
+        named=read(args.run_map)
+        assert set(named)==set(roots) and all(Path(v).name==v and v.startswith(k+"-"+args.endpoint+"-") for k,v in named.items())
+        roots={k:args.runs/v for k,v in named.items()}
     paths={k:v/"data" for k,v in roots.items()}
     data=args.runs.parents[1]
     rows={}
@@ -264,18 +268,37 @@ def evaluate(args):
     check("C10-reuse",Path(rr["public_entry"]).resolve()==ROOT/"scripts/gpu-ra.ps1" and rr["host_cli"]==env["host_cli"] and
           git("diff",ANCHOR,science,"--","src/core/replay.cpp","src/core/target_clock.cpp","src/core/evidence.cpp")=="",rr["host_cli"],["replay/replay-check.json"])
     reg=j("legacy","regression-check.json")
-    changed=git("diff","--name-only",ANCHOR,science).splitlines()
-    impact={"workflow":["reproduction/experiment.py","scripts/gpu-ra.ps1"],"storage":["src/core/storage.cpp","src/core/storage.hpp"],
-            "device_page_service":["src/ptx/tile_owner.cpp","src/ptx/tile_owner.hpp"],"collector":["src/profiling/activity.cpp","src/profiling/activity.hpp"]}
-    check("C11-impact",all(any(f in changed for f in group) for group in impact.values()),impact,["legacy/regression-check.json","workflow-cpu-check.json","base/inventory.json"])
-    check("C11-abi",git("diff",ANCHOR,science,"--","include/gpu_ra/platform_c.h","src/ffi/platform_c.cpp","src/adapters/torch/linear.py")==""
-          and reg["f1"]["status"]=="passed",{"public_header_blob":git("rev-parse",science+":include/gpu_ra/platform_c.h"),"torch":reg["f1"]["identity"]["torch"]},["legacy/regression-check.json"])
-    historical=reg["historical_replay"]
-    check("C11-reuse",historical["REGION"]["target_valid"] and historical["PTX"]["replay_complete"] and not historical["PTX"]["target_valid"] and
-          git("diff",ANCHOR,science,"--","tests/platform/cases-v2.json","tests/platform/cases-v2-erratum-1.json","reports/v1-platform-v2-linux-001")=="",
-          {"region":historical["REGION"].get("clock","serialized_target_v1"),"ptx":historical["PTX"]["clock"],"evidence_run":"p3-release-003"},["legacy/regression-check.json"])
-    check("C11-regression",reg["legacy"]["base"]["status"]==reg["legacy"]["hold"]["status"]=="passed" and reg["legacy"]["wrong_index"]["actual_loads"]=="0"
-          and reg["f1"]["status"]=="passed",{"legacy_target":reg["legacy"]["base"]["target"],"f1_variants":list(reg["f1"]["variants"])},["legacy/regression-check.json"])
+    if args.endpoint=="sm120a":
+        refs=["legacy/regression-check.json"]
+        hist=reg["f1_history"]
+        history=reg["windows_history"]
+        host=reg["host"]
+        smoke=reg["legacy"]
+        check("C11-impact",reg["baseline"]==baseline and git("diff",baseline,science,"--",*reg["unchanged"])==""
+              and len(reg["inherited"])==6,{"baseline":baseline,"unchanged":reg["unchanged"],"routes":sorted(reg["inherited"]),
+              "rebuilt":["host CLI and host libraries","vLLM bridge and module pair"]},refs)
+        check("C11-abi",host["candidate"]["result"]==host["installed"]["result"] and host["candidate"]["exports"]==host["installed"]["exports"]
+              and host["candidate"]["bad_version"]==2 and host["candidate"]["result"]["parent_reads_completed"]=="1",
+              {"host_versions":{k:v["library"] for k,v in host.items()},"prior_F1":hist},refs)
+        check("C11-reuse",len(history)==2 and all(sha(h["report"]["path"])==h["report"]["sha256"] and
+              sha(ROOT/read(h["report"]["path"])["manifest"])==h["manifest"] for h in history) and hist["endpoint"]=="Linux SM89"
+              and sha(hist["matrix"]["path"])==hist["matrix"]["sha256"],{"windows":history,"prior_F1":hist},refs)
+        check("C11-regression",reg["status"]=="passed" and smoke["base"]["target"]==smoke["hold"]["target"] and
+              smoke["base"]["witness_sha256"]==smoke["hold"]["witness_sha256"] and smoke["hold"]["event_not_ready"]=="2"
+              and smoke["wrong_index"]["actual_loads"]=="0",{"target":smoke["base"]["target"],"wrong_index":smoke["wrong_index"]},refs)
+    else:
+        changed=git("diff","--name-only",ANCHOR,science).splitlines()
+        impact={"workflow":["reproduction/experiment.py","scripts/gpu-ra.ps1"],"storage":["src/core/storage.cpp","src/core/storage.hpp"],
+                "device_page_service":["src/ptx/tile_owner.cpp","src/ptx/tile_owner.hpp"],"collector":["src/profiling/activity.cpp","src/profiling/activity.hpp"]}
+        check("C11-impact",all(any(f in changed for f in group) for group in impact.values()),impact,["legacy/regression-check.json","workflow-cpu-check.json","base/inventory.json"])
+        check("C11-abi",git("diff",ANCHOR,science,"--","include/gpu_ra/platform_c.h","src/ffi/platform_c.cpp","src/adapters/torch/linear.py")==""
+              and reg["f1"]["status"]=="passed",{"public_header_blob":git("rev-parse",science+":include/gpu_ra/platform_c.h"),"torch":reg["f1"]["identity"]["torch"]},["legacy/regression-check.json"])
+        historical=reg["historical_replay"]
+        check("C11-reuse",historical["REGION"]["target_valid"] and historical["PTX"]["replay_complete"] and not historical["PTX"]["target_valid"] and
+              git("diff",ANCHOR,science,"--","tests/platform/cases-v2.json","tests/platform/cases-v2-erratum-1.json","reports/v1-platform-v2-linux-001")=="",
+              {"region":historical["REGION"].get("clock","serialized_target_v1"),"ptx":historical["PTX"]["clock"],"evidence_run":"p3-release-003"},["legacy/regression-check.json"])
+        check("C11-regression",reg["legacy"]["base"]["status"]==reg["legacy"]["hold"]["status"]=="passed" and reg["legacy"]["wrong_index"]["actual_loads"]=="0"
+              and reg["f1"]["status"]=="passed",{"legacy_target":reg["legacy"]["base"]["target"],"f1_variants":list(reg["f1"]["variants"])},["legacy/regression-check.json"])
     cases=read(ROOT/"tests/vllm/cases-r1.json")["cases"]
     assert set(rows)=={c["id"] for case in cases[:-1] for c in case["checks"]}
     matrix={case["id"]:{"title":case["title"],"status":"passed" if all(rows[c["id"]]["status"]=="passed" for c in case["checks"]) else "failed",
@@ -307,6 +330,7 @@ if __name__=="__main__":
         sys.exit(0)
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--endpoint",choices=("sm89","sm120a"),default="sm89")
+    parser.add_argument("--run-map",type=Path)
     for k in ("runs","workflow","routing","output"): parser.add_argument("--"+k,type=Path,required=True)
     for k in ("suffix","legacy","replay"): parser.add_argument("--"+k,required=True)
     sys.exit(evaluate(parser.parse_args()))
