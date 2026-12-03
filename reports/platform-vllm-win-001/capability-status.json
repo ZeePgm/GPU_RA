@@ -1,0 +1,459 @@
+{
+  "schema": "gpu_ra.vllm.r1.windows.delivery",
+  "experiment": "platform-vllm-win-001",
+  "overall": "passed",
+  "profile": {
+    "model_revision": "fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+    "weight": "model.embed_tokens.weight",
+    "runtime": {
+      "backend": "FLASH_ATTN",
+      "kv_dtype": "float16",
+      "model_impl": "vllm",
+      "eager": true,
+      "tp": "1",
+      "pp": "1",
+      "tf32": "0",
+      "prefix_caching": false,
+      "async_scheduling": false,
+      "chunked_prefill": false,
+      "max_num_seqs": "1",
+      "speculative_decoding": false,
+      "lora": false,
+      "offload": false,
+      "flash_attn_version": 2,
+      "cublas_workspace": ":4096:8",
+      "runner": "GPUModelRunner",
+      "worker_rendezvous": "127.0.0.1",
+      "gpu_memory_utilization": 0.75,
+      "kv_cache_bytes": 67108864
+    },
+    "clock": "ptx_serial_tile_target_v1",
+    "domain": {
+      "verified_domain": "selected-storage ATen dispatch and registered bridge admission",
+      "outside_domain": "unregistered external C++/CUDA raw-pointer reads"
+    }
+  },
+  "endpoint": "Windows x64 / RTX 5070 / SM120a",
+  "case_status": {
+    "VLLM-C01": "passed",
+    "VLLM-C02": "passed",
+    "VLLM-C03": "passed",
+    "VLLM-C04": "passed",
+    "VLLM-C05": "passed",
+    "VLLM-C06": "passed",
+    "VLLM-C07": "passed",
+    "VLLM-C08": "passed",
+    "VLLM-C09": "passed",
+    "VLLM-C10": "passed",
+    "VLLM-C11": "passed",
+    "VLLM-C12": "passed"
+  },
+  "framework_entry": {
+    "status": "passed",
+    "entry": "scripts/gpu-ra.ps1",
+    "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "worker": "src.adapters.vllm.worker.Worker",
+    "runner": "GPUModelRunner",
+    "checkpoint_sha256": "6e6001da2106d4757498752a021df6c2bdc332c650aae4bae6b0c004dcf14933",
+    "framework": "0.21.0+cu132",
+    "wheel_sha256": "091c42af6f8126db4b243c382e1c92449fe70cadaabc54ab9cde3ff4fa7ee616",
+    "torch": "2.11.0+cu130",
+    "gpu": "NVIDIA GeForce RTX 5070, GPU-1db35d10-e07d-84ba-3646-9c7be020f183, 12.0, 616.56",
+    "stock_gpu_kernels": [
+      [
+        "_ZN2at6native24vectorized_gather_kernelILi16ExEEvPcS2_PT0_ixxxxb"
+      ],
+      [
+        "_ZN2at6native44_GLOBAL__N__516f300d_11_Indexing_cu_2a2c434e21indexSelectSmallIndexIN3c104HalfExjLi2ELi2ELin2EEEvNS_4cuda6detail10TensorInfoIT_T1_EENS7_IKS8_S9_EENS7_IKT0_S9_EEiiS9_x"
+      ]
+    ]
+  },
+  "ptx_access": {
+    "status": "passed",
+    "controlled_capability": "vllm.embedding_f16_i64_serial_tile.v1",
+    "site": {
+      "entry": "vllm_embedding_f16_i64",
+      "source_line": 52,
+      "source_site": "131072",
+      "source_argument": "0",
+      "indices_argument": "1",
+      "output_argument": "2",
+      "index_bytes": "8",
+      "element_bytes": "2"
+    },
+    "native": {
+      "binary_sm": "120",
+      "function": "140704264229120",
+      "kernel": "vllm_embedding_f16_i64",
+      "path": "E:\\v1_update\\gpu-ra-build\\vllm-sm120a\\pair-005\\gpu_ra_vllm_embed_native.dll",
+      "sha256": "e1c92d8dfbc3b0f8e9706904dbef678a2ba56530b68fe46ab68106fdcf68ba57"
+    },
+    "controlled": {
+      "binary_sm": "120",
+      "function": "140704264229120",
+      "kernel": "vllm_embedding_f16_i64",
+      "path": "E:\\v1_update\\gpu-ra-build\\vllm-sm120a\\pair-005\\gpu_ra_vllm_embed_ptx.dll",
+      "sha256": "9d444c1847804e40a4117ec8b6e8c5005311c62088950cd37b18659c4355f4db"
+    },
+    "phases": [
+      {
+        "cold_parents": "16",
+        "compute_ps": "6546912000",
+        "elapsed_ps": "6550387552",
+        "epoch": "1",
+        "exposed_media_wait_ps": "3475552",
+        "ready_reuses": "2032",
+        "source_loads": "65536",
+        "tiles": "2048"
+      },
+      {
+        "cold_parents": "1",
+        "compute_ps": "4010739000",
+        "elapsed_ps": "4010956222",
+        "epoch": "2",
+        "exposed_media_wait_ps": "217222",
+        "ready_reuses": "63",
+        "source_loads": "2048",
+        "tiles": "64"
+      }
+    ]
+  },
+  "scope_coverage": {
+    "status": "passed",
+    "weight": "model.embed_tokens.weight",
+    "view": {
+      "contiguous": true,
+      "dtype": "f16",
+      "extent": "131072000",
+      "name": "model.embed_tokens.weight",
+      "offset": "0",
+      "shape": [
+        "32000",
+        "2048"
+      ],
+      "storage_id": "46b93b47beed52000b328a9be86924ac1a656d80c95ef9c76d8d2fddf07337b2",
+      "strides_bytes": [
+        "4096",
+        "2"
+      ],
+      "tensor_id": "model.embed_tokens.weight"
+    },
+    "scope": {
+      "verified_domain": "selected-storage ATen dispatch and registered bridge admission",
+      "outside_domain": "unregistered external C++/CUDA raw-pointer reads"
+    },
+    "consumer_occurrences": [
+      "1/embedding",
+      "2/embedding"
+    ],
+    "head_independent": true,
+    "lm_head_ordinary_read": "passed",
+    "guarded_direct_and_alias": "MISSING_CONSUMER_TICKET",
+    "request_count": 1,
+    "scheduler_steps": 2
+  },
+  "numerics": {
+    "status": "passed",
+    "token_ids": [
+      0,
+      29874
+    ],
+    "checks": [
+      "stock",
+      "native-tiled",
+      "calibration: warmup and 3 samples",
+      "controlled base",
+      "controlled hold"
+    ],
+    "canonical_KV_layout": "layer,K/V,logical_position,head,dimension",
+    "positions": [
+      32,
+      33
+    ],
+    "full_witnesses": {
+      "1": {
+        "embedding": {
+          "file": "epoch-1-embedding.bin",
+          "sha256": "33d557b5e5c0da7dc3671aa2c1ca5ff1a68a5d72366f55a98ef689e1ff364adf",
+          "bytes": "131072",
+          "shape": [
+            "32",
+            "2048"
+          ],
+          "dtype": "torch.float16"
+        },
+        "logits": {
+          "file": "epoch-1-logits.bin",
+          "sha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+          "bytes": "64000",
+          "shape": [
+            "1",
+            "32000"
+          ],
+          "dtype": "torch.float16"
+        },
+        "kv": {
+          "file": "epoch-1-kv.bin",
+          "sha256": "095067b62ae33819a57020f428323efb88c24733aea06aff0b858cd1e207cfe0",
+          "bytes": "720896",
+          "shape": [
+            "22",
+            "2",
+            "32",
+            "4",
+            "64"
+          ],
+          "dtype": "torch.float16"
+        }
+      },
+      "2": {
+        "embedding": {
+          "file": "epoch-2-embedding.bin",
+          "sha256": "db4de281cd68a23dcf1fdc4325a442e96725b9fd067fd54e925fea647f69c259",
+          "bytes": "4096",
+          "shape": [
+            "1",
+            "2048"
+          ],
+          "dtype": "torch.float16"
+        },
+        "logits": {
+          "file": "epoch-2-logits.bin",
+          "sha256": "026da6b817f44edc00569cbbef5f1fad1aa68a39732eff03cfc99c5feeec436e",
+          "bytes": "64000",
+          "shape": [
+            "1",
+            "32000"
+          ],
+          "dtype": "torch.float16"
+        },
+        "kv": {
+          "file": "epoch-2-kv.bin",
+          "sha256": "7a7b5be4a185802f07e4e12ee7ef21219bf2b364cdad07b82041fb8eb795c780",
+          "bytes": "743424",
+          "shape": [
+            "22",
+            "2",
+            "33",
+            "4",
+            "64"
+          ],
+          "dtype": "torch.float16"
+        }
+      }
+    }
+  },
+  "target_clock": {
+    "status": "passed",
+    "unit": "ps",
+    "name": "ptx_serial_tile_target_v1",
+    "target": {
+      "compute_ps": "10557651000",
+      "elapsed_ps": "10561343774",
+      "end_ps": "37319775774",
+      "exposed_media_wait_ps": "3692774",
+      "parent_reads_completed": "17",
+      "pending": "0",
+      "ready_reuses": "2095"
+    },
+    "elapsed_ms": "10.561343774",
+    "cold_hold_requested_ns": 20000000,
+    "hold_not_ready": "17",
+    "hold_actual_total_ns": 475637600,
+    "base_hold_identical": true,
+    "calibration": {
+      "warmup": 1,
+      "measured": 3,
+      "profile_rows": 2120,
+      "tile_windows_total": 6336,
+      "first_measured_activity_records": 2658,
+      "profile_sha256": "89c4d3cbc31b9c6d5bdef26a95654b05c661b15df67183fdb6bfd81bd481c122"
+    }
+  },
+  "wall_clock": {
+    "measured": {
+      "base": {
+        "load_s": 5.2189999999973224,
+        "request_s": 3.639999999999418,
+        "initialize_s": 2.7660000000032596,
+        "diagnostic_s": 0.0
+      },
+      "hold": {
+        "load_s": 5.172000000005937,
+        "request_s": 3.7189999999973224,
+        "initialize_s": 2.2969999999913853,
+        "diagnostic_s": 0.014999999999417923
+      }
+    },
+    "worker_measurement": "CPython 3.12 time.monotonic, GetTickCount64",
+    "worker_resolution_s": 0.015625
+  },
+  "eventlab_budget": {
+    "base": {
+      "valid_pages": "32000",
+      "reservation_pages": "32000",
+      "initialization_write_parents": "32000",
+      "initialization_executed_events": "591999",
+      "observed_interval_max": "1064",
+      "peak_events_per_tick": "67",
+      "max_events_per_batch": "2000000000"
+    },
+    "hold": {
+      "valid_pages": "32000",
+      "reservation_pages": "32000",
+      "initialization_write_parents": "32000",
+      "initialization_executed_events": "591999",
+      "observed_interval_max": "1064",
+      "peak_events_per_tick": "67",
+      "max_events_per_batch": "2000000000"
+    }
+  },
+  "replay": {
+    "status": "passed",
+    "positive": [
+      "base",
+      "hold"
+    ],
+    "negative": {
+      "artifact": {
+        "code": "TRACE_ARTIFACT_MISMATCH",
+        "target": null,
+        "exit_code": "5"
+      },
+      "semantic": {
+        "code": "MISSING_COMPLETION",
+        "target": null,
+        "exit_code": "6"
+      }
+    }
+  },
+  "regression": {
+    "status": "passed",
+    "local_legacy_target": {
+      "compute_ps": "194569000",
+      "elapsed_ps": "195003444",
+      "end_ps": "201693052",
+      "exposed_media_wait_ps": "434444",
+      "parent_reads_completed": "2",
+      "pending": "0",
+      "ready_reuses": "190"
+    },
+    "host_abi_v1": {
+      "exports": [
+        "abort",
+        "after_consumer",
+        "after_tile",
+        "before_consumer",
+        "before_tile",
+        "begin_epoch",
+        "bind_storage",
+        "close",
+        "consume_compute",
+        "end_epoch",
+        "finish",
+        "initialize",
+        "load_plan",
+        "observe_tile",
+        "open",
+        "read_result",
+        "register_derived"
+      ],
+      "original": {
+        "path": "E:\\v1_update\\gpu-ra-build\\v2-win-sm120a-002\\host\\bin\\gpu-ra-host.dll",
+        "sha256": "fd2e5114bb2f66bc8e546440db7e2cde2c9e1f7fc85c21748b321773e34546d0",
+        "bytes": "899584"
+      },
+      "candidate": {
+        "path": "E:\\v1_update\\gpu-ra-build\\vllm-sm120a\\host-003\\bin\\gpu-ra-host.dll",
+        "sha256": "b7c60f5ac50c4fb56a5f5abf902286f708f6dce6d282131a23892babe6501eff",
+        "bytes": "899072"
+      }
+    },
+    "local_historical_receipts": [
+      {
+        "report": {
+          "path": "E:\\v1_update\\repository-prep\\GPU_RA\\experiments\\platform-vllm-win-001\\reports\\v1-platform-v2-win-subset-001\\win-p1-release-001.json",
+          "sha256": "4b5dbbf86b761f31a9a67f8d43ff4e8d662279f64c80c2ad0ba593f6531e1523",
+          "bytes": "940"
+        },
+        "code_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+        "manifest": "653af239df8fe4b65102b34a89b19e2eacdfcfc73a1b01a57c44be435a047fc2"
+      },
+      {
+        "report": {
+          "path": "E:\\v1_update\\repository-prep\\GPU_RA\\experiments\\platform-vllm-win-001\\reports\\v1-platform-v2-win-subset-001\\win-p2-release-001.json",
+          "sha256": "542d799fc867b5539c8bf68027b6498f5fffd80649c30de546c6c862035a54b3",
+          "bytes": "1110"
+        },
+        "code_commit": "f3858d66af2876444b8e91e08a63726f36747753",
+        "manifest": "324f44ef1bf294f505941259783e468fa6206994205357de477c5e8f3f609207"
+      }
+    ],
+    "historical_F1": {
+      "endpoint": "Linux SM89",
+      "report": "ff16573da928fbbcf2ad8b90e2bc1836fc75f8de",
+      "science": "05629f8957a7901deb8c15937365fa8a203bdec8",
+      "run": "legacy-offline-001",
+      "matrix": {
+        "path": "E:\\v1_update\\repository-prep\\GPU_RA\\experiments\\platform-vllm-win-001\\reports\\platform-vllm-001\\case-matrix.json",
+        "sha256": "a20825e7f7e254ac9a80dae6a9672680366a6d8f2ef6165945ab8a27d3ab2fc2",
+        "bytes": "302436"
+      },
+      "binding": {
+        "public_header_blob": "6fffd391bb7b59200c63283d01f3491fe3182a0b",
+        "torch": "2.9.1+cu130"
+      }
+    }
+  },
+  "source_and_receipts": {
+    "platform_base": "248476ef549f8982c10aef41f8c097f65f76ea19",
+    "science": "d97b84550035514c96a1688a87375eec52aaf928",
+    "offline_evaluator": "a825a9699c6b90a38c6b9b9f0d4c55d51430828e",
+    "report_commit": "42a33adb30e48321d90f9f35e958ff25c74350c5",
+    "runs": {
+      "short": "short-sm120a-004",
+      "stock": "stock-sm120a-004",
+      "native": "native-sm120a-004",
+      "plan": "plan-sm120a-004",
+      "calibration": "calibration-sm120a-004",
+      "ready": "ready-sm120a-004",
+      "base": "base-sm120a-004",
+      "hold": "hold-sm120a-004",
+      "replay": "replay-sm120a-004",
+      "legacy": "legacy-sm120a-005"
+    },
+    "environment_snapshot": {
+      "original_path": "E:\\v1_update\\repository-prep\\GPU_RA-local-data\\platform\\vllm-win-r1\\lock-004\\environment-lock.json",
+      "storage_path": "inputs/f86a391b4d730ba9c94e62435b8c14fb57ad8ff88cf0e2b9f16f94fb797ed7d4",
+      "bytes": 23189,
+      "sha256": "f86a391b4d730ba9c94e62435b8c14fb57ad8ff88cf0e2b9f16f94fb797ed7d4"
+    },
+    "old_candidate_stages": {
+      "legacy-sm120a-004": "failed",
+      "short-sm120a-001": "failed",
+      "stock-sm120a-001": "failed",
+      "stock-sm120a-002": "failed",
+      "stock-sm120a-003": "failed"
+    }
+  },
+  "retention": {
+    "mode": "full",
+    "runs": 21,
+    "files": 620,
+    "bytes": 76712250,
+    "proposed_budget_details": [
+      {
+        "run": "base-sm120a-004",
+        "relative_path": "data/request-0/budget-intervals.jsonl",
+        "bytes": 11124680
+      },
+      {
+        "run": "hold-sm120a-004",
+        "relative_path": "data/request-0/budget-intervals.jsonl",
+        "bytes": 11119795
+      }
+    ],
+    "proposed_bytes": 22244475,
+    "removed_files": 0
+  }
+}
