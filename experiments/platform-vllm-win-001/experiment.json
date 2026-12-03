@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-vllm-win-001",
+  "title": "Windows SM120a vLLM r1 平台接入验收",
+  "purpose": "在本机 RTX 5070 上复核真实 vLLM worker、embedding 页门控、冻结目标时钟和公共回放。",
+  "version": "platform",
+  "base_ref": "feat/Platform",
+  "base_commit": "248476ef549f8982c10aef41f8c097f65f76ea19",
+  "branch": "codex/exp-platform-vllm-win-001",
+  "source_prefix": ".",
+  "created_utc": "2026-12-03T06:54:47.924235+00:00",
+  "baseline_manifests": [
+    {
+      "path": "provenance/project-layout-manifest.json",
+      "bytes": 929724,
+      "sha256": "d9a3d099f8e4b503535b648e982217dc8ab502ed97bc0063da86d00eb40819e0"
+    },
+    {
+      "path": "DATASETS.json",
+      "bytes": 59325,
+      "sha256": "a476e9c672c6fe7c5f79fd7d55f7937d37e080529be49b3111e807b7730f9849"
+    }
+  ]
+}

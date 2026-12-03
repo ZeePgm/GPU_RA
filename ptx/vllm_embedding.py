@@ -1,4 +1,4 @@
-"""Build and attest the two Linux CUDA runtime modules from one compiler-emitted PTX."""
+"""Build and attest paired CUDA runtime modules from one compiler-emitted PTX."""
 import argparse
 import json
 import os
@@ -87,8 +87,12 @@ def build(nvcc, source, out):
     out.mkdir(parents=True, exist_ok=False)
     scratch = out / "intermediates"
     scratch.mkdir()
-    obj = scratch / "embed.o"
-    cmd = [str(nvcc), "-arch=sm_89", "-O3", "-Xcompiler=-fPIC", "--keep", "--keep-dir", str(scratch),
+    windows = os.name == "nt"
+    arch = "sm_120a" if windows else "sm_89"
+    obj = scratch / ("embed.obj" if windows else "embed.o")
+    host_flags = ["-Xcompiler=/MD", "--cudart", "shared"] if windows else ["-Xcompiler=-fPIC"]
+    arch_flag = "-gencode=arch=compute_120a,code=sm_120a" if windows else "-arch=" + arch
+    cmd = [str(nvcc), arch_flag, "-O3", *host_flags, "--keep", "--keep-dir", str(scratch),
            "-c", str(source), "-o", str(obj)]
     def execute(argv, **kw):
         commands.append(list(map(str,argv)))
@@ -111,13 +115,24 @@ def build(nvcc, source, out):
             shutil.copyfile(gated, ptx)
             for step in tail:
                 execute(step, env=env)
-        target = out / f"libgpu_ra_vllm_embed_{variant}.so"
-        execute([str(nvcc),"-shared","--cudart","shared",str(obj),"-o",str(target)])
+        name = f"gpu_ra_vllm_embed_{variant}"
+        target = out / (name + ".dll" if windows else "lib" + name + ".so")
+        if windows:
+            linker = shutil.which("link.exe")
+            if not linker:
+                raise ValueError("Run the Windows build from the MSVC x64 developer shell")
+            libdir = nvcc.parent.parent / "lib/x64"
+            execute([linker,"/NOLOGO","/DLL","/Brepro","/OUT:"+str(target),str(obj),
+                     "/LIBPATH:"+str(libdir),str(libdir/"cudart.lib")])
+        else:
+            execute([str(nvcc),"-shared","--cudart","shared",str(obj),"-o",str(target)])
         fatbin = next(scratch.glob("*.fatbin"))
         if fatbin.stat().st_size == 0 or fatbin.read_bytes() not in target.read_bytes():
             raise ValueError("Linked CUDA runtime module lacks its expected fatbin")
-        artifacts[variant] = {"module":identity(target),"fatbin":identity(fatbin)}
-    manifest = {"capability":CAPABILITY,"compiler":identity(nvcc),"ptxas":identity(Path(tail[0][0])),
+        saved_fatbin = out / (variant + ".fatbin")
+        shutil.copyfile(fatbin, saved_fatbin)
+        artifacts[variant] = {"module":identity(target),"fatbin":identity(saved_fatbin)}
+    manifest = {"capability":CAPABILITY,"architecture":arch,"compiler":identity(nvcc),"ptxas":identity(Path(tail[0][0])),
                 "source":identity(source),"pass":identity(Path(__file__)),"gate":identity(Path(__file__).with_name("tile_site.py")),
                 "input_ptx":identity(original),"rewritten_ptx":identity(gated),"site":site,"commands":commands,"modules":artifacts}
     (out/"module-pair.json").write_text(json.dumps(manifest,indent=2)+"\n")

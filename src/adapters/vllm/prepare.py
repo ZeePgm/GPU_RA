@@ -1,4 +1,4 @@
-"""Resolve and freeze the Linux install and launcher before any GPU computation."""
+"""Resolve and freeze the endpoint's install and launcher before GPU computation."""
 import argparse
 import importlib.metadata as md
 import json
@@ -15,6 +15,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ("output","pair","bin","model","cupti","toolkit","old-registry"):
         parser.add_argument("--"+name,required=True,type=Path)
+    parser.add_argument("--vllm-wheel",type=Path)
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=False)
     pair=read(args.pair)
@@ -34,21 +35,41 @@ def main():
         records=[p for p in d.files or [] if str(p).endswith(".dist-info/RECORD")]
         expect(len(records)==1,"MISSING_INSTALLATION_RECORD")
         distributions[name]={"version":d.version,"record":product(d.locate_file(records[0]))}
+    windows = os.name == "nt"
+    if windows:
+        expect(args.vllm_wheel is not None and pair.get("architecture")=="sm_120a","ENDPOINT_MISMATCH")
+        bridge,activity,host="gpu_ra_cuda_bridge.dll","gpu-ra-activity.dll","gpu-ra-host-cli.exe"
+        runtime=args.toolkit/"bin/x64/cudart64_13.dll"
+        driver=Path(os.environ["SystemRoot"])/"System32/nvcuda.dll"
+    else:
+        bridge,activity,host="libgpu_ra_cuda_bridge.so","libgpu-ra-activity.so","gpu-ra-host-cli"
+        runtime=args.toolkit/"lib64/libcudart.so"
+        driver=Path("/usr/lib/x86_64-linux-gnu/libcuda.so.1")
+    ext=".exe" if windows else ""
     lock={"schema":"gpu_ra.vllm_environment.v1","framework":"vllm","python":product(sys.executable),
           "packages":packages,"distributions":distributions,"vllm_hooks":hooks,"model_dir":str(args.model),
           "model_revision":REV,"model_files":model_files,"checkpoint_identity":canonical({k:v["sha256"] for k,v in model_files.items()}),
-          "pair":pair,"pair_manifest":product(args.pair),"bridge":product(args.bin/"libgpu_ra_cuda_bridge.so"),
-          "activity":product(args.bin/"libgpu-ra-activity.so"),"host_cli":product(args.bin/"gpu-ra-host-cli"),
-          "cupti":product(args.cupti.resolve()),"nvcc":product(args.toolkit/"bin/nvcc"),"ptxas":product(args.toolkit/"bin/ptxas"),
-          "toolkit_cudart":product((args.toolkit/"lib64/libcudart.so").resolve()),"driver":product(Path("/usr/lib/x86_64-linux-gnu/libcuda.so.1").resolve()),
+          "pair":pair,"pair_manifest":product(args.pair),"bridge":product(args.bin/bridge),
+          "activity":product(args.bin/activity),"host_cli":product(args.bin/host),
+          "cupti":product(args.cupti.resolve()),"nvcc":product(args.toolkit/"bin"/("nvcc"+ext)),"ptxas":product(args.toolkit/"bin"/("ptxas"+ext)),
+          "toolkit_cudart":product(runtime.resolve()),"driver":product(driver.resolve()),
           "gpu":subprocess.check_output(["nvidia-smi","--query-gpu=name,uuid,compute_cap,driver_version","--format=csv,noheader"],text=True).strip(),
           "runtime":{"backend":"FLASH_ATTN","kv_dtype":"float16","model_impl":"vllm","eager":True,"tp":"1","pp":"1",
           "tf32":"0","prefix_caching":False,"async_scheduling":False,"chunked_prefill":False,"max_num_seqs":"1",
           "speculative_decoding":False,"lora":False,"offload":False}}
-    expect("8.9" in lock["gpu"] and "RTX 6000 Ada" in lock["gpu"],"ENDPOINT_MISMATCH")
+    if windows:
+        expect("12.0" in lock["gpu"] and "RTX 5070" in lock["gpu"],"ENDPOINT_MISMATCH")
+        lock["endpoint"]="windows-sm120a"
+        lock["vllm_wheel"]=product(args.vllm_wheel)
+        expect(lock["vllm_wheel"]["sha256"]=="091c42af6f8126db4b243c382e1c92449fe70cadaabc54ab9cde3ff4fa7ee616"
+               and distributions["vllm"]["version"]=="0.21.0+cu132","WINDOWS_VLLM_BUILD_MISMATCH")
+        lock["native_extensions"]={name:product(package_dir/name) for name in ("_C.pyd","vllm_flash_attn/_vllm_fa2_C.pyd")}
+        lock["runtime"].update(flash_attn_version=2, cublas_workspace=":4096:8", runner="GPUModelRunner")
+    else:
+        expect("8.9" in lock["gpu"] and "RTX 6000 Ada" in lock["gpu"],"ENDPOINT_MISMATCH")
     lock["torch_build"]=product(Path(md.distribution("torch").locate_file("torch/version.py")))
     lock["wheel_libraries"]={str(p.relative_to(package_dir.parent)):product(p) for p in
-        sorted(package_dir.parent.glob("nvidia/cuda_runtime/lib/libcudart.so*")) if p.is_file()}
+        sorted(package_dir.parent.glob("torch/lib/cudart64*.dll" if windows else "nvidia/cuda_runtime/lib/libcudart.so*")) if p.is_file()}
     lock["vllm_build"]=product(package_dir/"_version.py") if (package_dir/"_version.py").is_file() else distributions["vllm"]["record"]
     write(args.output/"environment-lock.json",lock)
     registry=read(args.old_registry)

@@ -14,6 +14,9 @@ def configure_worker():
                       HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1",TOKENIZERS_PARALLELISM="false",
                       PYTHONDONTWRITEBYTECODE="1",PYTHONNOUSERSITE="1")
     os.environ["PYTHONPATH"]=os.pathsep.join(filter(None,[str(ROOT),os.environ.get("PYTHONPATH","")]))
+    if os.name=="nt":
+        os.environ.update(CUBLAS_WORKSPACE_CONFIG=":4096:8", VLLM_USE_V2_MODEL_RUNNER="0",
+                          VLLM_USE_FLASHINFER_SAMPLER="0", USE_LIBUV="0")
 
 
 def execute(args,case,plan,env):
@@ -35,7 +38,8 @@ def execute(args,case,plan,env):
     write(args.output/"worker-job.json",job)
     os.environ["GPU_RA_VLLM_JOB"]=str(args.output/"worker-job.json")
     start=time.monotonic()
-    llm=LLM(model=env["model_dir"],tokenizer=env["model_dir"],model_impl="vllm",dtype="float16",
+    attention_opts={"attention_config":{"backend":"FLASH_ATTN","flash_attn_version":2}} if os.name=="nt" else {}
+    llm=LLM(model=env["model_dir"],tokenizer=env["model_dir"],model_impl="vllm",dtype="float16",**attention_opts,
             tensor_parallel_size=1,pipeline_parallel_size=1,enforce_eager=True,enable_prefix_caching=False,
             enable_chunked_prefill=False,async_scheduling=False,max_num_seqs=1,max_num_batched_tokens=64,max_model_len=64,
             kv_cache_memory_bytes=64*1024*1024,kv_cache_dtype="auto",block_size=16,enable_lora=False,

@@ -14,9 +14,13 @@ def check(dest):
     dest.mkdir(parents=True,exist_ok=False)
     cli=dest/"probe.py"
     cli.write_text("import json,os,sys\nprint(json.dumps({'argv':sys.argv[1:],'ggml':os.getenv('GGML_BACKEND_PATH')}))\n")
-    llama=dest/"llama"
-    llama.write_text("#!/bin/sh\nprintf 'legacy route\\n'\n")
-    llama.chmod(0o755)
+    if os.name == "nt":
+        llama=dest/"llama.ps1"
+        llama.write_text("Write-Output 'legacy route'\nexit 0\n")
+    else:
+        llama=dest/"llama"
+        llama.write_text("#!/bin/sh\nprintf 'legacy route\\n'\n")
+        llama.chmod(0o755)
     manifest={"schema":1,"adapters":{"ptx-native":{"binary":str(llama),"products":[product(llama)]},
         "vllm":{"framework":"vllm","commands":["inventory"],"launcher":{"executable":sys.executable,"argv_prefix":["-B",str(cli)]},
                 "products":[product(sys.executable),product(cli)]}},"runtime_path":[]}

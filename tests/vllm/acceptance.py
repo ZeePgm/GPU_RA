@@ -28,6 +28,22 @@ def module_proof(pair):
         binary = Path(member["module"]["path"])
         assert sha(binary) == member["module"]["sha256"]
         raw = binary.read_bytes()
+        if raw.startswith(b"MZ"):
+            pe=struct.unpack_from("<I",raw,0x3c)[0]
+            machine,count=struct.unpack_from("<HH",raw,pe+4)
+            assert raw[pe:pe+4]==b"PE\0\0" and machine==0x8664
+            assert struct.unpack_from("<H",raw,pe+24)[0]==0x20b and pair["architecture"]=="sm_120a"
+            sections=pe+24+struct.unpack_from("<H",raw,pe+20)[0]
+            section,=[sections+40*i for i in range(count) if raw[sections+40*i:sections+40*i+8]==b".nv_fatb"]
+            length,offset=struct.unpack_from("<II",raw,section+16)
+            image=Path(member["fatbin"]["path"]).read_bytes()
+            size=int(member["fatbin"]["bytes"])
+            digest=hashlib.sha256(image).hexdigest()
+            assert len(image)==size>0 and digest==member["fatbin"]["sha256"] and offset+length<=len(raw)
+            block=raw[offset:offset+length]
+            assert block.count(image)==1 and raw.count(image)==1
+            proof[name]=dict(module=sha(binary),fatbin=digest,bytes=size,pe_offset=offset+block.index(image))
+            continue
         header = struct.unpack_from("<16sHHIQQQIHHHHHH", raw)
         def section(index):
             return struct.unpack_from("<IIQQQQIIQQ",raw,header[6]+header[11]*index)
@@ -115,7 +131,7 @@ def activity_check(raw, sample):
 def evaluate(args):
     dest=args.output.resolve()
     dest.mkdir(parents=True,exist_ok=False)
-    roots={k:args.runs/(k+"-sm89-"+args.suffix) for k in ("short","stock","native","plan","calibration","ready","base","hold")}
+    roots={k:args.runs/(k+"-"+args.endpoint+"-"+args.suffix) for k in ("short","stock","native","plan","calibration","ready","base","hold")}
     roots.update(replay=args.runs/args.replay,legacy=args.runs/args.legacy)
     paths={k:v/"data" for k,v in roots.items()}
     data=args.runs.parents[1]
@@ -171,7 +187,8 @@ def evaluate(args):
           sha(pair["input_ptx"]["path"])==pair["input_ptx"]["sha256"] and sha(pair["rewritten_ptx"]["path"])==pair["rewritten_ptx"]["sha256"],
           site,["module-pair.json","native.ptx","rewritten.ptx"])
     live={k:w[k]["device"]["module"] for k in ("base","native")}
-    check("C03-load-proof",all(v["binary_sm"]=="89" and v["kernel"]==site["entry"] and int(v["function"]) and
+    expected_sm="120" if args.endpoint=="sm120a" else "89"
+    check("C03-load-proof",all(v["binary_sm"]==expected_sm and v["kernel"]==site["entry"] and int(v["function"]) and
           v["sha256"]==mod["native" if k=="native" else "ptx"]["module"] for k,v in live.items()),live,["base/worker-0.json","native/worker-0.json"])
     short=j("short","fixture-verdict.json")["results"]
     s=short["base"];sh=short["hold"]
@@ -263,7 +280,7 @@ def evaluate(args):
     assert set(rows)=={c["id"] for case in cases[:-1] for c in case["checks"]}
     matrix={case["id"]:{"title":case["title"],"status":"passed" if all(rows[c["id"]]["status"]=="passed" for c in case["checks"]) else "failed",
                          "checks":{c["id"]:rows[c["id"]] for c in case["checks"]}} for case in cases[:-1]}
-    summary={"experiment":"platform-vllm-001","scientific_commit":science,"baseline":baseline,"audit_anchor":ANCHOR,
+    summary={"experiment":run("base")["experiment_id"],"scientific_commit":science,"baseline":baseline,"audit_anchor":ANCHOR,
              "runs":{k:{"id":v.name,"commit":run(k)["code_commit"],"path":str(v)} for k,v in roots.items()},
              "scope":{"model_revision":REV,"weight":WEIGHT,"runtime":env["runtime"],"clock":"ptx_serial_tile_target_v1","domain":rows["C09-boundary"]["observation"]},
              "target":t,"tokens":tokens,"wall":wall,"phase_counts":epochs,"budget":{k:j(k,"request-0/initialization-budget.json") for k in bh},
@@ -275,8 +292,21 @@ def evaluate(args):
 
 
 if __name__=="__main__":
+    if not __debug__: raise RuntimeError("Run without Python optimization to enable evidence checks")
+    if sys.argv[1:2]==["module-pair"]:
+        p=argparse.ArgumentParser(description="Verify embedded images and independently reconstruct the indexed PTX change.")
+        p.add_argument("--pair",required=True,type=Path)
+        p.add_argument("--output",required=True,type=Path)
+        opts=p.parse_args(sys.argv[2:])
+        pair=read(opts.pair)
+        proof=module_proof(pair)
+        assert proof["native"]["module"]!=proof["ptx"]["module"] and proof["native"]["fatbin"]!=proof["ptx"]["fatbin"]
+        opts.output.mkdir(parents=True,exist_ok=False)
+        write(opts.output/"module-proof.json",{"pair_sha256":sha(opts.pair),"architecture":pair["architecture"],
+                                               "site":pair["site"],"modules":proof})
+        sys.exit(0)
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--endpoint",choices=("sm89","sm120a"),default="sm89")
     for k in ("runs","workflow","routing","output"): parser.add_argument("--"+k,type=Path,required=True)
     for k in ("suffix","legacy","replay"): parser.add_argument("--"+k,required=True)
-    if not __debug__: raise RuntimeError("Run without Python optimization to enable evidence checks")
     sys.exit(evaluate(parser.parse_args()))

@@ -4,7 +4,11 @@
 #include "tile_owner.hpp"
 #include <cuda.h>
 #include <cuda_runtime_api.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <dlfcn.h>
+#endif
 extern "C" {
 #include <hash/sha256/sha256.h>
 }
@@ -59,20 +63,45 @@ std::vector<c::Tile> tiles(const std::string& epoch,const std::string& storage,U
 struct Module {
     using Setter=cudaError_t(*)(void*);
     using Launch=cudaError_t(*)(const void*,const void*,void*,U,U,U,unsigned,cudaStream_t);
-    void* handle=nullptr;Setter setter=nullptr;Launch launch=nullptr;J proof;
+    Setter setter=nullptr;Launch launch=nullptr;J proof;
+#ifdef _WIN32
+    HMODULE handle=nullptr;
+    ~Module(){if(handle) FreeLibrary(handle);}
+    FARPROC symbol(const char* name) const {return GetProcAddress(handle,name);}
+#else
+    void* handle=nullptr;
     ~Module(){if(handle)dlclose(handle);}
+    void* symbol(const char* name) const {return dlsym(handle,name);}
+#endif
     void open(const J& product){
-        fs::path p=fs::canonical(product.at("path").get<std::string>());
+        fs::path p=fs::canonical(fs::u8path(product.at("path").get<std::string>()));
         require(digest(p)==product.at("sha256"),"MODULE_IDENTITY_MISMATCH",5);
+#ifdef _WIN32
+        handle=LoadLibraryExW(p.c_str(),nullptr,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+        require(handle!=nullptr,"MODULE_LOAD_FAILED",5);
+#else
         handle=dlopen(p.c_str(),RTLD_NOW|RTLD_LOCAL);if(!handle)throw std::runtime_error(dlerror());
-        setter=reinterpret_cast<Setter>(dlsym(handle,"vllm_set_tile_gate"));
-        launch=reinterpret_cast<Launch>(dlsym(handle,"vllm_launch_tile"));
-        auto get=reinterpret_cast<const void*(*)()>(dlsym(handle,"vllm_embedding_function"));
+#endif
+        setter=reinterpret_cast<Setter>(symbol("vllm_set_tile_gate"));
+        launch=reinterpret_cast<Launch>(symbol("vllm_launch_tile"));
+        auto get=reinterpret_cast<const void*(*)()>(symbol("vllm_embedding_function"));
         require(setter&&launch&&get,"MODULE_ENTRY_MISMATCH",5);
-        auto fun=get();Dl_info mapping{};require(dladdr(fun,&mapping)&&fs::equivalent(mapping.dli_fname,p),"MODULE_ENTRY_MISMATCH",5);
+        auto fun=get();
+#ifdef _WIN32
+        HMODULE mapped=nullptr;
+        require(GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                reinterpret_cast<LPCWSTR>(fun),&mapped) && mapped==handle,"MODULE_ENTRY_MISMATCH",5);
+        std::wstring filename(32768,L'\0');
+        auto chars=GetModuleFileNameW(mapped,filename.data(),static_cast<DWORD>(filename.size()));
+        require(chars && chars<filename.size() && fs::equivalent(fs::path(filename.substr(0,chars)),p),"MODULE_ENTRY_MISMATCH",5);
+        constexpr int required_sm=120;
+#else
+        Dl_info mapping{};require(dladdr(fun,&mapping)&&fs::equivalent(mapping.dli_fname,p),"MODULE_ENTRY_MISMATCH",5);
+        constexpr int required_sm=89;
+#endif
         cudaFuncAttributes attr{};cuda_ok(cudaFuncGetAttributes(&attr,fun));
-        require(attr.binaryVersion==89,"MODULE_ARCH_MISMATCH",5);
-        proof={{"path",p.string()},{"sha256",product.at("sha256")},{"kernel","vllm_embedding_f16_i64"},
+        require(attr.binaryVersion==required_sm,"MODULE_ARCH_MISMATCH",5);
+        proof={{"path",p.u8string()},{"sha256",product.at("sha256")},{"kernel","vllm_embedding_f16_i64"},
                {"function",std::to_string(reinterpret_cast<uintptr_t>(fun))},{"binary_sm",std::to_string(attr.binaryVersion)}};
     }
 };

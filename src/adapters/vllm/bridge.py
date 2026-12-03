@@ -1,6 +1,8 @@
 """Call the narrow CUDA bridge in the actual worker thread."""
 import ctypes as ct
 import json
+import os
+from pathlib import Path
 
 from .common import CAP, expect
 
@@ -17,6 +19,8 @@ class Tensors(ct.Structure):
 
 class Bridge:
     def __init__(self, env):
+        if os.name == "nt":
+            self.dll_dirs=[os.add_dll_directory(str(Path(env[k]["path"]).parent)) for k in ("bridge","toolkit_cudart","cupti")]
         self.lib=ct.CDLL(env["bridge"]["path"])
         self.session=ct.c_void_p()
         output=ct.POINTER(ct.c_char_p)

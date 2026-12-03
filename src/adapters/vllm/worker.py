@@ -48,9 +48,9 @@ def symbol(fn):
 
 
 class Worker(GPUWorker):
-    def load_model(self):
+    def load_model(self, *args, **kwargs):
         start=time.monotonic()
-        super().load_model()
+        super().load_model(*args, **kwargs)
         self.job=read(os.environ["GPU_RA_VLLM_JOB"])
         self.env=environment()
         self.root=Path(self.job["output"])
@@ -100,9 +100,16 @@ class Worker(GPUWorker):
                     "sample_tokens":symbol(GPUWorker.sample_tokens),"runner_forward":symbol(self.model_runner._model_forward),
                     "model_forward":symbol(self.model.forward),"embedding":symbol(orig),"logits":symbol(self.model.compute_logits),
                     "sampling":symbol(original_sample)}
-        maps=Path("/proc/self/maps").read_text().splitlines()
-        libraries=sorted({line.split()[-1] for line in maps if any(k in line for k in ("libcuda.so","libcudart.so","libtorch_cuda","flash_attn","libcupti.so"))
-                          and "/" in line and line.split()[-1].startswith("/")})
+        if os.name=="nt":
+            import psutil
+            prefixes=("nvcuda","cudart64","torch_cuda","_vllm_fa2","cupti64","gpu_ra_cuda_bridge","gpu-ra-activity")
+            libraries=sorted({m.path for m in psutil.Process().memory_maps() if Path(m.path).name.lower().startswith(prefixes)})
+            expect(any("cudart64" in Path(p).name.lower() for p in libraries),"CUDA_RUNTIME_NOT_OBSERVED")
+            expect(config.attention_config.flash_attn_version==2 and os.environ.get("CUBLAS_WORKSPACE_CONFIG")==":4096:8","WORKER_CONFIGURATION_MISMATCH")
+        else:
+            maps=Path("/proc/self/maps").read_text().splitlines()
+            libraries=sorted({line.split()[-1] for line in maps if any(k in line for k in ("libcuda.so","libcudart.so","libtorch_cuda","flash_attn","libcupti.so"))
+                              and "/" in line and line.split()[-1].startswith("/")})
         write(self.root/"worker-binding.json",{"worker":self.__class__.__module__+"."+self.__class__.__name__,
               "runner":type(self.model_runner).__qualname__,"model":type(self.model).__qualname__,"pid":str(os.getpid()),
               "backend":self.backend,"hooks":self.hooks,"loaded_libraries":{p:sha(p) for p in libraries if Path(p).is_file()},
@@ -239,7 +246,8 @@ class Worker(GPUWorker):
         count=32 if self.epoch==1 else 33
         layers=[];bs=self.vllm_config.cache_config.block_size
         for layer in self.model.model.layers:
-            cache=layer.self_attn.attn.kv_cache[0]
+            storage=layer.self_attn.attn.kv_cache
+            cache=storage if isinstance(storage,torch.Tensor) else storage[0]
             expect(cache.ndim==5 and cache.shape[0]==2 and list(cache.shape[2:])==[bs,4,64] and
                    cache.dtype==torch.float16,"ATTENTION_KV_LAYOUT_GAP")
             pieces=[cache[:,blocks[i//bs],i%bs] for i in range(count)]
