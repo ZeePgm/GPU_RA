@@ -87,6 +87,7 @@ struct Module {
         auto get=reinterpret_cast<const void*(*)()>(symbol("vllm_embedding_function"));
         require(setter&&launch&&get,"MODULE_ENTRY_MISMATCH",5);
         auto fun=get();
+        cudaFuncAttributes attr{};
 #ifdef _WIN32
         HMODULE mapped=nullptr;
         require(GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
@@ -94,12 +95,16 @@ struct Module {
         std::wstring filename(32768,L'\0');
         auto chars=GetModuleFileNameW(mapped,filename.data(),static_cast<DWORD>(filename.size()));
         require(chars && chars<filename.size() && fs::equivalent(fs::path(filename.substr(0,chars)),p),"MODULE_ENTRY_MISMATCH",5);
+        // CUDA host stubs are registered with their module's runtime instance.
+        auto attributes=reinterpret_cast<cudaError_t(*)(cudaFuncAttributes*)>(symbol("vllm_embedding_attributes"));
+        require(attributes!=nullptr,"MODULE_ENTRY_MISMATCH",5);
+        cuda_ok(attributes(&attr));
         constexpr int required_sm=120;
 #else
         Dl_info mapping{};require(dladdr(fun,&mapping)&&fs::equivalent(mapping.dli_fname,p),"MODULE_ENTRY_MISMATCH",5);
+        cuda_ok(cudaFuncGetAttributes(&attr,fun));
         constexpr int required_sm=89;
 #endif
-        cudaFuncAttributes attr{};cuda_ok(cudaFuncGetAttributes(&attr,fun));
         require(attr.binaryVersion==required_sm,"MODULE_ARCH_MISMATCH",5);
         proof={{"path",p.u8string()},{"sha256",product.at("sha256")},{"kernel","vllm_embedding_f16_i64"},
                {"function",std::to_string(reinterpret_cast<uintptr_t>(fun))},{"binary_sm",std::to_string(attr.binaryVersion)}};

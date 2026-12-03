@@ -27,6 +27,12 @@ VLLM_MODULE_API const void* vllm_embedding_function() {
     return reinterpret_cast<const void*>(vllm_embedding_f16_i64);
 }
 
+#ifdef _WIN32
+VLLM_MODULE_API cudaError_t vllm_embedding_attributes(cudaFuncAttributes* attributes) {
+    return cudaFuncGetAttributes(attributes, vllm_embedding_f16_i64);
+}
+#endif
+
 VLLM_MODULE_API cudaError_t vllm_launch_tile(const void* weight, const void* ids, void* output, std::uint64_t occurrence,
                              std::uint64_t column, std::uint64_t columns, unsigned lanes, cudaStream_t stream) {
     vllm_embedding_f16_i64<<<1,32,0,stream>>>(static_cast<const std::uint16_t*>(weight),

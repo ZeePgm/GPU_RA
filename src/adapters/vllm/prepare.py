@@ -64,6 +64,10 @@ def main():
         expect(lock["vllm_wheel"]["sha256"]=="091c42af6f8126db4b243c382e1c92449fe70cadaabc54ab9cde3ff4fa7ee616"
                and distributions["vllm"]["version"]=="0.21.0+cu132","WINDOWS_VLLM_BUILD_MISMATCH")
         lock["native_extensions"]={name:product(package_dir/name) for name in ("_C.pyd","vllm_flash_attn/_vllm_fa2_C.pyd")}
+        for name,rel in (("xgrammar","xgrammar/xgrammar_bindings.dll"),("apache-tvm-ffi","tvm_ffi/lib/tvm_ffi.dll")):
+            dist=md.distribution(name)
+            lock["native_extensions"][rel]=product(dist.locate_file(rel))
+        expect(md.version("xgrammar")=="0.2.0" and md.version("apache-tvm-ffi")=="0.1.9","WINDOWS_DEPENDENCY_MISMATCH")
         lock["runtime"].update(flash_attn_version=2, cublas_workspace=":4096:8", runner="GPUModelRunner")
     else:
         expect("8.9" in lock["gpu"] and "RTX 6000 Ada" in lock["gpu"],"ENDPOINT_MISMATCH")
