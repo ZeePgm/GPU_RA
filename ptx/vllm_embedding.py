@@ -83,7 +83,7 @@ def rewrite_embedding(ptx):
                              "index_bytes":"8","element_bytes":"2"}
 
 
-def build(nvcc, source, out):
+def build(nvcc, source, out, *, rewriter=rewrite_embedding, capability=CAPABILITY, stem="vllm_embed", flags=(), pass_file=None):
     out.mkdir(parents=True, exist_ok=False)
     scratch = out / "intermediates"
     scratch.mkdir()
@@ -92,7 +92,7 @@ def build(nvcc, source, out):
     obj = scratch / ("embed.obj" if windows else "embed.o")
     host_flags = ["-Xcompiler=/MD", "--cudart", "shared"] if windows else ["-Xcompiler=-fPIC"]
     arch_flag = "-gencode=arch=compute_120a,code=sm_120a" if windows else "-arch=" + arch
-    cmd = [str(nvcc), arch_flag, "-O3", *host_flags, "--keep", "--keep-dir", str(scratch),
+    cmd = [str(nvcc), arch_flag, "-O3", *flags, *host_flags, "--keep", "--keep-dir", str(scratch),
            "-c", str(source), "-o", str(obj)]
     def execute(argv, **kw):
         commands.append(list(map(str,argv)))
@@ -106,7 +106,7 @@ def build(nvcc, source, out):
         raise ValueError("NVCC returned an unexpected PTX location")
     original = out / "native.ptx"
     shutil.copyfile(ptx, original)
-    rewritten, site = rewrite_embedding(original.read_text())
+    rewritten, site = rewriter(original.read_text())
     gated = out / "rewritten.ptx"
     gated.write_text(rewritten)
     artifacts = {}
@@ -115,7 +115,7 @@ def build(nvcc, source, out):
             shutil.copyfile(gated, ptx)
             for step in tail:
                 execute(step, env=env)
-        name = f"gpu_ra_vllm_embed_{variant}"
+        name = f"gpu_ra_{stem}_{variant}"
         target = out / (name + ".dll" if windows else "lib" + name + ".so")
         if windows:
             linker = shutil.which("link.exe")
@@ -132,11 +132,11 @@ def build(nvcc, source, out):
         saved_fatbin = out / (variant + ".fatbin")
         shutil.copyfile(fatbin, saved_fatbin)
         artifacts[variant] = {"module":identity(target),"fatbin":identity(saved_fatbin)}
-    manifest = {"capability":CAPABILITY,"architecture":arch,"compiler":identity(nvcc),"ptxas":identity(Path(tail[0][0])),
-                "source":identity(source),"pass":identity(Path(__file__)),"gate":identity(Path(__file__).with_name("tile_site.py")),
+    manifest = {"capability":capability,"architecture":arch,"compiler":identity(nvcc),"ptxas":identity(Path(tail[0][0])),
+                "source":identity(source),"pass":identity(pass_file or Path(__file__)),"gate":identity(Path(__file__).with_name("tile_site.py")),
                 "input_ptx":identity(original),"rewritten_ptx":identity(gated),"site":site,"commands":commands,"modules":artifacts}
     (out/"module-pair.json").write_text(json.dumps(manifest,indent=2)+"\n")
-    print(json.dumps({"capability":CAPABILITY,"module_pair":str(out/"module-pair.json")}))
+    print(json.dumps({"capability":capability,"module_pair":str(out/"module-pair.json")}))
 
 
 if __name__ == "__main__":

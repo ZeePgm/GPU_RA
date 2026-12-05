@@ -2,6 +2,7 @@
 #include "activity.hpp"
 #include "calibration.hpp"
 #include "tile_owner.hpp"
+#include "olmoe_range.hpp"
 #include <cuda.h>
 #include <cuda_runtime_api.h>
 #ifdef _WIN32
@@ -63,7 +64,8 @@ std::vector<c::Tile> tiles(const std::string& epoch,const std::string& storage,U
 struct Module {
     using Setter=cudaError_t(*)(void*);
     using Launch=cudaError_t(*)(const void*,const void*,void*,U,U,U,unsigned,cudaStream_t);
-    Setter setter=nullptr;Launch launch=nullptr;J proof;
+    using Project=cudaError_t(*)(const void*,const void*,const int*,const float*,float*,void*,unsigned,unsigned,unsigned,unsigned,cudaStream_t);
+    Setter setter=nullptr;Launch launch=nullptr;Project project=nullptr;J proof;
 #ifdef _WIN32
     HMODULE handle=nullptr;
     ~Module(){if(handle) FreeLibrary(handle);}
@@ -73,7 +75,7 @@ struct Module {
     ~Module(){if(handle)dlclose(handle);}
     void* symbol(const char* name) const {return dlsym(handle,name);}
 #endif
-    void open(const J& product){
+    void open(const J& product,bool moe){
         fs::path p=fs::canonical(fs::u8path(product.at("path").get<std::string>()));
         require(digest(p)==product.at("sha256"),"MODULE_IDENTITY_MISMATCH",5);
 #ifdef _WIN32
@@ -83,9 +85,10 @@ struct Module {
         handle=dlopen(p.c_str(),RTLD_NOW|RTLD_LOCAL);if(!handle)throw std::runtime_error(dlerror());
 #endif
         setter=reinterpret_cast<Setter>(symbol("vllm_set_tile_gate"));
-        launch=reinterpret_cast<Launch>(symbol("vllm_launch_tile"));
-        auto get=reinterpret_cast<const void*(*)()>(symbol("vllm_embedding_function"));
-        require(setter&&launch&&get,"MODULE_ENTRY_MISMATCH",5);
+        if(moe)project=reinterpret_cast<Project>(symbol("olmoe_launch"));
+        else launch=reinterpret_cast<Launch>(symbol("vllm_launch_tile"));
+        auto get=reinterpret_cast<const void*(*)()>(symbol(moe?"olmoe_w2_function":"vllm_embedding_function"));
+        require(setter&&(moe?project!=nullptr:launch!=nullptr)&&get,"MODULE_ENTRY_MISMATCH",5);
         auto fun=get();
         cudaFuncAttributes attr{};
 #ifdef _WIN32
@@ -106,7 +109,7 @@ struct Module {
         constexpr int required_sm=89;
 #endif
         require(attr.binaryVersion==required_sm,"MODULE_ARCH_MISMATCH",5);
-        proof={{"path",p.u8string()},{"sha256",product.at("sha256")},{"kernel","vllm_embedding_f16_i64"},
+        proof={{"path",p.u8string()},{"sha256",product.at("sha256")},{"kernel",moe?"olmoe_w2_f16":"vllm_embedding_f16_i64"},
                {"function",std::to_string(reinterpret_cast<uintptr_t>(fun))},{"binary_sm",std::to_string(attr.binaryVersion)}};
     }
 };
@@ -118,14 +121,19 @@ struct Session {
     J config,rows=J::array(),details=J::array(),phases=J::array(),before,phase_ids;
     bool active=false,embedded=false,failed=false,closed=false;
     Module module;
+    bool moe=false;
+    std::string cap;
+    U site=0;
+    J range;
     std::unique_ptr<pr::Collector> collector;
     std::unique_ptr<gpu_ra::TileOwner> owner;
     explicit Session(J options):mode(options.at("mode")),config(std::move(options)){
         require(mode=="native"||mode=="calibrate"||mode=="ptx","INVALID_MODE",2);
         cuda_ok(cudaGetDevice(&device));driver_ok(cuCtxGetCurrent(&ctx));require(device==0&&ctx,"CUDA_CONTEXT_MISMATCH");
         auto& pair=config.at("pair");
-        require(pair.at("capability")==capability && c::number(pair.at("site").at("source_site"))==source_site,"CAPABILITY_MISMATCH");
-        module.open(pair.at("modules").at(mode=="ptx"?"ptx":"native").at("module"));
+        cap=pair.at("capability");moe=cap==c::olmoe_capability;site=moe?5*32768:source_site;
+        require((moe||cap==capability) && c::number(pair.at("site").at("source_site"))==site,"CAPABILITY_MISMATCH");
+        module.open(pair.at("modules").at(mode=="ptx"?"ptx":"native").at("module"),moe);
         if(mode=="calibrate"){
             auto& spec=config.at("cupti");collector=std::make_unique<pr::Collector>(spec.at("path").get<std::string>(),
                 spec.at("sha256"),pr::header_api(),device,ctx);
@@ -146,15 +154,22 @@ struct Session {
         require(!base,"DUPLICATE_BINDING");base=c::number(b.at("base"));valid=c::number(b.at("valid"));
         columns=c::number(b.at("columns"));generation=c::number(b.at("generation"));logical=c::number(b.at("logical"));
         storage=b.at("storage");require(valid && columns && valid%(2*columns)==0 && generation,"INVALID_BINDING");allocation(base,valid);
+        if(moe){
+            range=b.at("range");c::check_olmoe_range(range,storage,b.at("logical"),b.at("valid"));
+            require(columns==1024 && c::number(range.at("generation"))==generation &&
+                    base==c::add(c::number(b.at("root_base")),c::number(range.at("root_byte_offset"))),"STORAGE_BINDING_MISMATCH",5);
+            allocation(c::number(b.at("root_base")),c::number(range.at("root_valid_bytes")));
+        }
         if(mode!="ptx")return;
         const auto& plan=config.at("plan");require(plan.at("status")=="READY"&&plan.at("framework")=="vllm"&&
-            plan.at("capability")==capability&&plan.at("storage")==storage&&c::number(plan.at("valid"))==valid&&
+            plan.at("capability")==cap&&plan.at("storage")==storage&&c::number(plan.at("valid"))==valid&&
             c::number(plan.at("logical"))==logical&&c::number(plan.at("generation"))==generation,"PLAN_IDENTITY_MISMATCH",5);
         fs::path table=config.at("profile").get<std::string>();require(digest(table)==plan.at("profile_sha256"),"PROFILE_IDENTITY_MISMATCH",5);
         auto profile=pr::acquire_profile(plan.at("identity"),table,{},{});const auto& prs=profile.at("rows");
         std::set<std::string> tile_set;
         for(auto& ph:plan.at("tile_plan")){
-            auto expected=tiles(ph.at("epoch"),storage,columns,valid,generation,ph.at("tokens"));J list=J::array();
+            auto expected=moe?c::olmoe_tiles(ph.at("epoch"),storage,generation,c::number(range.at("expert")),ph.at("q")):
+                              tiles(ph.at("epoch"),storage,columns,valid,generation,ph.at("tokens"));J list=J::array();
             for(const auto& t:expected){require(tile_set.insert(t.id).second,"TILE_PLAN_MISMATCH",8);list.push_back(tile_json(t));}
             require(list==ph.at("tiles")&&ph.at("storage")==storage,"TILE_PLAN_MISMATCH",8);
         }
@@ -164,7 +179,7 @@ struct Session {
         for(size_t i=0;i<prs.size();++i){
             const auto& r=prs.at(i);std::string id=r.at("boundary");
             require(plan.at("boundaries").at(i)==id && used.insert(id).second,"PROFILE_BOUNDARY_MISMATCH",8);
-            bool tile=tile_set.erase(id)>0;require(!tile||r.at("path")==capability,"PROFILE_BOUNDARY_MISMATCH",8);
+            bool tile=tile_set.erase(id)>0;require(!tile||r.at("path")==cap,"PROFILE_BOUNDARY_MISMATCH",8);
             costs.push_back({id,c::number(r.at("duration_ps")),tile});
         }
         require(tile_set.empty(),"PROFILE_BOUNDARY_MISMATCH",8);
@@ -172,9 +187,10 @@ struct Session {
             unsigned(c::number(media.at("blocks_per_bank"))),c::number(media.at("max_events_per_batch"))};
         c::TraceOptions tr;tr.directory=config.at("trace").get<std::string>();tr.run=config.at("run_id");
         tr.header={{"tile_plan",plan.at("tile_plan")},{"execution_identity",plan.at("identity")},{"framework","vllm"},
-                   {"capability",capability},{"plan_sha256",c::hash(plan)},{"profile_sha256",plan.at("profile_sha256")}};
+                   {"capability",cap},{"plan_sha256",c::hash(plan)},{"profile_sha256",plan.at("profile_sha256")}};
+        if(moe){require(plan.at("identity").at("range")==range,"SUBRANGE_IDENTITY_MISMATCH",5);tr.header["range"]=range;}
         owner=std::make_unique<gpu_ra::TileOwner>(gpu_ra::TileDeviceBinding{device,ctx,[this](void* gate){cuda_ok(module.setter(gate));}},
-            reinterpret_cast<void*>(base),valid,logical,storage,cfg,std::move(costs),source_site,c::number(config.at("hold_ns")),
+            reinterpret_cast<void*>(base),valid,logical,storage,cfg,std::move(costs),site,c::number(config.at("hold_ns")),
             true,config.at("evidence").get<std::string>(),std::move(tr));
     }
     void begin_window(const std::string& id){
@@ -185,7 +201,7 @@ struct Session {
         const auto a=collector?collector->end_after_framework_sync():pr::ActivityWindow{};
         if(collector&&tile)require(a.count==1&&a.kernels==1&&a.union_ps>0,"PROFILE_INVALID_INTERVAL",6);
         if(!owner){
-            J row={{"boundary",id},{"path",tile?capability:"vllm.worker."+id.substr(id.find('/')+1)},
+            J row={{"boundary",id},{"path",tile?cap:"vllm.worker."+id.substr(id.find('/')+1)},
                    {"records",std::to_string(a.count)},{"duration_ps",std::to_string(a.union_ps)}};
             if(collector)row["gpu_path_sha256"]=a.path_sha256;
             rows.push_back(std::move(row));
@@ -200,6 +216,13 @@ struct Session {
     J command(const J& x){
         on_thread();std::string op=x.at("op");
         if(op=="bind"){bind(x);return module.proof;}
+        if(op=="project"){
+            try{return project(x);}
+            catch(...){failed=true;if(owner){auto diagnostic=owner->fault_state();
+                diagnostic["kernel_launches"]=std::to_string(launches);
+                std::ofstream f(fs::path(config.at("evidence").get<std::string>())/"device-fault.json");f<<diagnostic.dump(2);}
+                throw;}
+        }
         if(op=="begin"){
             require(base&&!active,"EPOCH_BOUNDARY_MISMATCH",8);epoch=x.at("epoch");phase_ids=x.at("tokens");
             require(c::number(x.at("epoch"))==phases.size()+1,"EPOCH_BOUNDARY_MISMATCH",8);
@@ -226,8 +249,39 @@ struct Session {
         }
         c::fail("UNKNOWN_BRIDGE_OPERATION",2);
     }
+    J project(const J& x){
+        require(moe&&active&&!embedded&&open_window.empty(),"MISSING_CONSUMER_TICKET",3);
+        require(x.at("storage")==storage && c::number(x.at("weight"))==base && c::number(x.at("generation"))==generation,"STORAGE_BINDING_MISMATCH",5);
+        const auto count=phase_ids.size()*8, expert=c::number(range.at("expert"));
+        const U act=c::number(x.at("activation")), ids=c::number(x.at("ids")), coeff=c::number(x.at("route")),
+            out=c::number(x.at("output")), scratch=c::number(x.at("scratch"));
+        std::vector<std::pair<U,U>> areas={{base,valid},{act,count*2048},{ids,count*4},{coeff,count*4},{out,count*4096},{scratch,1024}};
+        for(size_t i=0;i<areas.size();++i){
+            allocation(areas[i].first,areas[i].second);
+            for(size_t j=0;j<i;++j)require(c::add(areas[i].first,areas[i].second)<=areas[j].first ||
+                    c::add(areas[j].first,areas[j].second)<=areas[i].first,"TENSOR_ALIAS_MISMATCH");
+        }
+        const auto& q=x.at("q");auto stream=reinterpret_cast<cudaStream_t>(c::number(x.at("stream")));
+        for(const auto& v:q)require(c::number(v)<count,"ROUTE_PLAN_MISMATCH",8);
+        if(owner)require(config.at("plan").at("tile_plan").at(phases.size()).at("q")==q,"ROUTE_PLAN_MISMATCH",8);
+        auto work=c::olmoe_tiles(epoch,storage,generation,expert,q);
+        consumer=epoch+"/expert/"+std::to_string(expert)+"/w2";
+        if(owner&&!work.empty())owner->consumer(consumer,true);
+        for(const auto& k:work){
+            if(owner)owner->arm(k);
+            begin_window(k.id);
+            cuda_ok(module.project(reinterpret_cast<const void*>(base),reinterpret_cast<const void*>(act),
+                reinterpret_cast<const int*>(ids),reinterpret_cast<const float*>(coeff),reinterpret_cast<float*>(scratch),
+                reinterpret_cast<void*>(out),unsigned(k.token),unsigned(k.first/1024),unsigned(k.first%1024/32),unsigned(expert),stream));
+            ++launches;if(owner)owner->submitted(stream);
+            cuda_ok(cudaStreamSynchronize(stream));end_window(k.id,true);if(owner)owner->done(k.id);
+        }
+        if(owner&&!work.empty())owner->consumer(consumer,false);
+        embedded=true;return {{"consumer",work.empty()?J(nullptr):J(consumer)},{"tiles",std::to_string(work.size())},
+                              {"stream",x.at("stream")},{"q",q}};
+    }
     J embedding(const gpu_ra_cuda_tensors_v1& t){
-        on_thread();require(active&&!embedded&&open_window.empty(),"MISSING_CONSUMER_TICKET",3);
+        on_thread();require(!moe&&active&&!embedded&&open_window.empty(),"MISSING_CONSUMER_TICKET",3);
         require(t.storage_id && t.storage_id==storage && reinterpret_cast<uintptr_t>(t.weight)==base &&
                 t.columns==columns && t.generation==generation && t.tokens==phase_ids.size(),"STORAGE_BINDING_MISMATCH",5);
         U ip=reinterpret_cast<uintptr_t>(t.indices),out=reinterpret_cast<uintptr_t>(t.output);
@@ -278,6 +332,13 @@ extern "C" int gpu_ra_cuda_offline_v1(const gpu_ra_cuda_args_v1* a,const char** 
             J result=J::array();
             for(const auto& t:tiles(x.at("epoch"),x.at("storage"),c::number(x.at("columns")),c::number(x.at("valid")),
                                     c::number(x.at("generation")),x.at("tokens")))result.push_back(tile_json(t));
+            return result;
+        }
+        if(x.at("op")=="olmoe_tiles"){
+            c::check_olmoe_range(x.at("range"),x.at("storage"),x.at("logical"),x.at("valid"));
+            J result=J::array();
+            for(const auto& t:c::olmoe_tiles(x.at("epoch"),x.at("storage"),c::number(x.at("range").at("generation")),
+                                            c::number(x.at("range").at("expert")),x.at("q")))result.push_back(tile_json(t));
             return result;
         }
         if(x.at("op")=="profile"){

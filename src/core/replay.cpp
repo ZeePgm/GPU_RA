@@ -1,4 +1,5 @@
 #include "replay.hpp"
+#include "olmoe_range.hpp"
 #include "live_evidence.hpp"
 #include "target_clock.hpp"
 #include "media_backend.hpp"
@@ -35,6 +36,19 @@ struct Replay {
             }
             if(initialized!=h.at("initialization")) fail("COMPLETION_TICK_MISMATCH",8);origin=region->session().now().value;
         }else if(h.at("clock")=="ptx_serial_tile_target_v1"){
+            if(h.contains("range") || h.value("capability",std::string{})==olmoe_capability){
+                if (h.value("capability",std::string{})!=olmoe_capability || !h.contains("range") ||
+                    h.at("execution_identity").at("range")!=h.at("range")) fail("SUBRANGE_IDENTITY_MISMATCH",5);
+                check_olmoe_range(h.at("range"),h.at("storage"),h.at("logical"),h.at("valid"));
+                for(const auto& ph:h.at("tile_plan")){
+                    auto ts=olmoe_tiles(ph.at("epoch"),h.at("storage"),number(h.at("range").at("generation")),number(h.at("range").at("expert")),ph.at("q"));
+                    if(ph.at("storage")!=h.at("storage") || ts.size()!=ph.at("tiles").size()) fail("TILE_PLAN_MISMATCH",8);
+                    for(size_t i=0;i<ts.size();++i){
+                        const auto& x=ph.at("tiles").at(i);
+                        check_tile(ts[i],{x.at("id"),ph.at("storage"),number(x.at("t")),number(x.at("c")),number(x.at("n")),number(x.at("offset")),number(x.at("page")),number(x.at("generation"))});
+                    }
+                }
+            }
             const auto& m=h.at("media");auto opts=gpu_ra::backend_options({static_cast<unsigned>(number(m.at("pages_per_block"))),
                 static_cast<unsigned>(number(m.at("blocks_per_bank"))),number(m.at("max_events"))});opts.target_parent_yield=true;
             pages=std::make_unique<hbflab::TimingBackend>(opts);
