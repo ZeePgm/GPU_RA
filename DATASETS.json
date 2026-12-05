@@ -1974,6 +1974,120 @@
         "relative_to": "data_root.parent",
         "path": "runs/platform-vllm-win-001/stock-sm120a-004"
       }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "env-001",
+      "code_commit": "57a792b77b3fbcc31c7100d6d84961b632aa3020",
+      "manifest": {
+        "path": "evidence/platform-moe-001/env-001/manifest.json",
+        "bytes": 3780,
+        "sha256": "5a1dcff67549b879f51967ac8cfb4525e0b70a0dfebf04069eb0fedcb14a2efa"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/env-001.json",
+        "bytes": 852,
+        "sha256": "a7f92d5cd5e042ee1759e457fb369da7a3cacea6b51dccd7c968fa8662ec7f15"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/env-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "cpu-001",
+      "code_commit": "19b911ed5755db2f4c03d0f95d5dbee3be91a6a1",
+      "manifest": {
+        "path": "evidence/platform-moe-001/cpu-001/manifest.json",
+        "bytes": 2609,
+        "sha256": "20459555eaf812af38a8fce8ec077175b68b7ee7ed3e833958ee2823497e3b8e"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/cpu-001.json",
+        "bytes": 855,
+        "sha256": "f7e60f691b38fcafe90f413fa3e2ea1ab4be5bfd29b8d629df3757afb9d18738"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/cpu-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "cpu-002",
+      "code_commit": "96c81a293624e2250a5b004f0996161c0caef57e",
+      "manifest": {
+        "path": "evidence/platform-moe-001/cpu-002/manifest.json",
+        "bytes": 2765,
+        "sha256": "c1575525e9df96301ee1cb8af830b60e008f0db5b767758667cf6034878ddfa3"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/cpu-002.json",
+        "bytes": 877,
+        "sha256": "ffa5f95a5016961e01f19faab3fcec1006608595f15238eb8a4f933f00171abb"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/cpu-002"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "math-001",
+      "code_commit": "96c81a293624e2250a5b004f0996161c0caef57e",
+      "manifest": {
+        "path": "evidence/platform-moe-001/math-001/manifest.json",
+        "bytes": 4706,
+        "sha256": "bae1d8c32859b8495e5ef33f26db5eb98e8be867bbc0a21d19f4f5548d859a83"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/math-001.json",
+        "bytes": 844,
+        "sha256": "ee55a93cf693b32b2c4575d7352954137995ec90143245fcb294e547d5a0d962"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/math-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "short-001",
+      "code_commit": "96c81a293624e2250a5b004f0996161c0caef57e",
+      "manifest": {
+        "path": "evidence/platform-moe-001/short-001/manifest.json",
+        "bytes": 33406,
+        "sha256": "fb066d445f70fff5e8a84dfaca35409c1e211ed9fe67a18b822efc0ddd653e1f"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/short-001.json",
+        "bytes": 938,
+        "sha256": "9dbcdab14b4810450ce56e4e79c345ff359ce7f3b9115b06e082b66923a6d827"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/short-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "old-embedding-001",
+      "code_commit": "96c81a293624e2250a5b004f0996161c0caef57e",
+      "manifest": {
+        "path": "evidence/platform-moe-001/old-embedding-001/manifest.json",
+        "bytes": 9326,
+        "sha256": "4467e2c3615729527447871ce403bf6d20249fd3ee2b07e6137486387bacf1d6"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/old-embedding-001.json",
+        "bytes": 840,
+        "sha256": "930cc3f75bc0efe6f013d2c3798e4e06eb97ffadf877cdbf65ef5575699a1922"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/old-embedding-001"
+      }
     }
   ]
 }

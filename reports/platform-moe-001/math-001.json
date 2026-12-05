@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "math-001",
+  "version": "platform",
+  "code_commit": "96c81a293624e2250a5b004f0996161c0caef57e",
+  "code_tree": "2c136114de369f7444bb603744bce9b9b71bef83",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Short native W2 fixture matched the FP64 component bounds for selected rows, all 49152 cache3 values and the 6144-element native reduction.",
+  "manifest": "evidence/platform-moe-001/math-001/manifest.json",
+  "manifest_sha256": "bae1d8c32859b8495e5ef33f26db5eb98e8be867bbc0a21d19f4f5548d859a83",
+  "created_utc": "2026-12-05T09:12:44.595420+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

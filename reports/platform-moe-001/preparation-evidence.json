@@ -1,0 +1,211 @@
+{
+  "recorded_at": "2026-12-05T17:12:27.218803+08:00",
+  "gpu_at_pause": "NVIDIA RTX 6000 Ada Generation, GPU-f0178d24-8c2c-1c82-3bad-49eafda3ab8a, 49140 MiB, 40021 MiB, 8468 MiB, 100 %",
+  "compute_at_pause": "1362061, 38388 MiB",
+  "stock_run_registered": false,
+  "queue": "withdrawn by user direction",
+  "runs": {
+    "old-embedding-001": {
+      "exit": 0,
+      "code": "96c81a293624e2250a5b004f0996161c0caef57e"
+    },
+    "cpu-002": {
+      "exit": 0,
+      "code": "96c81a293624e2250a5b004f0996161c0caef57e"
+    },
+    "math-001": {
+      "exit": 0,
+      "code": "96c81a293624e2250a5b004f0996161c0caef57e"
+    },
+    "cpu-001": {
+      "exit": 1,
+      "code": "19b911ed5755db2f4c03d0f95d5dbee3be91a6a1"
+    },
+    "env-001": {
+      "exit": 0,
+      "code": "57a792b77b3fbcc31c7100d6d84961b632aa3020"
+    },
+    "short-001": {
+      "exit": 0,
+      "code": "96c81a293624e2250a5b004f0996161c0caef57e"
+    }
+  },
+  "math": {
+    "cache3": {
+      "elements": 49152,
+      "max_error": 9.265635628952218e-05,
+      "max_error_over_bound": 0.2669599461586432,
+      "max_ULP_to_rounded_reference": 1
+    },
+    "selected": {
+      "elements": 16,
+      "max_error": 1.4339567096940953e-05,
+      "max_error_over_bound": 0.46949212837760634
+    },
+    "merge": {
+      "elements": 6144,
+      "max_error": 0.00011730194091796875,
+      "max_error_over_bound": 0.4997220392046382
+    },
+    "q": [
+      1,
+      10
+    ],
+    "peak_reserved_bytes": 270532608
+  },
+  "fixture": {
+    "status": "passed",
+    "results": {
+      "base": {
+        "target": {
+          "compute_ps": "1106264000",
+          "elapsed_ps": "1107132888",
+          "end_ps": "1113822496",
+          "exposed_media_wait_ps": "868888",
+          "parent_reads_completed": "4",
+          "pending": "0",
+          "ready_reuses": "508"
+        },
+        "hashes": {
+          "event_count": "3099",
+          "semantic_completion_hash": "2395eb0606f502b1db57c7acb0f07d8d9fd4ab4899f6873271e604b39fafefbf",
+          "semantic_request_hash": "c3ef0ba32ca5b04366b21da0ec2ca691af53bc3c996e4c78234b827bc1403975",
+          "target_semantic_hash": "dff3f41a8a7949cccca64c2d676c536596c8e13263df0cf6474b1fc088883000",
+          "tile_dependency_hash": "540e32edc6eabdadbcaa085123ed13dc2a45256c4a2174635abd184363d34651"
+        },
+        "holds": [],
+        "tiles": "512",
+        "events_complete": "512",
+        "event_not_ready": "0",
+        "actual_source_loads": "16384"
+      },
+      "hold": {
+        "target": {
+          "compute_ps": "1106264000",
+          "elapsed_ps": "1107132888",
+          "end_ps": "1113822496",
+          "exposed_media_wait_ps": "868888",
+          "parent_reads_completed": "4",
+          "pending": "0",
+          "ready_reuses": "508"
+        },
+        "hashes": {
+          "event_count": "3099",
+          "semantic_completion_hash": "2395eb0606f502b1db57c7acb0f07d8d9fd4ab4899f6873271e604b39fafefbf",
+          "semantic_request_hash": "c3ef0ba32ca5b04366b21da0ec2ca691af53bc3c996e4c78234b827bc1403975",
+          "target_semantic_hash": "dff3f41a8a7949cccca64c2d676c536596c8e13263df0cf6474b1fc088883000",
+          "tile_dependency_hash": "540e32edc6eabdadbcaa085123ed13dc2a45256c4a2174635abd184363d34651"
+        },
+        "holds": [
+          {
+            "event_not_ready": true,
+            "observed_ns": "20055580",
+            "requested_ns": "20000000",
+            "ticket": "1"
+          },
+          {
+            "event_not_ready": true,
+            "observed_ns": "20055893",
+            "requested_ns": "20000000",
+            "ticket": "65"
+          },
+          {
+            "event_not_ready": true,
+            "observed_ns": "20056425",
+            "requested_ns": "20000000",
+            "ticket": "129"
+          },
+          {
+            "event_not_ready": true,
+            "observed_ns": "20056619",
+            "requested_ns": "20000000",
+            "ticket": "193"
+          }
+        ],
+        "tiles": "512",
+        "events_complete": "512",
+        "event_not_ready": "4",
+        "actual_source_loads": "16384"
+      }
+    },
+    "negatives": {
+      "wrong-q": {
+        "error": "TILE_PLAN_MISMATCH",
+        "fault": {
+          "actual_loads": "0",
+          "device_fault": "1",
+          "kernel_launches": "1",
+          "ticket": "1"
+        }
+      },
+      "wrong-storage": {
+        "error": "STORAGE_BINDING_MISMATCH",
+        "fault": {
+          "actual_loads": "0",
+          "device_fault": "0",
+          "kernel_launches": "0",
+          "ticket": "0"
+        }
+      },
+      "wrong-generation": {
+        "error": "STORAGE_BINDING_MISMATCH",
+        "fault": {
+          "actual_loads": "0",
+          "device_fault": "0",
+          "kernel_launches": "0",
+          "ticket": "0"
+        }
+      },
+      "alias": "MISSING_CONSUMER_TICKET",
+      "selected": "MISSING_CONSUMER_TICKET",
+      "row8": "forwarded",
+      "bad-body": "BODY_RANGE_OVERLAP",
+      "bad-head": "NATIVE_HEAD_INCLUDES_SELECTED",
+      "inactive": {
+        "consumer": null,
+        "cold": "0",
+        "tiles": "0"
+      }
+    },
+    "math": {
+      "elements": 49152,
+      "max_error": 9.265635628952218e-05,
+      "max_error_over_bound": 0.2669599461586432,
+      "max_ULP_to_rounded_reference": 1
+    }
+  },
+  "short_profile": {
+    "path": "/home/zyzeng/GPU_RA-local-data/runs/platform-moe-001/short-001/data/profile.json",
+    "sha256": "91f62883d9cd41ef8b20ad466be3492bb453165c1c11cbdaef913ee7ca7b343a",
+    "bytes": "675053"
+  },
+  "cpu": {
+    "geometry": {
+      "experts": 64,
+      "tiles_checked": 32768,
+      "negatives": {
+        "offset": "SUBRANGE_IDENTITY_MISMATCH",
+        "root": "SUBRANGE_IDENTITY_MISMATCH",
+        "logical": "SUBRANGE_IDENTITY_MISMATCH",
+        "generation": "SUBRANGE_IDENTITY_MISMATCH",
+        "storage": "SUBRANGE_IDENTITY_MISMATCH",
+        "duplicate": "ROUTE_PLAN_MISMATCH",
+        "unsorted": "ROUTE_PLAN_MISMATCH"
+      }
+    },
+    "historical_replay": true
+  },
+  "previous_embedding": {
+    "receipt": {
+      "path": "/home/zyzeng/GPU_RA-local-data/runs/platform-moe-001/old-embedding-001/data/fixture/fixture-verdict.json",
+      "sha256": "e609049ca2b98e11744a9cc4553cafb2f73dea66cbb63c50071d081c35495568",
+      "bytes": "2847"
+    },
+    "result": "passed"
+  },
+  "subrange_proof": {
+    "path": "/home/zyzeng/GPU_RA_platform-experiments/platform-moe-001/reports/platform-moe-001/native-exclusion-proof.json",
+    "sha256": "0f0af710fc453a5a65cd488210b64962a5fc9a0c179b63616ef1075b99b3ba78",
+    "bytes": "6485"
+  }
+}

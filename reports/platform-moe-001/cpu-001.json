@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "cpu-001",
+  "version": "platform",
+  "code_commit": "19b911ed5755db2f4c03d0f95d5dbee3be91a6a1",
+  "code_tree": "7f61dd9009d7d56b32aafce9146d8062256eeb13",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "The CPU alias fixture omitted checkpoint_identity in its synthetic provenance. The shared inventory rejected the sample. Retained and corrected in cpu-002.",
+  "manifest": "evidence/platform-moe-001/cpu-001/manifest.json",
+  "manifest_sha256": "20459555eaf812af38a8fce8ec077175b68b7ee7ed3e833958ee2823497e3b8e",
+  "created_utc": "2026-12-05T09:12:44.317657+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

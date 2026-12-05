@@ -1,0 +1,131 @@
+{
+  "scope": "Linux preparation and short fixture",
+  "overall": "PAUSED_BY_USER",
+  "full_model_requests": 0,
+  "resume_at": "MOE-C02",
+  "offline_reviewer": "e97c241cb65dc01257ebbcbfcd88473481ccdaa2",
+  "cases": [
+    {
+      "id": "MOE-C01",
+      "title": "交付基线、环境与真实入口身份",
+      "depends_on": [],
+      "evidence_status": "PASS",
+      "conclusion": "biglittle2 的 SM89、vLLM 0.11.2、Torch 2.9.0、Triton 3.5.0、固定的 OLMoE 三个分片和现有 EventLab 配置均已核对。",
+      "runs": [
+        "env-001"
+      ]
+    },
+    {
+      "id": "MOE-C02",
+      "title": "真实路由、融合根与显式子区间",
+      "depends_on": [
+        "MOE-C01"
+      ],
+      "evidence_status": "PARTIAL",
+      "conclusion": "CPU 已核对 64 个专家的子区间、32,768 个 tile 坐标及旧别名规则。真实模型的 Prefill 路由、专家选择和 Decode 命中数尚待 stock 请求。",
+      "runs": [
+        "cpu-002"
+      ]
+    },
+    {
+      "id": "MOE-C03",
+      "title": "W2分拆的完整数学与原生排除证明",
+      "depends_on": [
+        "MOE-C02"
+      ],
+      "evidence_status": "SHORT_PASS",
+      "conclusion": "短用例覆盖 49,152 个 cache3 元素、16 个选中输出和 6,144 个归并输出，均满足预设 FP64 误差界。实载的 body/head PTX 权重读取已分类，专家描述为 −1 的分支在读取 W2 前返回。",
+      "runs": [
+        "math-001",
+        "short-001"
+      ]
+    },
+    {
+      "id": "MOE-C04",
+      "title": "真实PTX矩阵读取与短闭环",
+      "depends_on": [
+        "MOE-C03"
+      ],
+      "evidence_status": "SHORT_PASS",
+      "conclusion": "短用例独立执行 1 次预热和 3 次校准。受控执行完成 512 个 tile、16,384 次选中读取、4 次冷页读取和 508 次 READY 复用。base、hold 与匹配原生输出逐位一致，4 次 hold 均观察到 CUDA NotReady。",
+      "runs": [
+        "short-001"
+      ]
+    },
+    {
+      "id": "MOE-C05",
+      "title": "真实worker原生参考与成本冻结",
+      "depends_on": [
+        "MOE-C04"
+      ],
+      "evidence_status": "NOT_RUN",
+      "conclusion": "真实 worker 的 native-partitioned 参考、模型成本表和 READY 计划尚未生成。",
+      "runs": []
+    },
+    {
+      "id": "MOE-C06",
+      "title": "正式base真实请求",
+      "depends_on": [
+        "MOE-C05"
+      ],
+      "evidence_status": "NOT_RUN",
+      "conclusion": "完整模型 base 请求未启动，模型 logits、有效 KV 和完整请求目标时间尚无结果。",
+      "runs": []
+    },
+    {
+      "id": "MOE-C07",
+      "title": "正式hold与时间隔离",
+      "depends_on": [
+        "MOE-C06"
+      ],
+      "evidence_status": "NOT_RUN",
+      "conclusion": "完整模型 hold 请求未启动，完整请求的 base/hold 数值与目标时间尚无配对结果。",
+      "runs": []
+    },
+    {
+      "id": "MOE-C08",
+      "title": "范围拒绝与合法原生补集",
+      "depends_on": [
+        "MOE-C04"
+      ],
+      "evidence_status": "SHORT_PASS",
+      "conclusion": "别名读取、错误 storage/generation 和重叠的 body/head 均被拒绝。首 tile 的错误路由触发设备拒绝，选中读取为 0。相邻第 8 行可读，无命中时为 0 个 tile、0 次冷页读取。",
+      "runs": [
+        "short-001",
+        "cpu-002"
+      ]
+    },
+    {
+      "id": "MOE-C09",
+      "title": "公共独立回放与损坏记录拒绝",
+      "depends_on": [
+        "MOE-C06",
+        "MOE-C07"
+      ],
+      "evidence_status": "NOT_RUN",
+      "conclusion": "尚无本轮完整模型的 base/hold 记录，未执行这两份记录的公共回放及损坏副本检查。",
+      "runs": []
+    },
+    {
+      "id": "MOE-C10",
+      "title": "受影响回归、提交与收口核验",
+      "depends_on": [
+        "MOE-C01",
+        "MOE-C02",
+        "MOE-C03",
+        "MOE-C04",
+        "MOE-C05",
+        "MOE-C06",
+        "MOE-C07",
+        "MOE-C08",
+        "MOE-C09"
+      ],
+      "evidence_status": "PARTIAL",
+      "conclusion": "候选 bridge 通过旧 embedding 短回归，公共回放器重现旧 Linux 记录。F1 引用原回执。本轮完整模型的交付验收待续。",
+      "runs": [
+        "old-embedding-001",
+        "cpu-002"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "scope": "short_native_fixture",
+  "source_run": "math-001",
+  "source_commit": "96c81a293624e2250a5b004f0996161c0caef57e",
+  "input": {
+    "path": "/home/zyzeng/GPU_RA-local-data/runs/platform-moe-001/math-001/data/warmup/result.json",
+    "sha256": "b7c5bf5c3abb5e49723c5b9c6edc210aaf71665eb47b82c9a0b087b9dfa7a962",
+    "bytes": "85223"
+  },
+  "phases": [
+    {
+      "epoch": "1",
+      "expert": 7,
+      "q": [
+        1,
+        10
+      ],
+      "modules": {
+        "body": {
+          "ptx_sha256": "c3b477eb4a6c4a4ef103ce456985192a2f8aa70f121cbfed6097e1a3b697e639",
+          "source_sha256": "fc914838b21bee49cb91322840aeeabc5334975f7d2d3aadc7c92f133193b829",
+          "classified_global_reads": [
+            {
+              "ptx_line": 91,
+              "instruction": 24,
+              "source_line": 414,
+              "parameter": 6,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 118,
+              "instruction": 42,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 122,
+              "instruction": 44,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 126,
+              "instruction": 46,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 133,
+              "instruction": 49,
+              "source_line": 421,
+              "parameter": 5,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 272,
+              "instruction": 136,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 8,
+              "op": "cp.async.ca.shared.global"
+            },
+            {
+              "ptx_line": 286,
+              "instruction": 146,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 364,
+              "instruction": 201,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 8,
+              "op": "cp.async.ca.shared.global"
+            },
+            {
+              "ptx_line": 373,
+              "instruction": 206,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 404,
+              "instruction": 227,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 408,
+              "instruction": 229,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            }
+          ],
+          "masked_branch_ptx_line": 137,
+          "masked_expert_b_loads": 0,
+          "B_vector_bytes": [
+            16
+          ],
+          "loaded_function": "1286057088",
+          "cubin": "e7f66ef67b79e1df5cae950e13168d15a3dc27d9e3e93cdaa9ba22a7b4b7c169"
+        },
+        "head": {
+          "ptx_sha256": "c3b477eb4a6c4a4ef103ce456985192a2f8aa70f121cbfed6097e1a3b697e639",
+          "source_sha256": "fc914838b21bee49cb91322840aeeabc5334975f7d2d3aadc7c92f133193b829",
+          "classified_global_reads": [
+            {
+              "ptx_line": 91,
+              "instruction": 24,
+              "source_line": 414,
+              "parameter": 6,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 118,
+              "instruction": 42,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 122,
+              "instruction": 44,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 126,
+              "instruction": 46,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 133,
+              "instruction": 49,
+              "source_line": 421,
+              "parameter": 5,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 272,
+              "instruction": 136,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 8,
+              "op": "cp.async.ca.shared.global"
+            },
+            {
+              "ptx_line": 286,
+              "instruction": 146,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 364,
+              "instruction": 201,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 8,
+              "op": "cp.async.ca.shared.global"
+            },
+            {
+              "ptx_line": 373,
+              "instruction": 206,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 404,
+              "instruction": 227,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 408,
+              "instruction": 229,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            }
+          ],
+          "masked_branch_ptx_line": 137,
+          "masked_expert_b_loads": 0,
+          "B_vector_bytes": [
+            16
+          ],
+          "loaded_function": "1286057088",
+          "cubin": "e7f66ef67b79e1df5cae950e13168d15a3dc27d9e3e93cdaa9ba22a7b4b7c169"
+        }
+      }
+    }
+  ]
+}

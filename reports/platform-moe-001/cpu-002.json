@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "cpu-002",
+  "version": "platform",
+  "code_commit": "96c81a293624e2250a5b004f0996161c0caef57e",
+  "code_tree": "2c136114de369f7444bb603744bce9b9b71bef83",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Validated 32768 tile coordinates across 64 expert offsets, geometry rejections, original alias-root closure and an independent replay of the retained historical Linux record.",
+  "manifest": "evidence/platform-moe-001/cpu-002/manifest.json",
+  "manifest_sha256": "c1575525e9df96301ee1cb8af830b60e008f0db5b767758667cf6034878ddfa3",
+  "created_utc": "2026-12-05T09:12:44.454056+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
