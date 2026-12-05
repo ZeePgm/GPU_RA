@@ -154,5 +154,10 @@ class Fixture(Windows):
         print("OLMoE short fixture passed")
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True)
-    Fixture(p.parse_args().output.resolve()).test()
+    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--native-only",action="store_true")
+    args=p.parse_args();fixture=Fixture(args.output.resolve())
+    if args.native_only:
+        fixture.set_routes();r=fixture.execute("warmup","native")
+        write(fixture.root/"math-receipt.json",{"status":"passed","phase":r["phase"],"math":r["full_math"],
+            "peak_allocated":torch.cuda.max_memory_allocated(),"peak_reserved":torch.cuda.max_memory_reserved()})
+    else:fixture.test()

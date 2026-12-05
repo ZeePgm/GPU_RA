@@ -50,7 +50,8 @@ def main(a):
         try:tiles(r_,q,**delta)
         except ValueError as err:expect(str(err)==expected,"WRONG_REJECTION");neg[key]=str(err)
         else:raise ValueError("INVALID_LAYOUT_ACCEPTED")
-    invrows=[{"name":key,"root_key":"w","base":"65536","valid":"16384","origin":{"logical_key":"w"},
+    origin={"layout":"loaded_allocation_metadata_v1","logical_key":"w","checkpoint_identity":root_id,"valid_bytes":"16384"}
+    invrows=[{"name":key,"root_key":"w","base":"65536","valid":"16384","origin":origin,
              "dtype":"f16","offset":str(offset),"extent":str(n),"generation":"1","contiguous":True,"shape":[str(n//2)],
              "strides":["2"]} for key,offset,n in (("w",0,16384),("alias",4096,8192))]
     alias=bridge.offline("inventory",model=root_id,selected="alias",views=invrows)
