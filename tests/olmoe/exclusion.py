@@ -1,6 +1,6 @@
 """Classify the actual Triton global loads and the expert==-1 return branch on SM89."""
 import argparse
-import hashlib
+import ast
 import re
 import sys
 from pathlib import Path
@@ -12,15 +12,15 @@ REG=re.compile(r"%[A-Za-z]+\d+")
 LABEL=r"[$A-Za-z_][\w$]*"
 def ptx_exclusion(path,upstream):
     source=upstream.read_text().splitlines()
-    roles={};patterns={0:"a = tl.load(a_ptrs",1:"b = tl.load(b_ptrs",3:"moe_weight = tl.load(",
-                    4:"offs_token = tl.load(sorted_token_ids_ptr",5:"off_experts = tl.load(expert_ids_ptr",
-                    6:"num_tokens_post_padded = tl.load(num_tokens_post_padded_ptr"}
+    roles={};patterns={"a":0,"b":1,"moe_weight":3,"offs_token":4,"off_experts":5,"num_tokens_post_padded":6}
     start=next(i for i,s in enumerate(source) if s.startswith("def fused_moe_kernel("))
     stop=next(i for i in range(start+1,len(source)) if source[i].startswith("def "))
-    for a,fragment in patterns.items():
-        for i in range(start,stop):
-            if fragment in source[i]:roles[i+1]=a
-    expect(set(roles.values())==set(patterns),"TRITON_SOURCE_UNCLASSIFIED")
+    for node in ast.walk(ast.parse("\n".join(source))):
+        if isinstance(node,ast.Assign) and start<node.lineno<=stop and len(node.targets)==1 and isinstance(node.targets[0],ast.Name):
+            name=node.targets[0].id
+            if name in patterns and isinstance(node.value,ast.Call) and ast.unparse(node.value.func)=="tl.load":
+                for i in range(node.lineno,node.end_lineno+1):roles[i]=patterns[name]
+    expect(set(roles.values())==set(patterns.values()),"TRITON_SOURCE_UNCLASSIFIED")
     kernel="\n".join(source[start:stop])
     expect("if off_experts == -1:" in kernel and " % N" in kernel and "off_experts * stride_be" in kernel and
            "offs_k[:, None] * stride_bk + offs_bn[None, :] * stride_bn" in kernel,"TRITON_ADDRESS_FORM_GAP")
