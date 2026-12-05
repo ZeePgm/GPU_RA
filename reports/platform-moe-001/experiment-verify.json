@@ -1,0 +1,89 @@
+{
+  "report_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+  "complete_payload_verification": {
+    "env-001": {
+      "status": "pass",
+      "experiment_id": "platform-moe-001",
+      "run_id": "env-001",
+      "code_commit": "57a792b77b3fbcc31c7100d6d84961b632aa3020",
+      "current_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_committed": true,
+      "files": 16,
+      "bytes": 102283,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    },
+    "cpu-001": {
+      "status": "pass",
+      "experiment_id": "platform-moe-001",
+      "run_id": "cpu-001",
+      "code_commit": "19b911ed5755db2f4c03d0f95d5dbee3be91a6a1",
+      "current_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_committed": true,
+      "files": 10,
+      "bytes": 32047,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    },
+    "cpu-002": {
+      "status": "pass",
+      "experiment_id": "platform-moe-001",
+      "run_id": "cpu-002",
+      "code_commit": "96c81a293624e2250a5b004f0996161c0caef57e",
+      "current_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_committed": true,
+      "files": 11,
+      "bytes": 36274,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    },
+    "math-001": {
+      "status": "pass",
+      "experiment_id": "platform-moe-001",
+      "run_id": "math-001",
+      "code_commit": "96c81a293624e2250a5b004f0996161c0caef57e",
+      "current_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_committed": true,
+      "files": 23,
+      "bytes": 947698,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    },
+    "short-001": {
+      "status": "pass",
+      "experiment_id": "platform-moe-001",
+      "run_id": "short-001",
+      "code_commit": "96c81a293624e2250a5b004f0996161c0caef57e",
+      "current_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_committed": true,
+      "files": 179,
+      "bytes": 8536925,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    },
+    "old-embedding-001": {
+      "status": "pass",
+      "experiment_id": "platform-moe-001",
+      "run_id": "old-embedding-001",
+      "code_commit": "96c81a293624e2250a5b004f0996161c0caef57e",
+      "current_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_commit": "821a888b6d1fdc97079009065b0f5ac56c08d435",
+      "report_committed": true,
+      "files": 50,
+      "bytes": 1949124,
+      "mode": "full",
+      "full_payload_present": true,
+      "scope": "Traceability and data integrity; scientific verdict is recorded separately."
+    }
+  }
+}
