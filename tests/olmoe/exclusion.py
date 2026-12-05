@@ -18,7 +18,7 @@ def ptx_exclusion(path,upstream):
     for node in ast.walk(ast.parse("\n".join(source))):
         if isinstance(node,ast.Assign) and start<node.lineno<=stop and len(node.targets)==1 and isinstance(node.targets[0],ast.Name):
             name=node.targets[0].id
-            if name in patterns and isinstance(node.value,ast.Call) and ast.unparse(node.value.func)=="tl.load":
+            if name in patterns and any(isinstance(c,ast.Call) and ast.unparse(c.func)=="tl.load" for c in ast.walk(node.value)):
                 for i in range(node.lineno,node.end_lineno+1):roles[i]=patterns[name]
     expect(set(roles.values())==set(patterns.values()),"TRITON_SOURCE_UNCLASSIFIED")
     kernel="\n".join(source[start:stop])
