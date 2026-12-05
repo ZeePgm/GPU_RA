@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "title": "OLMoE Linux selected expert W2 projection",
+  "purpose": "Validate the real routed W2 subrange, device completion, model witnesses, segmented target clock and shared replay",
+  "version": "platform",
+  "base_ref": "feat/Platform",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "branch": "codex/exp-platform-moe-001",
+  "source_prefix": ".",
+  "created_utc": "2026-12-05T08:42:28.112345+00:00",
+  "baseline_manifests": [
+    {
+      "path": "provenance/project-layout-manifest.json",
+      "bytes": 929724,
+      "sha256": "d9a3d099f8e4b503535b648e982217dc8ab502ed97bc0063da86d00eb40819e0"
+    },
+    {
+      "path": "DATASETS.json",
+      "bytes": 74475,
+      "sha256": "515b945564ad37afda4f0e4a2c13eef183612f6edd70f6ccf9ecc5937a250738"
+    }
+  ]
+}
