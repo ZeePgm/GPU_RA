@@ -43,8 +43,10 @@ try {
  $framework=if($frameworks){@($frameworks)[0]}else{'llama'}
  if($framework -cnotin @('llama','vllm')){throw "Unsupported framework '$framework'"}
  if($framework -ceq 'vllm' -and $values[0] -ne 'replay'){
-    if(!$registry.adapters.ContainsKey('vllm')){throw 'vLLM adapter is not installed'}
-    $adapter=$registry.adapters.vllm
+    $adapterKey='vllm'
+    if('vllm.olmoe_w2_f16_rowblock_serial.v1' -cin @($scopedCase.capability,$scopedPlan.capability)){$adapterKey='vllm-moe'}
+    if(!$registry.adapters.ContainsKey($adapterKey)){throw "vLLM adapter is not installed for $adapterKey"}
+    $adapter=$registry.adapters[$adapterKey]
     if($adapter.framework -cne 'vllm' -or $values[0] -cnotin $adapter.commands){throw 'Unsupported vLLM command'}
     $launcher=$adapter.launcher
     $products=@($adapter.products)
