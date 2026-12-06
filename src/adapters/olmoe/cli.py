@@ -8,7 +8,7 @@ import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 from src.adapters.vllm.bridge import Bridge
-from src.adapters.vllm.common import PROMPT,canonical,expect,numerical_key,paired_witness,public_fields,read,sha,write
+from src.adapters.vllm.common import PROMPT,canonical,expect,numerical_key,paired_witness,product,public_fields,read,sha,write
 from src.adapters.vllm.engine import configure_worker
 from src.adapters.olmoe.range import CAP,REV
 from src.adapters.olmoe.session import module_ids,plan_for
@@ -29,6 +29,20 @@ def build_plan(a,case,env):
         out=read(path)
         bridge.offline("check_profile",identity=identity,input=str(path))
         expect([r["boundary"] for r in out["rows"]]==plan["boundaries"],"PROFILE_BOUNDARY_MISMATCH")
+        expect(a.exclusion_proof is not None,"NATIVE_EXCLUSION_PROOF_REQUIRED")
+        proof=read(a.exclusion_proof)
+        expect(proof["status"]=="passed" and len(proof["phases"])==len(w["phases"]),"NATIVE_EXCLUSION_PHASE_MISMATCH")
+        source_hash=env["moe_hooks"]["model_executor/layers/fused_moe/fused_moe.py"]["sha256"]
+        for phase,evidence in zip(w["phases"],proof["phases"]):
+            expect((phase["epoch"],phase["dispatch"]["expert"],phase["q"])==(evidence["epoch"],evidence["expert"],evidence["q"]),
+                   "NATIVE_EXCLUSION_ROUTE_MISMATCH")
+            for name in ("body","head"):
+                module=phase["dispatch"]["modules"][name]
+                check=evidence["modules"][name]
+                expect(check["ptx_sha256"]==module["products"]["ptx"] and check["cubin"]==module["products"]["cubin"] and
+                       check["source_sha256"]==source_hash and check["loaded_function"]==module["cuda_function"] and
+                       check["masked_expert_b_loads"]==0,"NATIVE_EXCLUSION_MODULE_MISMATCH")
+        plan["exclusion_proof"]=product(Path(a.exclusion_proof).resolve())
         plan.update(status="READY",profile_file=str(path),profile_sha256=sha(path))
     write(a.output/"plan.json",plan)
     return {"status":plan["status"],"budget":plan["budget"]}
@@ -85,7 +99,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("command",choices=("inventory","native-audit","plan","calibrate","run-plan"))
     p.add_argument("--framework",choices=["vllm"],default="vllm")
-    for flag in ("case","plan","audit","native-audit","compute-table"):p.add_argument("--"+flag)
+    for flag in ("case","plan","audit","native-audit","compute-table","exclusion-proof"):p.add_argument("--"+flag)
     p.add_argument("--reference",choices=("stock","native-partitioned"),default="stock")
     p.add_argument("--mode",choices=["record"],default="record");p.add_argument("--host-hold-ns",type=int,choices=(0,20000000),default=0)
     p.add_argument("--output",type=Path,required=True);a=p.parse_args();a.output=a.output.resolve()

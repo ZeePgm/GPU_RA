@@ -12,7 +12,14 @@ from src.adapters.olmoe.range import CAP,REV
 
 def main(a):
     dest=a.output;dest.mkdir(parents=True,exist_ok=False)
-    old=read(a.previous/"environment-lock.json");reg=read(a.previous/"adapters.local.json")
+    if a.case:
+        from src.adapters.olmoe.endpoint import capture
+        old=capture(a.case,a.packages_lock,a.toolkit)
+        reg={"schema":1,"runtime_path":[str(a.bin)],"adapters":{}}
+        expected_host=read(a.case)["environment"]["endpoint"]
+    else:
+        old=read(a.previous/"environment-lock.json");reg=read(a.previous/"adapters.local.json")
+        expected_host="biglittle2"
     model=read(a.model.with_suffix(".sources.json"))
     expect(model["revision"]==REV and model["index_tensor_bytes"]==13838323712,"MODEL_SOURCE_MISMATCH")
     files={n:product(a.model/n) for n in model["files"]}
@@ -26,6 +33,9 @@ def main(a):
              pair=pair,pair_manifest=product(a.pair),bridge=product(a.bin/"libgpu_ra_cuda_bridge.so"),activity=product(a.bin/"libgpu-ra-activity.so"),
              host_cli=product(a.bin/"gpu-ra-host-cli"),moe_hooks=hooks,backend=product(ROOT/"configs/platform-v1/ptx.json"))
     basetrace=read(a.prior_trace/"header.json")
+    if a.case:
+        expect(product(a.prior_trace/"header.json")["sha256"]==read(a.case)["backend_profile"]["source_header_sha256"],
+               "BACKEND_SOURCE_IDENTITY_MISMATCH")
     options=read(ROOT/"configs/platform-v1/ptx.json")
     expect(int(basetrace["media"]["pages_per_block"])==int(options["pages_per_block"]) and
            int(basetrace["media"]["blocks_per_bank"])==int(options["blocks_per_bank"]) and
@@ -44,7 +54,7 @@ def main(a):
     base=definition["base_commit"]
     subprocess.run(["git","-C",ROOT,"merge-base","--is-ancestor","248476e",base],check=True)
     actual_gpu=subprocess.check_output(["nvidia-smi","--query-gpu=name,uuid,compute_cap,driver_version","--format=csv,noheader"],text=True).strip()
-    expect(actual_gpu==old["gpu"] and socket.gethostname().split(".")[0]=="biglittle2" and old["packages"]["vllm"]=="0.11.2","ENDPOINT_IDENTITY_MISMATCH")
+    expect(actual_gpu==old["gpu"] and socket.gethostname().split(".")[0]==expected_host and old["packages"]["vllm"]=="0.11.2","ENDPOINT_IDENTITY_MISMATCH")
     cli=subprocess.run(["pwsh","-NoProfile","-File",str(ROOT/"scripts/gpu-ra.ps1"),"capabilities"],capture_output=True,text=True,check=True,
                        env=dict(os.environ,GPU_RA_ADAPTERS=str(dest/"adapters.local.json")))
     caps=json.loads(cli.stdout)
@@ -59,5 +69,12 @@ def main(a):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    for k in ("model","pair","bin","previous","prior-trace","output"):p.add_argument("--"+k,type=Path,required=True)
-    main(p.parse_args())
+    for k in ("model","pair","bin","prior-trace","output"):p.add_argument("--"+k,type=Path,required=True)
+    source=p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--previous",type=Path)
+    source.add_argument("--case",type=Path)
+    p.add_argument("--packages-lock",type=Path)
+    p.add_argument("--toolkit",type=Path,default=Path("/usr/local/cuda-13.2"))
+    a=p.parse_args()
+    if a.case and not a.packages_lock:p.error("--case requires --packages-lock")
+    main(a)
