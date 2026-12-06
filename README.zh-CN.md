@@ -19,7 +19,9 @@ curl --fail --location --output ../olmoe-l20-replay-v1.zip https://github.com/Ze
 python -B reproduction/replay_olmoe.py ../olmoe-l20-replay-v1.zip --output ../olmoe-replay-check
 ```
 
-输出目录须为新目录。`replay-check.json` 给出每个阶段的读取计数，并将两次回放的终态和四类语义哈希分别与原回执核对。两次目标耗时均为 `13195628888 ps`，终点均为 `13199973692 ps`，待完成父读均为 `0`。负例在副本中将 `1/prefix` 的成本从 `599074000` 改为 `599074001 ps`，重建容器摘要后，公共回放器返回 `PROFILE_BOUNDARY_MISMATCH`（退出码 8），目标值为空。[回放及负例](reports/platform-moe-001/l20/replay.json) · [Linux GPU 复跑命令、模型与资源](docs/olmoe/reproduce.md)
+输出目录须为新目录。`replay-check.json` 给出每个阶段的读取计数，并将两次回放的终态和四类语义哈希分别与原回执核对。两次目标耗时均为 `13195628888 ps`，终点均为 `13199973692 ps`，待完成父读均为 `0`。负例在记录副本的 `header.json` 成本表中将 `1/prefix` 的成本从 `599074000` 改为 `599074001 ps`，重建容器摘要后，公共回放器返回 `PROFILE_BOUNDARY_MISMATCH`（退出码 8），目标值为空。[回放及负例](reports/platform-moe-001/l20/replay.json) · [Linux GPU 复跑命令、模型与资源](docs/olmoe/reproduce.md)
+
+发布快照为 `23d69fe1722d0793e217bf215ebcb4cfaf2f20fa`。在 Windows x64 上从本地标签干净检出，用附件重新构建 Host 回放器后，两份记录和成本负例均通过核对。[干净检出的回放回执](provenance/platform-2026.12.06-replay.json)
 
 ## Linux 与 Windows 实测范围
 

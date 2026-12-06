@@ -19,7 +19,9 @@ curl --fail --location --output ../olmoe-l20-replay-v1.zip https://github.com/Ze
 python -B reproduction/replay_olmoe.py ../olmoe-l20-replay-v1.zip --output ../olmoe-replay-check
 ```
 
-Choose a new output directory. Its `replay-check.json` gives per-phase counts and compares the terminal state and four semantic hashes for each record against its GPU receipt. Expect elapsed time `13195628888 ps`, terminal tick `13199973692 ps` and `0` pending reads in both modes. The negative control changes `1/prefix` from `599074000` to `599074001 ps` in a copy and reseals its envelope. The public reader returns `PROFILE_BOUNDARY_MISMATCH` (exit 8) and a null target. [Replay receipts](reports/platform-moe-001/l20/replay.json) · [Run the model on a Linux GPU](docs/olmoe/reproduce.md)
+Choose a new output directory. Its `replay-check.json` gives per-phase counts and compares the terminal state and four semantic hashes for each record against its GPU receipt. Expect elapsed time `13195628888 ps`, terminal tick `13199973692 ps` and `0` pending reads in both modes. In a copy of the trace header’s cost table, the negative control changes `1/prefix` from `599074000` to `599074001 ps` and reseals its envelope. The public reader returns `PROFILE_BOUNDARY_MISMATCH` (exit 8) and a null target. [Replay receipts](reports/platform-moe-001/l20/replay.json) · [Run the model on a Linux GPU](docs/olmoe/reproduce.md)
+
+The release snapshot is `23d69fe1722d0793e217bf215ebcb4cfaf2f20fa`. A clean checkout of the local tag on Windows x64 rebuilt the Host reader using the companion archive and reproduced both records and the cost rejection. [Clean-checkout replay receipt](provenance/platform-2026.12.06-replay.json)
 
 ## Measured coverage
 

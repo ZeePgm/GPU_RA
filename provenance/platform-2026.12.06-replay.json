@@ -1,0 +1,125 @@
+{
+  "status": "passed",
+  "checkout": "23d69fe1722d0793e217bf215ebcb4cfaf2f20fa",
+  "archive_sha256": "fa4774b0cecf208ca546e2b27e60b93f4da02b48cafc1cd59c09b03cac8c4f01",
+  "host_sha256": "4525d079b33d5bc29fc56fadd6178d4a086074023ac5e9e4752c6b9d344c82bf",
+  "records": {
+    "base": {
+      "hashes": {
+        "event_count": "1570",
+        "semantic_completion_hash": "12c828d98c964f1e04adb3748666bec363d8de3fee7caeaf75b63afc22a6c4ce",
+        "semantic_request_hash": "3cff2e907422bf7d4918b8195e0451656d344efdc0c6227d3fa880a1834b72da",
+        "target_semantic_hash": "4dc5498b61cc0096f19f2bd1f77f3518b12855d2f55dcaf328e123264c526243",
+        "tile_dependency_hash": "38b11da85eba00ffa41ba8c955c63f5667a173887ac242f4f91ea6a0ed679792"
+      },
+      "replay_complete": true,
+      "status": "passed",
+      "target": {
+        "compute_ps": "13194760000",
+        "elapsed_ps": "13195628888",
+        "end_ps": "13199973692",
+        "exposed_media_wait_ps": "868888",
+        "parent_reads_completed": "4",
+        "pending": "0",
+        "ready_reuses": "252"
+      },
+      "target_gpu_media_time_ps": "13195628888",
+      "target_valid": true,
+      "terminal_tick_ps": "13199973692",
+      "phases": [
+        {
+          "cold_parents": "4",
+          "compute_ps": "9030486000",
+          "elapsed_ps": "9031354888",
+          "epoch": "1",
+          "exposed_media_wait_ps": "868888",
+          "ready_reuses": "252",
+          "source_loads": "8192",
+          "tiles": "256",
+          "wall_ns": "127360942"
+        },
+        {
+          "cold_parents": "0",
+          "compute_ps": "4164274000",
+          "elapsed_ps": "4164274000",
+          "epoch": "2",
+          "exposed_media_wait_ps": "0",
+          "ready_reuses": "0",
+          "source_loads": "0",
+          "tiles": "0",
+          "wall_ns": "28248659"
+        }
+      ],
+      "request_wall_ns": "161114479"
+    },
+    "hold": {
+      "hashes": {
+        "event_count": "1570",
+        "semantic_completion_hash": "12c828d98c964f1e04adb3748666bec363d8de3fee7caeaf75b63afc22a6c4ce",
+        "semantic_request_hash": "3cff2e907422bf7d4918b8195e0451656d344efdc0c6227d3fa880a1834b72da",
+        "target_semantic_hash": "4dc5498b61cc0096f19f2bd1f77f3518b12855d2f55dcaf328e123264c526243",
+        "tile_dependency_hash": "38b11da85eba00ffa41ba8c955c63f5667a173887ac242f4f91ea6a0ed679792"
+      },
+      "replay_complete": true,
+      "status": "passed",
+      "target": {
+        "compute_ps": "13194760000",
+        "elapsed_ps": "13195628888",
+        "end_ps": "13199973692",
+        "exposed_media_wait_ps": "868888",
+        "parent_reads_completed": "4",
+        "pending": "0",
+        "ready_reuses": "252"
+      },
+      "target_gpu_media_time_ps": "13195628888",
+      "target_valid": true,
+      "terminal_tick_ps": "13199973692",
+      "phases": [
+        {
+          "cold_parents": "4",
+          "compute_ps": "9030486000",
+          "elapsed_ps": "9031354888",
+          "epoch": "1",
+          "exposed_media_wait_ps": "868888",
+          "ready_reuses": "252",
+          "source_loads": "8192",
+          "tiles": "256",
+          "wall_ns": "207609437"
+        },
+        {
+          "cold_parents": "0",
+          "compute_ps": "4164274000",
+          "elapsed_ps": "4164274000",
+          "epoch": "2",
+          "exposed_media_wait_ps": "0",
+          "ready_reuses": "0",
+          "source_loads": "0",
+          "tiles": "0",
+          "wall_ns": "28029768"
+        }
+      ],
+      "request_wall_ns": "241351316"
+    }
+  },
+  "cost_control": {
+    "status": "passed",
+    "original": {
+      "header": "f419b8214942b23298f0327ac16b5b8e90f6b1fa4225c50f40ada5e9db591b2b",
+      "footer": "3541baf9dacdcf590f2da618db47387c9f5de6eb03d22819b4029ab573edfb44"
+    },
+    "boundary": "1/prefix",
+    "old_cost_ps": "599074000",
+    "derived_cost_ps": "599074001",
+    "derived_header_digest": "9165ca5005b1be3a83b918875af9a500ef247b951f7bd175cf9e3760a2c34765",
+    "valid_envelope": true,
+    "public_replay": {
+      "error_category": "CLOCK_CONTRACT_FAILURE",
+      "error_code": "PROFILE_BOUNDARY_MISMATCH",
+      "exit_code": "8",
+      "replay_complete": false,
+      "status": "failed",
+      "target_gpu_media_time_ps": null,
+      "target_valid": false
+    }
+  }
+}
