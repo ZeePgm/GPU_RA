@@ -257,11 +257,13 @@ struct TimingBackend::Impl {
     interval.wall_ns=std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now()-interval_start).count();
     interval.status=status; options.budget_observer(interval); interval.reason.clear();
   }
-  void limits(const char* reason) {
+  void limits(const char* reason, bool refresh_budget = true) {
     close_interval("completed");
     auto r = session->run_limits();
-    r.events.total_events = checked_add(executed, options.max_events_per_batch);
-    session->set_run_limits(r);
+    if (refresh_budget) {
+      r.events.total_events = checked_add(executed, options.max_events_per_batch);
+      session->set_run_limits(r);
+    }
     if(options.budget_observer) {
       const auto ordinal=interval.id+1;
       interval={};interval.id=ordinal;interval.reason=reason;interval.start=executed;interval.ceiling=r.events.total_events;
@@ -480,8 +482,8 @@ std::uint64_t TimingBackend::reserve(std::uint64_t bytes) {
 }
 std::uint64_t TimingBackend::reserve_selected_pages(std::uint64_t bytes) {
   const auto base = reserve(bytes);
-  // The final write has completed. Seal its observation before admitting inference work.
-  impl_->close_interval("completed");
+  // Observe the transition to inference under the same absolute event ceiling.
+  impl_->limits("post_initialization", false);
   return base;
 }
 TargetFrontier TimingBackend::target_frontier() const {

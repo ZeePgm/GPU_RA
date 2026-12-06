@@ -37,7 +37,8 @@ BudgetLog::BudgetLog(const std::filesystem::path& dir,const std::vector<page_ser
 void BudgetLog::observe(const hbflab::BudgetInterval& e) {
     const auto delta=e.end-e.start;
     if(e.start!=end_ || e.end<e.start || e.ceiling<e.end) throw std::runtime_error("EventLab budget interval did not conserve its counter");
-    end_=e.end;allowance_=e.ceiling-e.start;
+    end_=e.end;allowance_=std::max(allowance_,e.ceiling-e.start);
+    smallest_headroom_=std::min(smallest_headroom_,e.ceiling-e.end);
     if(delta>peak_delta_) {peak_delta_=delta;peak_id_=e.id;}
     peak_tick_=std::max(peak_tick_,e.peak_events);peak_rounds_=std::max(peak_rounds_,e.peak_rounds);
     intervals_<<serialize(e).dump()<<'\n';
@@ -59,7 +60,7 @@ void BudgetLog::save() const {
         {"initialization_wall_ns",std::to_string(init_ns_)},{"initialization_executed_events",std::to_string(init_events_)},
         {"cumulative_executed_events",std::to_string(end_)},{"observed_interval_max",std::to_string(peak_delta_)},
         {"peak_interval_id",std::to_string(peak_id_)},{"max_events_per_batch",std::to_string(allowance_)},
-        {"smallest_interval_headroom",std::to_string(allowance_-peak_delta_)},{"peak_events_per_tick",std::to_string(peak_tick_)},
+        {"smallest_interval_headroom",std::to_string(smallest_headroom_)},{"peak_events_per_tick",std::to_string(peak_tick_)},
         {"peak_rounds_per_tick",std::to_string(peak_rounds_)},{"finish_events",std::to_string(tail_events_)},{"finish_wall_ns",std::to_string(tail_ns_)}};
     const auto tmp=dir_/"initialization-budget.partial.json";
     std::ofstream out;out.exceptions(std::ios::badbit|std::ios::failbit);out.open(tmp,std::ios::binary);out<<report.dump(2)<<'\n';out.close();

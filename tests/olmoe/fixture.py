@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import importlib
+import json
 import os
 from pathlib import Path
 import sys
@@ -120,6 +121,11 @@ class Fixture(Windows):
             budget=read(self.reqdir/"initialization-budget.json")
             expect(out["initialization_writes"]==budget["initialization_write_parents"]==budget["valid_pages"]==budget["reservation_pages"]=="4"
                    and budget["padding_pages"]=="0","INITIALIZATION_WRITE_COUNT_MISMATCH")
+            intervals=[json.loads(line) for line in (self.reqdir/"budget-intervals.jsonl").read_bytes().splitlines()]
+            expect([i["refresh_reason"] for i in intervals[:5]]==["initialization_write"]*4+["post_initialization"]
+                   and intervals[3]["absolute_limit"]==intervals[4]["absolute_limit"]
+                   and all(a["interval_end_executed"]==b["interval_start_executed"] for a,b in zip(intervals,intervals[1:])),
+                   "INITIALIZATION_BUDGET_GAP")
             expect(r["witness"]==warm["witness"] and module_ids([r["phase"]])==module_ids([warm["phase"]]),"FIXTURE_PTX_NUMERIC_MISMATCH")
             expect([out["tiles"],out["actual_source_loads"],out["target"]["parent_reads_completed"],out["target"]["ready_reuses"],out["events_complete"]]
                    ==["512","16384","4","508","512"],"FIXTURE_ACCOUNTING_MISMATCH")
