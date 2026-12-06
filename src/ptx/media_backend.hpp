@@ -31,7 +31,8 @@ inline void reserve_layout(hbflab::TimingBackend& backend,const hbflab::BackendO
         const auto reserved=exact ? bytes : (bytes+group-1)/group*group;
         if(logical>UINT64_MAX-reserved) throw std::runtime_error("media layout overflow");
         if(logical>next) backend.reserve_gap(logical-next);
-        if(backend.reserve(reserved)!=logical) throw std::runtime_error("media reservation mismatch");
+        const auto base=exact ? backend.reserve_selected_pages(reserved) : backend.reserve(reserved);
+        if(base!=logical) throw std::runtime_error("media reservation mismatch");
         next=logical+reserved;
     }
     if(options.target_parent_yield) {

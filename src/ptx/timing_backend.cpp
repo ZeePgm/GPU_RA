@@ -478,6 +478,12 @@ std::uint64_t TimingBackend::reserve(std::uint64_t bytes) {
   }
   return base;
 }
+std::uint64_t TimingBackend::reserve_selected_pages(std::uint64_t bytes) {
+  const auto base = reserve(bytes);
+  // The final write has completed. Seal its observation before admitting inference work.
+  impl_->close_interval("completed");
+  return base;
+}
 TargetFrontier TimingBackend::target_frontier() const {
   auto& s=*impl_;
   require(s.options.target_parent_yield && !s.poisoned,"target frontier unavailable");

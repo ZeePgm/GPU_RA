@@ -90,6 +90,7 @@ public:
     TimingBackend(const TimingBackend&) = delete;
     TimingBackend& operator=(const TimingBackend&) = delete;
     std::uint64_t reserve(std::uint64_t page_aligned_bytes);
+    std::uint64_t reserve_selected_pages(std::uint64_t page_aligned_bytes);
     void reserve_gap(std::uint64_t bytes);
     TargetFrontier target_frontier() const;
     ReadResult target_read(std::uint64_t id,std::uint64_t offered,std::uint64_t logical,std::uint32_t bytes);
