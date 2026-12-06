@@ -19,9 +19,9 @@ from vllm_embedding import rewrite_embedding
 ANCHOR = "1893f524117f30946624160ddb691db5f0d6fe61"
 
 
-def module_proof(pair):
+def module_proof(pair, rewriter=rewrite_embedding):
     original = Path(pair["input_ptx"]["path"]).read_text()
-    rewritten, site = rewrite_embedding(original)
+    rewritten, site = rewriter(original)
     assert rewritten == Path(pair["rewritten_ptx"]["path"]).read_text() and site == pair["site"]
     proof = {}
     for name, member in pair["modules"].items():
@@ -97,7 +97,7 @@ def witnesses(folder,reference):
     return [r["sample"] for r in a]
 
 
-def activity_check(raw, sample):
+def activity_check(raw, sample, capability=CAP, kernel="vllm_embedding_f16_i64", expected_tiles=2112):
     groups=collections.defaultdict(list)
     for activity in raw["activities"]: groups[activity["boundary"]].append(activity)
     assert set(groups)=={r["boundary"] for r in sample if int(r["records"])}
@@ -119,12 +119,12 @@ def activity_check(raw, sample):
             end=max(end,stop)
         last_stop=end
         assert union*1000==int(row["duration_ps"])
-        if row["path"]==CAP:
+        if row["path"]==capability:
             a,=items
-            assert a["kind"]=="kernel" and a["kernel"]=="vllm_embedding_f16_i64" and a["block"]==[32,1,1] and a["grid"]==[1,1,1]
+            assert a["kind"]=="kernel" and a["kernel"]==kernel and a["block"]==[32,1,1] and a["grid"]==[1,1,1]
             streams.add((a["device"],a["context"],a["stream"]))
             tiles+=1
-    assert tiles==2112 and len(streams)==1
+    assert tiles==expected_tiles and len(streams)==1
     return dict(tiles=tiles,activities=len(raw["activities"]),stream=list(streams)[0],windows=len(sample))
 
 
