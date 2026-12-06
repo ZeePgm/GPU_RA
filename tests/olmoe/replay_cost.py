@@ -16,9 +16,9 @@ def check_cost(trace, output):
     original = {"header": sha(header_file), "footer": sha(footer_file)}
     output.mkdir(parents=True, exist_ok=False)
     derived = output / "wrong-cost"
-    shutil.copytree(trace, derived)
-    header = read(derived / "header.json")
-    footer = read(derived / "footer.json")
+    shutil.copytree(trace, derived, ignore=shutil.ignore_patterns("header.json", "footer.json"))
+    header = read(header_file)
+    footer = read(footer_file)
     expect(footer["header_sha256"] == canonical(header), "SOURCE_ENVELOPE_MISMATCH")
     row = header["costs"][0]
     expect(row["boundary"] == "1/prefix" and not row["tile"], "UNEXPECTED_FIRST_COST")
