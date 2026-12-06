@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-cost-replay-001",
+  "version": "platform",
+  "code_commit": "fec59c99805a38cb5ec475d90c73d5d8a48ee537",
+  "code_tree": "2b921856b39031d978afcccb608be1650763927b",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "派生副本生成器把 header/footer 复制到新目录后再次使用只创建写入，FileExistsError 在调用回放前触发。保留本次失败；原始记录未变。",
+  "manifest": "evidence/platform-moe-001/ali-cost-replay-001/manifest.json",
+  "manifest_sha256": "f6d9ed050298259ed8b0900478de984d3c0df3bed3be23db199f4944e84752d9",
+  "created_utc": "2026-12-06T06:55:02.521897+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

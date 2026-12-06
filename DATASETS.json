@@ -2639,6 +2639,25 @@
         "relative_to": "data_root.parent",
         "path": "runs/platform-moe-001/ali-stock-002"
       }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-cost-replay-001",
+      "code_commit": "fec59c99805a38cb5ec475d90c73d5d8a48ee537",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-cost-replay-001/manifest.json",
+        "bytes": 3939,
+        "sha256": "f6d9ed050298259ed8b0900478de984d3c0df3bed3be23db199f4944e84752d9"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-cost-replay-001.json",
+        "bytes": 899,
+        "sha256": "ac77cbd94617782cdcc8729993d9cc91e27239836b2d5a8809a44f1f54e0e2e1"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-cost-replay-001"
+      }
     }
   ]
 }
