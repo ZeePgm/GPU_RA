@@ -52,7 +52,13 @@ struct Replay {
             const auto& m=h.at("media");auto opts=gpu_ra::backend_options({static_cast<unsigned>(number(m.at("pages_per_block"))),
                 static_cast<unsigned>(number(m.at("blocks_per_bank"))),number(m.at("max_events"))});opts.target_parent_yield=true;
             pages=std::make_unique<hbflab::TimingBackend>(opts);
-            gpu_ra::reserve_layout(*pages,opts,{{number(h.at("logical")),number(h.at("valid"))}});
+            auto layout=gpu_ra::ReservationLayout::block_groups;
+            if(h.contains("initialization_layout")){
+                if(!h.contains("range") || h.at("initialization_layout")!=gpu_ra::selected_page_layout)
+                    fail("SUBRANGE_IDENTITY_MISMATCH",5);
+                layout=gpu_ra::ReservationLayout::selected_pages;
+            }
+            gpu_ra::reserve_layout(*pages,opts,{{number(h.at("logical")),number(h.at("valid"))}},layout);
             auto front=pages->target_frontier();origin=front.tick;
             const Json snapshot={{"causal_continuation",front.causal_continuation},{"host_drained",front.host_drained},{"device_drained",front.device_drained},
                 {"next_event_ps",front.next_event?Json(std::to_string(*front.next_event)):Json(nullptr)}};

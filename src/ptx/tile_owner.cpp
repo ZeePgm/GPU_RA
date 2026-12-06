@@ -137,8 +137,12 @@ struct TileOwner::Impl {
                 if(cuCtxGetCurrent(&current)!=CUDA_SUCCESS || current!=binding.context)
                     core::fail("CUDA_CONTEXT_MISMATCH",3);
             }
-            if(!evidence.empty()) budget=std::make_unique<BudgetLog>(evidence,std::vector<page_service::RangeSpec>{{reinterpret_cast<const void*>(address),bytes,logical,0}});
             auto opts=backend_options(cfg);opts.target_parent_yield=true;
+            const bool selected=trace.header.contains("range") && trace.header.at("range").value("schema",std::string{})=="storage_subrange_v1";
+            if(selected) trace.header["initialization_layout"]=selected_page_layout;
+            if(!evidence.empty()) budget=std::make_unique<BudgetLog>(evidence,
+                std::vector<page_service::RangeSpec>{{reinterpret_cast<const void*>(address),bytes,logical,0}},
+                selected ? 1 : opts.geometry.block_group_dlus());
             opts.budget_observer=[this](const hbflab::BudgetInterval& i) {
                 if(budget) budget->observe(i);
                 if(i.status!="completed" || i.end>i.ceiling || i.peak_events>100000 || i.peak_rounds>100000)
@@ -153,7 +157,8 @@ struct TileOwner::Impl {
                 }
             };
             backend=std::make_unique<hbflab::TimingBackend>(opts);
-            reserve_layout(*backend,opts,{{logical,bytes}});
+            reserve_layout(*backend,opts,{{logical,bytes}},selected ? ReservationLayout::selected_pages : ReservationLayout::block_groups);
+            if(selected && writes!=bytes/4096) core::fail("INITIALIZATION_WRITE_COUNT_MISMATCH",6);
             const auto f=backend->target_frontier();origin=f.tick;
             initial={{"causal_continuation",f.causal_continuation},{"host_drained",f.host_drained},{"device_drained",f.device_drained},
                 {"next_event_ps",f.next_event?Json(std::to_string(*f.next_event)):Json(nullptr)}};

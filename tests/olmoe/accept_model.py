@@ -133,6 +133,9 @@ def evaluate(args):
         assert int(execution["tiles"]) == int(execution["events_complete"]) == n and int(execution["actual_source_loads"]) == 32*n
         assert int(target["parent_reads_completed"]) == cold and int(target["ready_reuses"]) == n-cold
         assert int(execution["initialization_writes"]) == 4 and target["pending"] == "0"
+        budget=get(k,"request-0/initialization-budget.json")
+        assert [budget[x] for x in ("valid_pages","reservation_pages","initialization_write_parents","padding_pages")] == ["4","4","4","0"]
+        assert get(k,"request-0/trace/header.json")["initialization_layout"] == "selected_pages_v1"
         assert int(execution["hashes"]["event_count"]) == int(plan["budget"]["events"])
         assert int(target["compute_ps"]) == sum(int(r["duration_ps"]) for r in rows)
         assert int(target["elapsed_ps"]) == int(target["compute_ps"])+int(target["exposed_media_wait_ps"])

@@ -25,10 +25,12 @@ J statistics(std::vector<U64> values,U64 total_pages) {
         {"forecast_mean",mean*total_pages},{"forecast_p95_scenario",double(sum)+(total_pages-n)*double(p95)}};
 }
 }
-BudgetLog::BudgetLog(const std::filesystem::path& dir,const std::vector<page_service::RangeSpec>& specs):dir_(dir) {
+BudgetLog::BudgetLog(const std::filesystem::path& dir,const std::vector<page_service::RangeSpec>& specs,U64 granule_pages):dir_(dir) {
+    if(!granule_pages) throw std::invalid_argument("reservation granule must contain at least one page");
     for(const auto& r:specs) {
-        valid_bytes_=hbf_eventlab::checked_add(valid_bytes_,r.bytes);valid_pages_+=(r.bytes+4095)/4096;
-        reserved_pages_+=(r.bytes+32767)/32768*8;
+        const auto pages=r.bytes/4096+(r.bytes%4096!=0);
+        valid_bytes_=hbf_eventlab::checked_add(valid_bytes_,r.bytes);valid_pages_+=pages;
+        reserved_pages_+=(pages+granule_pages-1)/granule_pages*granule_pages;
     }
     intervals_.exceptions(std::ios::failbit|std::ios::badbit);intervals_.open(dir_/"budget-intervals.jsonl",std::ios::binary);
 }

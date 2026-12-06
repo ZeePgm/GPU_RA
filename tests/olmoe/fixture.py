@@ -117,6 +117,9 @@ class Fixture(Windows):
         warm=self.profile("");observed={}
         for tag,hold in (("base",0),("hold",20000000)):
             r=self.execute(tag,"ptx",hold);out=r["execution"]
+            budget=read(self.reqdir/"initialization-budget.json")
+            expect(out["initialization_writes"]==budget["initialization_write_parents"]==budget["valid_pages"]==budget["reservation_pages"]=="4"
+                   and budget["padding_pages"]=="0","INITIALIZATION_WRITE_COUNT_MISMATCH")
             expect(r["witness"]==warm["witness"] and module_ids([r["phase"]])==module_ids([warm["phase"]]),"FIXTURE_PTX_NUMERIC_MISMATCH")
             expect([out["tiles"],out["actual_source_loads"],out["target"]["parent_reads_completed"],out["target"]["ready_reuses"],out["events_complete"]]
                    ==["512","16384","4","508","512"],"FIXTURE_ACCOUNTING_MISMATCH")

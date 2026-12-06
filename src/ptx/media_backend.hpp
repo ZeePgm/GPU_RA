@@ -7,6 +7,8 @@
 #include <vector>
 
 namespace gpu_ra {
+enum class ReservationLayout { block_groups, selected_pages };
+inline constexpr char selected_page_layout[] = "selected_pages_v1";
 inline hbflab::BackendOptions backend_options(const page_service::PlatformConfig& cfg) {
     hbflab::BackendOptions options;
     options.geometry.pages_per_block=cfg.pages_per_block;
@@ -18,15 +20,19 @@ inline hbflab::BackendOptions backend_options(const page_service::PlatformConfig
     return options;
 }
 inline void reserve_layout(hbflab::TimingBackend& backend,const hbflab::BackendOptions& options,
-                           const std::vector<std::pair<uint64_t,uint64_t>>& layout) {
+                           const std::vector<std::pair<uint64_t,uint64_t>>& layout,
+                           ReservationLayout policy=ReservationLayout::block_groups) {
     uint64_t next=0, group=uint64_t(options.geometry.block_group_dlus())*4096;
+    const bool exact=policy==ReservationLayout::selected_pages;
+    if(exact && layout.size()!=1) throw std::runtime_error("selected page layout requires one range");
     for(auto [logical,bytes]:layout) {
         if(logical<next || logical%group || !bytes || bytes>UINT64_MAX-(group-1)) throw std::runtime_error("invalid media layout");
-        auto padded=(bytes+group-1)/group*group;
-        if(logical>UINT64_MAX-padded) throw std::runtime_error("media layout overflow");
+        if(exact && bytes%4096) throw std::runtime_error("selected range must comprise whole pages");
+        const auto reserved=exact ? bytes : (bytes+group-1)/group*group;
+        if(logical>UINT64_MAX-reserved) throw std::runtime_error("media layout overflow");
         if(logical>next) backend.reserve_gap(logical-next);
-        if(backend.reserve(padded)!=logical) throw std::runtime_error("media reservation mismatch");
-        next=logical+padded;
+        if(backend.reserve(reserved)!=logical) throw std::runtime_error("media reservation mismatch");
+        next=logical+reserved;
     }
     if(options.target_parent_yield) {
         const auto origin=backend.target_frontier();

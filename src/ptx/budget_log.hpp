@@ -7,7 +7,7 @@
 namespace gpu_ra {
 class BudgetLog {
 public:
-    BudgetLog(const std::filesystem::path&,const std::vector<page_service::RangeSpec>&);
+    BudgetLog(const std::filesystem::path&,const std::vector<page_service::RangeSpec>&,std::uint64_t granule_pages=8);
     void observe(const hbflab::BudgetInterval&);
     void save() const;
 private:
