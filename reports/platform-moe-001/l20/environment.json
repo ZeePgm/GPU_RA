@@ -1,0 +1,144 @@
+{
+  "endpoint": "iZbp1f7rz9bnv5vc4qp01qZ",
+  "gpu": "NVIDIA L20, GPU-67856ae7-3f31-58b9-a3bf-ee6860ae0de2, 8.9, 595.112.07",
+  "versions": {
+    "torch": "2.9.0",
+    "triton": "3.5.0",
+    "vllm": "0.11.2"
+  },
+  "profile": {
+    "backend": "FLASH_ATTN",
+    "kv_dtype": "float16",
+    "model_impl": "vllm",
+    "eager": true,
+    "tp": "1",
+    "pp": "1",
+    "tf32": "0",
+    "prefix_caching": false,
+    "async_scheduling": false,
+    "chunked_prefill": false,
+    "max_num_seqs": "1",
+    "speculative_decoding": false,
+    "lora": false,
+    "offload": false,
+    "max_model_len": 64,
+    "max_num_batched_tokens": 64,
+    "kv_cache_bytes": 536870912,
+    "ep": false,
+    "compile_level": 0
+  },
+  "media": {
+    "trace_header": {
+      "path": "/data/GPU_RA-local-data/runs/platform-vllm-001/base-sm89-002/data/request-0/trace/header.json",
+      "sha256": "6948409dc31a3d85cf004160a34acc31a49caa1e4bdecf3c55916af5cb163ca8",
+      "bytes": "608683"
+    },
+    "media": {
+      "blocks_per_bank": "262144",
+      "max_events": "2000000000",
+      "pages_per_block": "4"
+    },
+    "subtree": "1cb23c0fa02e34e87d5bd2595dfcd15367fc7712"
+  },
+  "source_files": {
+    "model_executor/models/olmoe.py": {
+      "path": "/data/GPU_RA-local-data/tools/vllm-r1-0112/venv/lib/python3.12/site-packages/vllm/model_executor/models/olmoe.py",
+      "sha256": "a921695b17423c0015c19493aa8727b3b7cc10c76ded0a585d8259f76c735af8",
+      "bytes": "18573"
+    },
+    "model_executor/layers/fused_moe/fused_moe.py": {
+      "path": "/data/GPU_RA-local-data/tools/vllm-r1-0112/venv/lib/python3.12/site-packages/vllm/model_executor/layers/fused_moe/fused_moe.py",
+      "sha256": "fc914838b21bee49cb91322840aeeabc5334975f7d2d3aadc7c92f133193b829",
+      "bytes": "75441"
+    },
+    "model_executor/layers/fused_moe/unquantized_fused_moe_method.py": {
+      "path": "/data/GPU_RA-local-data/tools/vllm-r1-0112/venv/lib/python3.12/site-packages/vllm/model_executor/layers/fused_moe/unquantized_fused_moe_method.py",
+      "sha256": "1f139ca99d26e022e8b0101fb103d1ddca3fccd6c2a5f83f09bd789d5d2ec701",
+      "bytes": "22297"
+    },
+    "model_executor/layers/fused_moe/layer.py": {
+      "path": "/data/GPU_RA-local-data/tools/vllm-r1-0112/venv/lib/python3.12/site-packages/vllm/model_executor/layers/fused_moe/layer.py",
+      "sha256": "325702cc8728990de2871bb423deaa9a8fe0bcc1b7c1e37ba9fb86af154b8d25",
+      "bytes": "77456"
+    },
+    "v1/worker/gpu_model_runner.py": {
+      "path": "/data/GPU_RA-local-data/tools/vllm-r1-0112/venv/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py",
+      "sha256": "bb00863cbc7688e0e65c8a9f50eba9d2804ca4b75597ac342a622e49e46c2229",
+      "bytes": "223702"
+    },
+    "v1/worker/gpu_worker.py": {
+      "path": "/data/GPU_RA-local-data/tools/vllm-r1-0112/venv/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py",
+      "sha256": "02433f942bf5051b7fdeaf2e9466a61f5c8da866a7c0a97ae1cd7ae1e537e7ea",
+      "bytes": "36743"
+    }
+  },
+  "lock": {
+    "path": "/data/GPU_RA-local-data/runs/platform-moe-001/ali-env-004/data/environment-lock.json",
+    "sha256": "ada1fc44ed7685262df4c78df032bb6a021af195ad5a8612b7da1b553bb76a64",
+    "bytes": "23211"
+  },
+  "endpoint_resources": {
+    "collected_utc": "2026-12-06T06:29:45.379586+00:00",
+    "host": "iZbp1f7rz9bnv5vc4qp01qZ",
+    "kernel": "6.8.0-151-generic",
+    "gpu_fields": [
+      "name",
+      "uuid",
+      "compute_cap",
+      "driver_version",
+      "memory.total",
+      "memory.free"
+    ],
+    "gpu": "NVIDIA L20, GPU-67856ae7-3f31-58b9-a3bf-ee6860ae0de2, 8.9, 595.112.07, 46068 MiB, 45460 MiB",
+    "cpu_online": "8",
+    "mem_total": "MemTotal:       64682188 kB",
+    "data": "/dev/nvme0n1 ext4   28b16cd7-e36f-43f7-99b4-3c3788413934 195.8G 164.8G",
+    "data_disk": "214748364800 bp1f7rz9bnv5vc4r5f0p",
+    "compiler": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Fri_May_08_10:53:34_AM_PDT_2026\nCuda compilation tools, release 13.2, V13.2.86\nBuild cuda_13.2.r13.2/compiler.37953736_0"
+  },
+  "worker": {
+    "worker": "src.adapters.olmoe.worker.Worker",
+    "role": {
+      "layer": "FusedMoE",
+      "quant_method": "UnquantizedFusedMoEMethod",
+      "upstream_module": "vllm.model_executor.layers.fused_moe.fused_moe",
+      "function": "fused_experts_impl",
+      "source": "7e462998e53bf425e6d3861010e707d6ed6c910477cdd2a58c6716a74da6296c",
+      "kernel": "bd88754c6ea987b4ba2d6ee543709280f09b81b040b2cb8379c58cdc720efc69"
+    },
+    "model": "OlmoeForCausalLM",
+    "runner": "GPUModelRunner",
+    "pid": "65010",
+    "attention": "vllm.v1.attention.backends.flash_attn.FlashAttentionImpl",
+    "gpu": "NVIDIA L20",
+    "kv_budget": 536870912,
+    "runtime": {
+      "backend": "FLASH_ATTN",
+      "kv_dtype": "float16",
+      "model_impl": "vllm",
+      "eager": true,
+      "tp": "1",
+      "pp": "1",
+      "tf32": "0",
+      "prefix_caching": false,
+      "async_scheduling": false,
+      "chunked_prefill": false,
+      "max_num_seqs": "1",
+      "speculative_decoding": false,
+      "lora": false,
+      "offload": false,
+      "max_model_len": 64,
+      "max_num_batched_tokens": 64,
+      "kv_cache_bytes": 536870912,
+      "ep": false,
+      "compile_level": 0
+    }
+  },
+  "runtime_source": {
+    "run": "ali-env-004",
+    "path": "data/environment-lock.json",
+    "sha256": "ada1fc44ed7685262df4c78df032bb6a021af195ad5a8612b7da1b553bb76a64",
+    "bytes": 23211
+  },
+  "execution_source": "f2c1f65f9e948367265acce374634318918f1577"
+}

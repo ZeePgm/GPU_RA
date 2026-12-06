@@ -1,0 +1,1634 @@
+{
+  "experiment_id": "platform-moe-001",
+  "platform": "Linux / Alibaba Cloud L20 / SM89",
+  "model": "allenai/OLMoE-1B-7B-0924",
+  "catalog": {
+    "file": "tests/olmoe/cases-v1.json",
+    "sha256": "66f8926bf6ecc4b2c323ce2ef9cafe90edb88af7cbf8b61650419b77697f9e4e"
+  },
+  "formal_source": "f2c1f65f9e948367265acce374634318918f1577",
+  "source_of_cpu_cost_test": "e5adbf9c2ee3ee50fb9ba4f3299094443493449b",
+  "reports": {
+    "first_29": "f6e6ccfda05b70d56e4679076ed2e13c26e5eb7f",
+    "first_cost_fixture": "27f1d5144228077bc1ba12e45ae04e6ccebcf3fe",
+    "cost_public_replay": "08489b8de57288a10eb1729124bd64bc5f05f72d"
+  },
+  "required_cases": 10,
+  "passed_cases": 10,
+  "required_checks": 47,
+  "passed_checks": 47,
+  "pass_scope": "参见各检查的实测依据与复用标记，回执完整性独立验证。",
+  "raw_path": "runs/platform-moe-001/{run}/{file}",
+  "cases": [
+    {
+      "id": "MOE-C01",
+      "title": "交付基线、环境与真实入口身份",
+      "required": true,
+      "status": "PASS",
+      "depends_on": [],
+      "runs": [
+        "ali-env-004"
+      ],
+      "checks": [
+        {
+          "id": "MOE-C01-01",
+          "check": "实施基线身份",
+          "expected": "base_sha为完整40位提交，248476e为其自身或祖先；公开1893f52只作为已审阅历史源码。",
+          "status": "PASS",
+          "observed": "平台基线 5ce17ec6 包含交付提交 248476e，公开源码快照保留原身份。",
+          "evidence": [
+            {
+              "run": "ali-env-004",
+              "file": "data/baseline-manifest.json",
+              "sha256": "6f73c58a0ab417ffde3cd75240aeef638d084827f36a10e73dbda0827fc1a647"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C01-02",
+          "check": "工作流",
+          "expected": "experiment_id=platform-moe-001，branch=codex/exp-platform-moe-001，version=platform，merge_target=feat/Platform。",
+          "status": "PASS",
+          "observed": "实验定义固定 platform-moe-001、platform 版本、实验分支及 feat/Platform 合入基线。",
+          "evidence": [
+            {
+              "run": "ali-env-004",
+              "file": "data/baseline-manifest.json",
+              "sha256": "6f73c58a0ab417ffde3cd75240aeef638d084827f36a10e73dbda0827fc1a647"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C01-03",
+          "check": "配置与来源",
+          "expected": "vLLM0.11.2、FP16、TF32=0、TP=PP=1、eager与固定短请求；所有浮动来源在READY前解析。",
+          "status": "PASS",
+          "observed": "在 L20 固定 vLLM 0.11.2、FP16、TF32=0、eager、TP=PP=1、单请求；模型快照、pair、bridge 和媒体配置均有哈希。",
+          "evidence": [
+            {
+              "run": "ali-env-004",
+              "file": "data/environment.json",
+              "sha256": "e0982b0faa24dd84644179e5826273b766b80f26d14a68588175d9616ac5d484"
+            },
+            {
+              "run": "ali-env-004",
+              "file": "data/environment-lock.json",
+              "sha256": "ada1fc44ed7685262df4c78df032bb6a021af195ad5a8612b7da1b553bb76a64"
+            },
+            {
+              "run": "ali-env-004",
+              "file": "data/model-identity.json",
+              "sha256": "b06c79ac4ce611335c7ec65885c470a338afe15af39cd60e71c90f636efd2ca1"
+            },
+            {
+              "run": "ali-native-002",
+              "file": "data/worker-binding.json",
+              "sha256": "144ef8f73967645ffc13e9caad3cb638dd0263ccf586c68d405bc08d7a387a5c"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C01-04",
+          "check": "基线复用",
+          "expected": "不运行跨TF32等价性试验，不将历史报告或profile的source_commit改为当前提交。",
+          "status": "PASS",
+          "observed": "沿用 TF32=0；只复用登记的后端与历史回执。模型数值参考、成本表和正式记录在本机重新取得。",
+          "evidence": [
+            {
+              "run": "ali-env-004",
+              "file": "data/baseline-manifest.json",
+              "sha256": "6f73c58a0ab417ffde3cd75240aeef638d084827f36a10e73dbda0827fc1a647"
+            },
+            {
+              "run": "ali-calibration-002",
+              "file": "data/profile.json",
+              "sha256": "3179e2c0e941086d54c632a0a61026ff9372c9582af2e4c030a3c12dbed44724"
+            },
+            {
+              "run": "ali-cpu-001",
+              "file": "data/cpu-receipt.json",
+              "sha256": "00e1ee8762e587943ded62e781b3fa9721dfe7a4d2e3ec0933993d24f0f4bd66"
+            }
+          ]
+        }
+      ],
+      "catalog_evidence_to_artifact": {
+        "environment.json": [
+          {
+            "run": "ali-env-004",
+            "file": "data/environment.json",
+            "sha256": "e0982b0faa24dd84644179e5826273b766b80f26d14a68588175d9616ac5d484"
+          }
+        ],
+        "baseline-manifest.json": [
+          {
+            "run": "ali-env-004",
+            "file": "data/baseline-manifest.json",
+            "sha256": "6f73c58a0ab417ffde3cd75240aeef638d084827f36a10e73dbda0827fc1a647"
+          }
+        ],
+        "model-identity.json": [
+          {
+            "run": "ali-env-004",
+            "file": "data/model-identity.json",
+            "sha256": "b06c79ac4ce611335c7ec65885c470a338afe15af39cd60e71c90f636efd2ca1"
+          }
+        ],
+        "experiment.json": [
+          {
+            "repository_path": "experiments/platform-moe-001/experiment.json"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOE-C02",
+      "title": "真实路由、融合根与显式子区间",
+      "required": true,
+      "status": "PASS",
+      "depends_on": [
+        "MOE-C01"
+      ],
+      "runs": [
+        "ali-stock-002",
+        "ali-native-002",
+        "ali-base-002",
+        "ali-cpu-001"
+      ],
+      "checks": [
+        {
+          "id": "MOE-C02-01",
+          "check": "真实请求",
+          "expected": "32-token Prefill和消费本次第一个生成token的单token Decode；真实top8、无额外BOS或模板。",
+          "status": "PASS",
+          "observed": "32 个原始 token ID 完成 Prefill，Decode 实际消费首个输出 187；真实 top-8，每个 token 的 8 个专家互异。",
+          "evidence": [
+            {
+              "run": "ali-stock-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "bc82ee97564ffdd95960f8e906df80c2697519b0177ce7a5ee9ceaea892d6d0c"
+            },
+            {
+              "run": "ali-stock-002",
+              "file": "data/engine-result.json",
+              "sha256": "f6316502c19f9492fef6a6244e623c1a87c5576ee832b783154eb0abb3090a75"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C02-02",
+          "check": "固定专家",
+          "expected": "e属于0..63，Prefill命中数>0；选择一次后冻结，不改router/topk/route weights。",
+          "status": "PASS",
+          "observed": "以正命中数最少、并列时 ID 最小为规则冻结专家 30，Prefill 命中 1 次，q=159，Decode 命中 0 次。",
+          "evidence": [
+            {
+              "run": "ali-stock-002",
+              "file": "data/resolved-case.json",
+              "sha256": "52df781db4fecf4f84a5b27ca5717488d57eb0dc99490b82d0dc103bda1186b4"
+            },
+            {
+              "run": "ali-stock-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "bc82ee97564ffdd95960f8e906df80c2697519b0177ce7a5ee9ceaea892d6d0c"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C02-03",
+          "check": "root和范围",
+          "expected": "FP16 W2=[64,2048,1024]，root=268435456 B，offset=e*4194304 B，range=16384 B。",
+          "status": "PASS",
+          "observed": "第 0 层 FP16 W2 根为 [64,2048,1024]，共 268435456 B。相对根偏移 125829120 B，范围 16384 B。",
+          "evidence": [
+            {
+              "run": "ali-native-002",
+              "file": "data/subrange.json",
+              "sha256": "b6ee94484453e6f54d5eda2743b38313d9eda5b8bbe003f74221add0230cfe51"
+            },
+            {
+              "run": "ali-native-002",
+              "file": "data/inventory.json",
+              "sha256": "570f30eccad5314ba03b8a3eb1d42453701b2d98f84640f8ee4f8b1d2e018fc1"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C02-04",
+          "check": "映射及旧语义",
+          "expected": "range保留父root与generation；logical_range_base=root_logical_base+offset；根和range逻辑起点4KiB对齐；旧alias-root-closure仍有效。",
+          "status": "PASS",
+          "observed": "物理差值、逻辑映射和 4 KiB 对齐匹配，父 root、generation=1 可追溯。CPU 回归验证旧别名闭包。",
+          "evidence": [
+            {
+              "run": "ali-native-002",
+              "file": "data/subrange.json",
+              "sha256": "b6ee94484453e6f54d5eda2743b38313d9eda5b8bbe003f74221add0230cfe51"
+            },
+            {
+              "run": "ali-cpu-001",
+              "file": "data/cpu-receipt.json",
+              "sha256": "00e1ee8762e587943ded62e781b3fa9721dfe7a4d2e3ec0933993d24f0f4bd66"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C02-05",
+          "check": "初始化边界",
+          "expected": "TileOwner服务绑定为selected physical/logical base与16384 B；每新session只初始化4页WRITE。",
+          "status": "PASS",
+          "observed": "base 和 hold 均绑定选中范围，每次 session 初始化 4 次 WRITE，填充页为 0。",
+          "evidence": [
+            {
+              "run": "ali-base-002",
+              "file": "data/request-0/initialization-budget.json",
+              "sha256": "f134dba0a8fe4e6374138c48b89d098c026fd14e5a394ba9c7e9a370e72a9db2"
+            },
+            {
+              "run": "ali-hold-002",
+              "file": "data/request-0/initialization-budget.json",
+              "sha256": "f53be9be3edf722789483da56ed0a8a65fa0ac3cf209ab4aa204ab628d7c2e30"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        }
+      ],
+      "catalog_evidence_to_artifact": {
+        "stock-audit.json": [
+          {
+            "run": "ali-stock-002",
+            "file": "data/engine-result.json",
+            "sha256": "f6316502c19f9492fef6a6244e623c1a87c5576ee832b783154eb0abb3090a75"
+          },
+          {
+            "run": "ali-stock-002",
+            "file": "data/request-0/witness.json",
+            "sha256": "bc82ee97564ffdd95960f8e906df80c2697519b0177ce7a5ee9ceaea892d6d0c"
+          }
+        ],
+        "resolved-case.json": [
+          {
+            "run": "ali-stock-002",
+            "file": "data/resolved-case.json",
+            "sha256": "52df781db4fecf4f84a5b27ca5717488d57eb0dc99490b82d0dc103bda1186b4"
+          }
+        ],
+        "inventory.json": [
+          {
+            "run": "ali-native-002",
+            "file": "data/inventory.json",
+            "sha256": "570f30eccad5314ba03b8a3eb1d42453701b2d98f84640f8ee4f8b1d2e018fc1"
+          }
+        ],
+        "selection.json": [
+          {
+            "report_artifact": "selection.json"
+          }
+        ],
+        "range-contract-receipt.json": [
+          {
+            "run": "ali-cpu-001",
+            "file": "data/cpu-receipt.json",
+            "sha256": "00e1ee8762e587943ded62e781b3fa9721dfe7a4d2e3ec0933993d24f0f4bd66"
+          },
+          {
+            "run": "ali-base-002",
+            "file": "data/request-0/initialization-budget.json",
+            "sha256": "f134dba0a8fe4e6374138c48b89d098c026fd14e5a394ba9c7e9a370e72a9db2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOE-C03",
+      "title": "W2分拆的完整数学与原生排除证明",
+      "required": true,
+      "status": "PASS",
+      "depends_on": [
+        "MOE-C02"
+      ],
+      "runs": [
+        "ali-short-003",
+        "ali-short-proof-001",
+        "ali-proof-002",
+        "ali-native-002"
+      ],
+      "checks": [
+        {
+          "id": "MOE-C03-01",
+          "check": "真实分工",
+          "expected": "body只计算行8..2047；head的e被映射为-1并提前返回；selected CUDA填回前8行后才moe_sum。",
+          "status": "PASS",
+          "observed": "原生 body 覆盖第 8–2047 行；head 将 e=30 映射为 −1；selected 填回前八行后调用真实 moe_sum。",
+          "evidence": [
+            {
+              "run": "ali-native-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+            },
+            {
+              "run": "ali-proof-002",
+              "file": "data/native-exclusion-proof.json",
+              "sha256": "c34ccd3a482b084ae5b0bc55212846d534bfc1e8a640db252e8961620e23ef77"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C03-02",
+          "check": "路由不变",
+          "expected": "原始topk_ids/topk_weights内容不变；head_expert_ids只用于head调用的计算所有权。",
+          "status": "PASS",
+          "observed": "仅 head 的计算描述屏蔽专家 30。stock 与分拆配置的原始路由和系数逐字节比较相同。",
+          "evidence": [
+            {
+              "run": "ali-native-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/stock-relation.json",
+              "sha256": "d353ec5477ff797c8e1c7f923fc7695f24f2bc5b56c2129a677c0691cf4eb7ab"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C03-03",
+          "check": "正确q与stride",
+          "expected": "W2输入row=q=t*8+s，invoke的top_k=1；B/C均保留原root与输出stride，不复制权重。",
+          "status": "PASS",
+          "observed": "实参保留原 storage、W2/output 步长和 top_k=1，选中输入来自 q=t×8+s，此次为 19×8+7。",
+          "evidence": [
+            {
+              "run": "ali-native-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+            },
+            {
+              "run": "ali-proof-002",
+              "file": "data/native-exclusion-proof.json",
+              "sha256": "c34ccd3a482b084ae5b0bc55212846d534bfc1e8a640db252e8961620e23ef77"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C03-04",
+          "check": "独立数学参考",
+          "expected": "selected对FP64参考满足gamma40+误差区间FP16 ULP界；原生补集短fixture满足gamma2048界；实际cache3的归并按独立gamma8求和界检查，无非预期NaN/Inf。",
+          "status": "PASS",
+          "observed": "短用例的 selected、完整 cache3、moe_sum 均在预设 FP64 界内；49152 个 cache3 元素距舍入参考最多 1 ULP。完整模型按阶段复核 selected 和归并。",
+          "evidence": [
+            {
+              "run": "ali-short-003",
+              "file": "data/warmup/result.json",
+              "sha256": "f87dc985d4d22de2bb789b539141dad08927a32ae7a166d26d2b3fcd9767c372"
+            },
+            {
+              "run": "ali-short-003",
+              "file": "data/fixture-verdict.json",
+              "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+            },
+            {
+              "run": "ali-native-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C03-05",
+          "check": "无交集证据",
+          "expected": "实际view参数、有效expert描述与已核对PTX控制流支持body/head不读selected范围；不能仅凭selected命中日志判定。",
+          "status": "PASS",
+          "observed": "两阶段实载的 head/body PTX、cubin 及实际 view、expert 描述一一核对，masked expert 在 W2 源读前返回。",
+          "evidence": [
+            {
+              "run": "ali-proof-002",
+              "file": "data/native-exclusion-proof.json",
+              "sha256": "c34ccd3a482b084ae5b0bc55212846d534bfc1e8a640db252e8961620e23ef77"
+            },
+            {
+              "run": "ali-short-proof-001",
+              "file": "data/native-exclusion-proof.json",
+              "sha256": "8c31a5229207eae176f7aa883eca316b37dd5791874851ef6182616398a3c864"
+            },
+            {
+              "run": "ali-native-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+            }
+          ]
+        }
+      ],
+      "catalog_evidence_to_artifact": {
+        "hook-review.md": [
+          {
+            "report_artifact": "hook-review.md"
+          }
+        ],
+        "native-exclusion-proof.json": [
+          {
+            "run": "ali-proof-002",
+            "file": "data/native-exclusion-proof.json",
+            "sha256": "c34ccd3a482b084ae5b0bc55212846d534bfc1e8a640db252e8961620e23ef77"
+          },
+          {
+            "run": "ali-short-proof-001",
+            "file": "data/native-exclusion-proof.json",
+            "sha256": "8c31a5229207eae176f7aa883eca316b37dd5791874851ef6182616398a3c864"
+          }
+        ],
+        "short-fixture-inputs.json": [
+          {
+            "run": "ali-short-003",
+            "file": "data/inputs.json",
+            "sha256": "52c87d936af6b5d68462efcb8b741f9362fbb27fe5459655ac3c9e490b000374"
+          }
+        ],
+        "short-math-reference.json": [
+          {
+            "run": "ali-short-003",
+            "file": "data/warmup/result.json",
+            "sha256": "f87dc985d4d22de2bb789b539141dad08927a32ae7a166d26d2b3fcd9767c372"
+          },
+          {
+            "run": "ali-short-003",
+            "file": "data/fixture-verdict.json",
+            "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+          }
+        ],
+        "native-module-manifest.json": [
+          {
+            "run": "ali-native-002",
+            "file": "data/request-0/witness.json",
+            "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+          },
+          {
+            "run": "ali-proof-002",
+            "file": "data/native-exclusion-proof.json",
+            "sha256": "c34ccd3a482b084ae5b0bc55212846d534bfc1e8a640db252e8961620e23ef77"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOE-C04",
+      "title": "真实PTX矩阵读取与短闭环",
+      "required": true,
+      "status": "PASS",
+      "depends_on": [
+        "MOE-C03"
+      ],
+      "runs": [
+        "ali-short-003"
+      ],
+      "checks": [
+        {
+          "id": "MOE-C04-01",
+          "check": "模块配对",
+          "expected": "实际加载module/function与source、编译选项、PTX/cubin和ABI清单匹配。",
+          "status": "PASS",
+          "observed": "native 与 PTX 配对模块、function、ABI 及实际加载的 SM89 代码匹配。",
+          "evidence": [
+            {
+              "run": "ali-env-004",
+              "file": "data/environment-lock.json",
+              "sha256": "ada1fc44ed7685262df4c78df032bb6a021af195ad5a8612b7da1b553bb76a64"
+            },
+            {
+              "run": "ali-cpu-001",
+              "file": "data/cpu-receipt.json",
+              "sha256": "00e1ee8762e587943ded62e781b3fa9721dfe7a4d2e3ec0933993d24f0f4bd66"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C04-02",
+          "check": "tile合同",
+          "expected": "每tile grid1、block32、唯一每lane2B受管理读取、单逻辑页；FP32部分和跨tile保留。",
+          "status": "PASS",
+          "observed": "每个 tile 为一个 block、32 lanes，每 lane 执行一次 2 B 权重读取，页内寻址。FP32 跨 tile 部分和通过完整数学比较。",
+          "evidence": [
+            {
+              "run": "ali-cpu-001",
+              "file": "data/cpu-receipt.json",
+              "sha256": "00e1ee8762e587943ded62e781b3fa9721dfe7a4d2e3ec0933993d24f0f4bd66"
+            },
+            {
+              "run": "ali-short-003",
+              "file": "data/warmup/result.json",
+              "sha256": "f87dc985d4d22de2bb789b539141dad08927a32ae7a166d26d2b3fcd9767c372"
+            },
+            {
+              "run": "ali-short-003",
+              "file": "data/plan.json",
+              "sha256": "b3f3e9b70f97f7f6fa47cfca6b5c815b0443dc5f1b77091fcdacf04fa00f521e"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C04-03",
+          "check": "短fixture计数",
+          "expected": "单epoch、2个selected q：512 tiles，16384 source loads，4 cold READ，508 READY reuses。",
+          "status": "PASS",
+          "observed": "短用例含 2 个选中 q，实际完成 512 个 tile、16384 次源读、4 个冷页父读和 508 次 READY 复用。",
+          "evidence": [
+            {
+              "run": "ali-short-003",
+              "file": "data/fixture-verdict.json",
+              "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C04-04",
+          "check": "无扰动与完成",
+          "expected": "native/短base/短hold输出bitwise相等；hold有已发射tile的NotReady证据，释放后完成。",
+          "status": "PASS",
+          "observed": "短 base、hold 与匹配原生的输出字节相同；4 次 hold 都在释放前观察到 NotReady，512 个 tile 完成。",
+          "evidence": [
+            {
+              "run": "ali-short-003",
+              "file": "data/fixture-verdict.json",
+              "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+            },
+            {
+              "run": "ali-short-003",
+              "file": "data/hold/result.json",
+              "sha256": "80dc204d29167e4eb472ab717ad3621d4ef6294d24e5dc7c6574fa0e7bdaf188"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C04-05",
+          "check": "设备拒绝",
+          "expected": "首tile route/q错误在任何selected source read之前检测；source_reads=0。",
+          "status": "PASS",
+          "observed": "错误 q/route 在首个已发射的 tile 中检测，设备回执 actual_loads=0。",
+          "evidence": [
+            {
+              "run": "ali-short-003",
+              "file": "data/wrong-q/device-fault.json",
+              "sha256": "2cac99adda510990ed0e30ab98a361d159cc40e43cbbaaea991c288f10984cdc"
+            },
+            {
+              "run": "ali-short-003",
+              "file": "data/fixture-verdict.json",
+              "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+            }
+          ]
+        }
+      ],
+      "catalog_evidence_to_artifact": {
+        "ptx-site-manifest.json": [
+          {
+            "run": "ali-env-004",
+            "file": "data/environment-lock.json",
+            "sha256": "ada1fc44ed7685262df4c78df032bb6a021af195ad5a8612b7da1b553bb76a64"
+          },
+          {
+            "run": "ali-cpu-001",
+            "file": "data/cpu-receipt.json",
+            "sha256": "00e1ee8762e587943ded62e781b3fa9721dfe7a4d2e3ec0933993d24f0f4bd66"
+          },
+          {
+            "run": "ali-assess-001",
+            "file": "data/model-acceptance.json",
+            "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+          }
+        ],
+        "short-profile.json": [
+          {
+            "run": "ali-short-003",
+            "file": "data/profile.json",
+            "sha256": "4f27454abe1686f0a97eb3bcb354daea8fcfffefff4bf4a39a1c9104eb78e276"
+          }
+        ],
+        "short-base-receipt.json": [
+          {
+            "run": "ali-short-003",
+            "file": "data/base/result.json",
+            "sha256": "9d413637d2ab3e4d781065cc6b99623a92c53e1d9ccf13cc7f216204469abca4"
+          }
+        ],
+        "short-hold-receipt.json": [
+          {
+            "run": "ali-short-003",
+            "file": "data/hold/result.json",
+            "sha256": "80dc204d29167e4eb472ab717ad3621d4ef6294d24e5dc7c6574fa0e7bdaf188"
+          }
+        ],
+        "short-device-negative.json": [
+          {
+            "run": "ali-short-003",
+            "file": "data/fixture-verdict.json",
+            "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+          },
+          {
+            "run": "ali-short-003",
+            "file": "data/wrong-q/device-fault.json",
+            "sha256": "2cac99adda510990ed0e30ab98a361d159cc40e43cbbaaea991c288f10984cdc"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOE-C05",
+      "title": "真实worker原生参考与成本冻结",
+      "required": true,
+      "status": "PASS",
+      "depends_on": [
+        "MOE-C04"
+      ],
+      "runs": [
+        "ali-native-002",
+        "ali-calibration-002",
+        "ali-plan-002",
+        "ali-proof-002",
+        "ali-ready-002"
+      ],
+      "checks": [
+        {
+          "id": "MOE-C05-01",
+          "check": "实际接入",
+          "expected": "真实W13/SILU的cache2输入进入selected消费者，真实cache3经moe_sum进入后续模型。",
+          "status": "PASS",
+          "observed": "真实 worker 的 W13/SILU 生成 cache2，选中投影写回 cache3，top-8 由真实 ATen 归并，归并输出进入模型后续层。",
+          "evidence": [
+            {
+              "run": "ali-native-002",
+              "file": "data/worker-binding.json",
+              "sha256": "144ef8f73967645ffc13e9caad3cb638dd0263ccf586c68d405bc08d7a387a5c"
+            },
+            {
+              "run": "ali-native-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+            },
+            {
+              "run": "ali-proof-002",
+              "file": "data/native-exclusion-proof.json",
+              "sha256": "c34ccd3a482b084ae5b0bc55212846d534bfc1e8a640db252e8961620e23ef77"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C05-02",
+          "check": "计划与路由",
+          "expected": "Q来自native-partitioned的实际topk；mP>0，mD=0或1；所有token/slot/row/chunk唯一可还原。",
+          "status": "PASS",
+          "observed": "匹配原生路由产生两个 epoch 的 Q=[159] 和 []。256 个 tile 都能唯一还原 epoch、专家、token、slot、row、chunk。",
+          "evidence": [
+            {
+              "run": "ali-plan-002",
+              "file": "data/plan.json",
+              "sha256": "e48e758e885a3bfefcda41a30c5e209d1d0e0a8297b5ba16e6edb860095d611c"
+            },
+            {
+              "run": "ali-ready-002",
+              "file": "data/plan.json",
+              "sha256": "53acf7453658a34b3141b51e940cfcaf0d4abecdb3d30ab576546b353c257039"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C05-03",
+          "check": "成本完整",
+          "expected": "所有tile与prefix/suffix/sampling/tail恰好计一次；必要route传输计prefix，top8真实ATen归并计suffix；纯诊断在独立闭合区间；无未归属活动或丢记录。",
+          "status": "PASS",
+          "observed": "关闭采集 1 次，CUPTI 采集 3 次。每次 266 个成本窗口。保留的逐活动样本含 898 条 GPU 活动，256 个 tile 均归属单一流，前后缀和归并单列。",
+          "evidence": [
+            {
+              "run": "ali-calibration-002",
+              "file": "data/profile.json",
+              "sha256": "3179e2c0e941086d54c632a0a61026ff9372c9582af2e4c030a3c12dbed44724"
+            },
+            {
+              "run": "ali-calibration-002",
+              "file": "data/worker-1.json",
+              "sha256": "1a61778f4ac914657899462b3d414d9aa09643ce7a35c5d8c9ddecec489e31c2"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C05-04",
+          "check": "参考身份",
+          "expected": "新计算表绑定当前GPU、原生模块、算术、分拆、输入路由及同步；backend-profile继承前轮正式配置。",
+          "status": "PASS",
+          "observed": "冻结表绑定本机 GPU、算术、模型、pair、hooks、路由和分段。EventLab 配置来自已登记的历史正式回执。",
+          "evidence": [
+            {
+              "run": "ali-ready-002",
+              "file": "data/plan.json",
+              "sha256": "53acf7453658a34b3141b51e940cfcaf0d4abecdb3d30ab576546b353c257039"
+            },
+            {
+              "run": "ali-calibration-002",
+              "file": "data/profile.json",
+              "sha256": "3179e2c0e941086d54c632a0a61026ff9372c9582af2e4c030a3c12dbed44724"
+            },
+            {
+              "run": "ali-env-004",
+              "file": "data/environment.json",
+              "sha256": "e0982b0faa24dd84644179e5826273b766b80f26d14a68588175d9616ac5d484"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C05-05",
+          "check": "数值参考",
+          "expected": "校准native自身稳定，保留完整logits/有效KV/目标层输出；stock_relation独立报告，不设跨算法bitwise门槛。",
+          "status": "PASS",
+          "observed": "四个校准请求的选中输出、归并、完整 logits 与有效 KV 均逐字节匹配分拆原生参考。stock 单列为观察结果。",
+          "evidence": [
+            {
+              "run": "ali-native-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+            },
+            {
+              "run": "ali-calibration-002",
+              "file": "data/engine-result.json",
+              "sha256": "0b85c5fa4dca1927c23c208884934b916c5dab21a2984a9a62f28576eb26566a"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/stock-relation.json",
+              "sha256": "d353ec5477ff797c8e1c7f923fc7695f24f2bc5b56c2129a677c0691cf4eb7ab"
+            }
+          ]
+        }
+      ],
+      "catalog_evidence_to_artifact": {
+        "native-audit.json": [
+          {
+            "run": "ali-native-002",
+            "file": "data/engine-result.json",
+            "sha256": "b793ecc32ed483c2f02a510dd0c94229a9523b658057ad72ae13acfea0b55ad0"
+          },
+          {
+            "run": "ali-native-002",
+            "file": "data/worker-binding.json",
+            "sha256": "144ef8f73967645ffc13e9caad3cb638dd0263ccf586c68d405bc08d7a387a5c"
+          }
+        ],
+        "native-witness-manifest.json": [
+          {
+            "run": "ali-native-002",
+            "file": "data/request-0/witness.json",
+            "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+          }
+        ],
+        "route-and-tile-plan.json": [
+          {
+            "report_artifact": "route-and-tile-plan.json"
+          }
+        ],
+        "compute-profile.json": [
+          {
+            "report_artifact": "compute-profile.json"
+          },
+          {
+            "run": "ali-calibration-002",
+            "file": "data/profile.json",
+            "sha256": "3179e2c0e941086d54c632a0a61026ff9372c9582af2e4c030a3c12dbed44724"
+          }
+        ],
+        "activity-audit.json": [
+          {
+            "run": "ali-calibration-002",
+            "file": "data/worker-1.json",
+            "sha256": "1a61778f4ac914657899462b3d414d9aa09643ce7a35c5d8c9ddecec489e31c2"
+          },
+          {
+            "run": "ali-assess-001",
+            "file": "data/model-acceptance.json",
+            "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+          }
+        ],
+        "ready-plan.json": [
+          {
+            "run": "ali-ready-002",
+            "file": "data/plan.json",
+            "sha256": "53acf7453658a34b3141b51e940cfcaf0d4abecdb3d30ab576546b353c257039"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOE-C06",
+      "title": "正式base真实请求",
+      "required": true,
+      "status": "PASS",
+      "depends_on": [
+        "MOE-C05"
+      ],
+      "runs": [
+        "ali-base-002",
+        "ali-assess-001"
+      ],
+      "checks": [
+        {
+          "id": "MOE-C06-01",
+          "check": "计数",
+          "expected": "N=256*(mP+mD)，loads=8192*(mP+mD)，R=4*(I(mP>0)+I(mD>0))，reuse=N-R。",
+          "status": "PASS",
+          "observed": "mP=1、mD=0。正式执行 256 个 tile、8192 次源读、4 个冷页父读和 252 次 READY 复用。",
+          "evidence": [
+            {
+              "run": "ali-base-002",
+              "file": "data/worker-0.json",
+              "sha256": "18da32dc41f3ed238a6eb5154723eb2048ab77bd80aaff79a98b17ef09c39f77"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C06-02",
+          "check": "完整覆盖",
+          "expected": "每个真实selected q有全部8*32 tiles；原生body/head各有独立排除证明；没有未归类相交消费者。",
+          "status": "PASS",
+          "observed": "q=159 的 8 行×32 个分块全部执行，原生 head/body 的无交集证据覆盖相同阶段；Decode 无选中消费者。",
+          "evidence": [
+            {
+              "run": "ali-ready-002",
+              "file": "data/plan.json",
+              "sha256": "53acf7453658a34b3141b51e940cfcaf0d4abecdb3d30ab576546b353c257039"
+            },
+            {
+              "run": "ali-proof-002",
+              "file": "data/native-exclusion-proof.json",
+              "sha256": "c34ccd3a482b084ae5b0bc55212846d534bfc1e8a640db252e8961620e23ef77"
+            },
+            {
+              "run": "ali-base-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "ad0fdbd298b2b90d529f26d13b84c70e86bdb2422877d8c4c1ff97b713dd073b"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C06-03",
+          "check": "数值",
+          "expected": "selected输出、moe_sum、完整logits及有效KV与匹配native-partitioned bitwise相等；token和route一致。",
+          "status": "PASS",
+          "observed": "选中输出、归并、两阶段完整 logits、有效 KV、路由和权重逐字节匹配 native，输出 token 均为 [187,187]。",
+          "evidence": [
+            {
+              "run": "ali-native-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+            },
+            {
+              "run": "ali-base-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "ad0fdbd298b2b90d529f26d13b84c70e86bdb2422877d8c4c1ff97b713dd073b"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C06-04",
+          "check": "时间",
+          "expected": "target=全部冻结GPU窗口+tile成本+暴露等待；局部贡献单列；origin排除初始化，Host开销不推进target。",
+          "status": "PASS",
+          "observed": "目标为 13.195628888 ms，含冻结计算 13.194760000 ms 和暴露等待 0.868888 µs；初始化在 origin 前，选中部分单列。",
+          "evidence": [
+            {
+              "run": "ali-base-002",
+              "file": "data/worker-0.json",
+              "sha256": "18da32dc41f3ed238a6eb5154723eb2048ab77bd80aaff79a98b17ef09c39f77"
+            },
+            {
+              "run": "ali-base-002",
+              "file": "data/request-0/trace/header.json",
+              "sha256": "f419b8214942b23298f0327ac16b5b8e90f6b1fa4225c50f40ada5e9db591b2b"
+            },
+            {
+              "run": "ali-calibration-002",
+              "file": "data/profile.json",
+              "sha256": "3179e2c0e941086d54c632a0a61026ff9372c9582af2e4c030a3c12dbed44724"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C06-05",
+          "check": "终态与记录",
+          "expected": "无pending请求/consumer/tile；未截断record具备header/footer、规范事件和完整hash。",
+          "status": "PASS",
+          "observed": "规范事件 1570 条，完整 header、分块、footer 和语义哈希齐全；256 个 tile GPU 完成，终态 pending=0。",
+          "evidence": [
+            {
+              "run": "ali-base-002",
+              "file": "data/request-0/trace/footer.json",
+              "sha256": "3541baf9dacdcf590f2da618db47387c9f5de6eb03d22819b4029ab573edfb44"
+            },
+            {
+              "run": "ali-base-002",
+              "file": "data/worker-0.json",
+              "sha256": "18da32dc41f3ed238a6eb5154723eb2048ab77bd80aaff79a98b17ef09c39f77"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        }
+      ],
+      "catalog_evidence_to_artifact": {
+        "base/result.json": [
+          {
+            "run": "ali-base-002",
+            "file": "data/worker-0.json",
+            "sha256": "18da32dc41f3ed238a6eb5154723eb2048ab77bd80aaff79a98b17ef09c39f77"
+          },
+          {
+            "run": "ali-base-002",
+            "file": "data/engine-result.json",
+            "sha256": "fb09f7e1f41e9ec772637442904b33329774f6cd78fbdb21f7a0ebf924835666"
+          }
+        ],
+        "base/trace/header.json": [
+          {
+            "run": "ali-base-002",
+            "file": "data/request-0/trace/header.json",
+            "sha256": "f419b8214942b23298f0327ac16b5b8e90f6b1fa4225c50f40ada5e9db591b2b"
+          }
+        ],
+        "base/trace/footer.json": [
+          {
+            "run": "ali-base-002",
+            "file": "data/request-0/trace/footer.json",
+            "sha256": "3541baf9dacdcf590f2da618db47387c9f5de6eb03d22819b4029ab573edfb44"
+          }
+        ],
+        "base/scope-coverage.json": [
+          {
+            "report_artifact": "scope-coverage.json"
+          },
+          {
+            "run": "ali-proof-002",
+            "file": "data/native-exclusion-proof.json",
+            "sha256": "c34ccd3a482b084ae5b0bc55212846d534bfc1e8a640db252e8961620e23ef77"
+          }
+        ],
+        "base/numeric-comparison.json": [
+          {
+            "report_artifact": "numeric-comparison.json"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOE-C07",
+      "title": "正式hold与时间隔离",
+      "required": true,
+      "status": "PASS",
+      "depends_on": [
+        "MOE-C06"
+      ],
+      "runs": [
+        "ali-hold-002",
+        "ali-assess-001"
+      ],
+      "checks": [
+        {
+          "id": "MOE-C07-01",
+          "check": "冷页因果",
+          "expected": "每个实际冷页均关联device trigger、EventLab completion、READY与GPU完成；每次hold都有有效NotReady。",
+          "status": "PASS",
+          "observed": "四条冷页链各含 PTX trigger、EventLab READ 完成、READY、GPU 完成。四次 hold 均在释放前记录 NotReady。",
+          "evidence": [
+            {
+              "run": "ali-hold-002",
+              "file": "data/worker-0.json",
+              "sha256": "0dd27a3cb0df74d5f79ac3d5bc2c8126700ff77af5a600c3376c2181be77d17c"
+            },
+            {
+              "run": "ali-hold-002",
+              "file": "data/request-0/trace/footer.json",
+              "sha256": "ae7cb792d3b9cd40db02ee227c410a6b5f459d7ffc9d3f278c654e5ee11a9242"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C07-02",
+          "check": "目标与语义",
+          "expected": "base/hold的目标时间、请求/完成/依赖及目标语义hash一致。",
+          "status": "PASS",
+          "observed": "两份正式记录的目标时间、请求哈希、完成哈希、tile 依赖哈希及目标语义哈希逐项相同。",
+          "evidence": [
+            {
+              "run": "ali-base-002",
+              "file": "data/worker-0.json",
+              "sha256": "18da32dc41f3ed238a6eb5154723eb2048ab77bd80aaff79a98b17ef09c39f77"
+            },
+            {
+              "run": "ali-hold-002",
+              "file": "data/worker-0.json",
+              "sha256": "0dd27a3cb0df74d5f79ac3d5bc2c8126700ff77af5a600c3376c2181be77d17c"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C07-03",
+          "check": "数值",
+          "expected": "hold与base及匹配native-partitioned完整数值bitwise一致。",
+          "status": "PASS",
+          "observed": "hold 的七类阶段张量和 token 与同配置分拆原生及 base 逐字节相同。",
+          "evidence": [
+            {
+              "run": "ali-native-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+            },
+            {
+              "run": "ali-hold-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "72c47fba0b26e05a890916e4298227b2b95485e69cc6141d23d7439f5922f149"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C07-04",
+          "check": "墙钟解释",
+          "expected": "报告request wall和实际hold累计；指定hold为20ms*R且最多160ms，不要求两次总墙钟差精确相等。",
+          "status": "PASS",
+          "observed": "每冷页指定 20 ms，实测累计 80.157956 ms。base 和 hold 请求墙钟分别为 161.114479 ms 和 241.351316 ms。",
+          "evidence": [
+            {
+              "run": "ali-base-002",
+              "file": "data/engine-result.json",
+              "sha256": "fb09f7e1f41e9ec772637442904b33329774f6cd78fbdb21f7a0ebf924835666"
+            },
+            {
+              "run": "ali-hold-002",
+              "file": "data/engine-result.json",
+              "sha256": "d0a7afb5d93d303081dd556393d1b744a19174159ad717e60d2400b363d759a8"
+            },
+            {
+              "run": "ali-hold-002",
+              "file": "data/worker-0.json",
+              "sha256": "0dd27a3cb0df74d5f79ac3d5bc2c8126700ff77af5a600c3376c2181be77d17c"
+            }
+          ]
+        }
+      ],
+      "catalog_evidence_to_artifact": {
+        "hold/result.json": [
+          {
+            "run": "ali-hold-002",
+            "file": "data/worker-0.json",
+            "sha256": "0dd27a3cb0df74d5f79ac3d5bc2c8126700ff77af5a600c3376c2181be77d17c"
+          },
+          {
+            "run": "ali-hold-002",
+            "file": "data/engine-result.json",
+            "sha256": "d0a7afb5d93d303081dd556393d1b744a19174159ad717e60d2400b363d759a8"
+          }
+        ],
+        "hold/trace/header.json": [
+          {
+            "run": "ali-hold-002",
+            "file": "data/request-0/trace/header.json",
+            "sha256": "f419b8214942b23298f0327ac16b5b8e90f6b1fa4225c50f40ada5e9db591b2b"
+          }
+        ],
+        "hold/trace/footer.json": [
+          {
+            "run": "ali-hold-002",
+            "file": "data/request-0/trace/footer.json",
+            "sha256": "ae7cb792d3b9cd40db02ee227c410a6b5f459d7ffc9d3f278c654e5ee11a9242"
+          }
+        ],
+        "hold/device-observations.json": [
+          {
+            "run": "ali-hold-002",
+            "file": "data/worker-0.json",
+            "sha256": "0dd27a3cb0df74d5f79ac3d5bc2c8126700ff77af5a600c3376c2181be77d17c"
+          },
+          {
+            "run": "ali-hold-002",
+            "file": "data/request-0/trace/footer.json",
+            "sha256": "ae7cb792d3b9cd40db02ee227c410a6b5f459d7ffc9d3f278c654e5ee11a9242"
+          }
+        ],
+        "base-hold-comparison.json": [
+          {
+            "run": "ali-assess-001",
+            "file": "data/model-acceptance.json",
+            "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+          },
+          {
+            "report_artifact": "numeric-comparison.json"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOE-C08",
+      "title": "范围拒绝与合法原生补集",
+      "required": true,
+      "status": "PASS",
+      "depends_on": [
+        "MOE-C04"
+      ],
+      "runs": [
+        "ali-cpu-001",
+        "ali-short-003",
+        "ali-assess-001"
+      ],
+      "checks": [
+        {
+          "id": "MOE-C08-01",
+          "check": "未许可alias",
+          "expected": "正式期经别名直接读取selected范围在转发前拒绝。",
+          "status": "PASS",
+          "observed": "经别名及直接 view 读取受控范围均在操作转发前返回 MISSING_CONSUMER_TICKET。",
+          "evidence": [
+            {
+              "run": "ali-short-003",
+              "file": "data/fixture-verdict.json",
+              "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C08-02",
+          "check": "错误绑定",
+          "expected": "storage或generation错配拒绝，selected source_reads=0。",
+          "status": "PASS",
+          "observed": "storage 和 generation 错误均在 kernel 发射前拒绝，设备记录选中读取为 0。",
+          "evidence": [
+            {
+              "run": "ali-short-003",
+              "file": "data/wrong-storage/device-fault.json",
+              "sha256": "7a16fdf97520eec83a35bdacf59e48680e0568740393c603894f28de7b779414"
+            },
+            {
+              "run": "ali-short-003",
+              "file": "data/wrong-generation/device-fault.json",
+              "sha256": "7a16fdf97520eec83a35bdacf59e48680e0568740393c603894f28de7b779414"
+            },
+            {
+              "run": "ali-short-003",
+              "file": "data/fixture-verdict.json",
+              "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C08-03",
+          "check": "非法原生补集",
+          "expected": "head有效描述仍含e或body起点回到row0时，在对应native launch前拒绝。",
+          "status": "PASS",
+          "observed": "native head 仍包含选中专家、body 回到第 0 行，均在对应 native launch 前收到预期拒绝。",
+          "evidence": [
+            {
+              "run": "ali-short-003",
+              "file": "data/fixture-verdict.json",
+              "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+            },
+            {
+              "run": "ali-short-proof-001",
+              "file": "data/native-exclusion-proof.json",
+              "sha256": "8c31a5229207eae176f7aa883eca316b37dd5791874851ef6182616398a3c864"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C08-04",
+          "check": "设备错索引",
+          "expected": "设备q/route不符于首tile前置检查被检测，selected source_reads=0。",
+          "status": "PASS",
+          "observed": "设备 q/route 错配返回 TILE_PLAN_MISMATCH，首 tile 的 actual_loads=0。",
+          "evidence": [
+            {
+              "run": "ali-short-003",
+              "file": "data/wrong-q/device-fault.json",
+              "sha256": "2cac99adda510990ed0e30ab98a361d159cc40e43cbbaaea991c288f10984cdc"
+            },
+            {
+              "run": "ali-short-003",
+              "file": "data/fixture-verdict.json",
+              "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C08-05",
+          "check": "合法补集",
+          "expected": "相邻row8及不相交view可原生执行，不能把整个root都误判受控。",
+          "status": "PASS",
+          "observed": "选中专家相邻的第 8 行按原生路径转发并核对内容。真实模型中相离的原生补集也有实参及输出证明。",
+          "evidence": [
+            {
+              "run": "ali-short-003",
+              "file": "data/fixture-verdict.json",
+              "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+            },
+            {
+              "run": "ali-proof-002",
+              "file": "data/native-exclusion-proof.json",
+              "sha256": "c34ccd3a482b084ae5b0bc55212846d534bfc1e8a640db252e8961620e23ef77"
+            },
+            {
+              "run": "ali-native-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C08-06",
+          "check": "自然/fixture未命中",
+          "expected": "inactive route不发selected tile及消费READ；真实Decode未命中按NO_CONSUMPTION正确通过。",
+          "status": "PASS",
+          "observed": "短 inactive fixture 和自然 Decode 都未命中。两者均为 0 个受控 tile、0 次消费 READ。",
+          "evidence": [
+            {
+              "run": "ali-short-003",
+              "file": "data/inactive/result.json",
+              "sha256": "d789adf522c8e29d7a92caf3fe6239a134ebdcab2f54ab14aedee1235c38b5e1"
+            },
+            {
+              "run": "ali-base-002",
+              "file": "data/request-0/witness.json",
+              "sha256": "ad0fdbd298b2b90d529f26d13b84c70e86bdb2422877d8c4c1ff97b713dd073b"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/model-acceptance.json",
+              "sha256": "606a7a8e9687454cc6628f085739a976c4f2f3306b9e7c89842cc0b61c4b73ea"
+            }
+          ]
+        }
+      ],
+      "catalog_evidence_to_artifact": {
+        "scope-negatives.json": [
+          {
+            "run": "ali-short-003",
+            "file": "data/fixture-verdict.json",
+            "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+          },
+          {
+            "run": "ali-cpu-001",
+            "file": "data/cpu-receipt.json",
+            "sha256": "00e1ee8762e587943ded62e781b3fa9721dfe7a4d2e3ec0933993d24f0f4bd66"
+          }
+        ],
+        "native-complement-positive.json": [
+          {
+            "run": "ali-short-003",
+            "file": "data/fixture-verdict.json",
+            "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232"
+          },
+          {
+            "run": "ali-proof-002",
+            "file": "data/native-exclusion-proof.json",
+            "sha256": "c34ccd3a482b084ae5b0bc55212846d534bfc1e8a640db252e8961620e23ef77"
+          }
+        ],
+        "inactive-fixture.json": [
+          {
+            "run": "ali-short-003",
+            "file": "data/inactive/result.json",
+            "sha256": "d789adf522c8e29d7a92caf3fe6239a134ebdcab2f54ab14aedee1235c38b5e1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOE-C09",
+      "title": "公共独立回放与损坏记录拒绝",
+      "required": true,
+      "status": "PASS",
+      "depends_on": [
+        "MOE-C06",
+        "MOE-C07"
+      ],
+      "runs": [
+        "ali-replay-001",
+        "ali-cost-replay-002"
+      ],
+      "checks": [
+        {
+          "id": "MOE-C09-01",
+          "check": "正例回放",
+          "expected": "两份回放各自复原原目标、终态与规范事件语义hash。",
+          "status": "PASS",
+          "observed": "公共 Host 入口分别回放 base 与 hold，逐个重现其原目标、规范事件哈希与终态。",
+          "evidence": [
+            {
+              "run": "ali-replay-001",
+              "file": "data/replay-check.json",
+              "sha256": "fd9356817effb331b0c752d6997bd4cd22a3b93498b3801ce3769a85cceac867"
+            },
+            {
+              "run": "ali-base-002",
+              "file": "data/request-0/trace/footer.json",
+              "sha256": "3541baf9dacdcf590f2da618db47387c9f5de6eb03d22819b4029ab573edfb44"
+            },
+            {
+              "run": "ali-hold-002",
+              "file": "data/request-0/trace/footer.json",
+              "sha256": "ae7cb792d3b9cd40db02ee227c410a6b5f459d7ffc9d3f278c654e5ee11a9242"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C09-02",
+          "check": "profile错误",
+          "expected": "不匹配的计算或backend配置被明确拒绝，不静默重算成另一实验。",
+          "status": "PASS",
+          "observed": "有效派生容器内将首个冻结窗口的成本增加 1 ps，公共回放明确拒绝 PROFILE_BOUNDARY_MISMATCH。成本登记接口另行拒绝 PROFILE_IDENTITY_MISMATCH。",
+          "evidence": [
+            {
+              "run": "ali-cost-replay-002",
+              "file": "data/cost-replay.json",
+              "sha256": "130b63ac80a1a8d5b926404aa63b87afd083d2e7c91dfd25eb08ea18bfe59601"
+            },
+            {
+              "run": "ali-replay-001",
+              "file": "data/olmoe-replay.json",
+              "sha256": "01ae8529cdf3e850a7ca5fb4ced0fc5afca7fd452dbec66de7a5bdb9990e9152"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C09-03",
+          "check": "缺完成",
+          "expected": "合法容器下缺失必需完成事件触发语义拒绝；容器hash损坏单列。",
+          "status": "PASS",
+          "observed": "在重新封装的有效容器内移除完成事件，收到 MISSING_COMPLETION；另外验证纯容器损坏的 TRACE_ARTIFACT_MISMATCH。",
+          "evidence": [
+            {
+              "run": "ali-replay-001",
+              "file": "data/replay-check.json",
+              "sha256": "fd9356817effb331b0c752d6997bd4cd22a3b93498b3801ce3769a85cceac867"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C09-04",
+          "check": "范围身份",
+          "expected": "replay在EventLab初始化前复算root/range几何、对齐、逻辑映射与manifest绑定；不一致拒绝，原seals保持。",
+          "status": "PASS",
+          "observed": "在回放初始化前核对范围身份，篡改有效容器内的范围产生 SUBRANGE_IDENTITY_MISMATCH，原始记录继续通过完整核验。",
+          "evidence": [
+            {
+              "run": "ali-replay-001",
+              "file": "data/olmoe-replay.json",
+              "sha256": "01ae8529cdf3e850a7ca5fb4ced0fc5afca7fd452dbec66de7a5bdb9990e9152"
+            },
+            {
+              "run": "ali-replay-001",
+              "file": "data/replay-check.json",
+              "sha256": "fd9356817effb331b0c752d6997bd4cd22a3b93498b3801ce3769a85cceac867"
+            }
+          ]
+        }
+      ],
+      "catalog_evidence_to_artifact": {
+        "replay-base.json": [
+          {
+            "run": "ali-replay-001",
+            "file": "data/replay-check.json",
+            "sha256": "fd9356817effb331b0c752d6997bd4cd22a3b93498b3801ce3769a85cceac867"
+          }
+        ],
+        "replay-hold.json": [
+          {
+            "run": "ali-replay-001",
+            "file": "data/replay-check.json",
+            "sha256": "fd9356817effb331b0c752d6997bd4cd22a3b93498b3801ce3769a85cceac867"
+          }
+        ],
+        "replay-negative-matrix.json": [
+          {
+            "run": "ali-replay-001",
+            "file": "data/replay-check.json",
+            "sha256": "fd9356817effb331b0c752d6997bd4cd22a3b93498b3801ce3769a85cceac867"
+          },
+          {
+            "run": "ali-replay-001",
+            "file": "data/olmoe-replay.json",
+            "sha256": "01ae8529cdf3e850a7ca5fb4ced0fc5afca7fd452dbec66de7a5bdb9990e9152"
+          },
+          {
+            "run": "ali-cost-replay-002",
+            "file": "data/cost-replay.json",
+            "sha256": "130b63ac80a1a8d5b926404aa63b87afd083d2e7c91dfd25eb08ea18bfe59601"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOE-C10",
+      "title": "受影响回归、提交与收口核验",
+      "required": true,
+      "status": "PASS",
+      "depends_on": [
+        "MOE-C01",
+        "MOE-C02",
+        "MOE-C03",
+        "MOE-C04",
+        "MOE-C05",
+        "MOE-C06",
+        "MOE-C07",
+        "MOE-C08",
+        "MOE-C09"
+      ],
+      "runs": [
+        "ali-legacy-001",
+        "ali-cpu-001",
+        "ali-compat-001",
+        "ali-assess-001"
+      ],
+      "checks": [
+        {
+          "id": "MOE-C10-01",
+          "check": "最小回归",
+          "expected": "每项旧证据重跑或复用均有组件变化依据；不默认展开旧全矩阵或Windows。",
+          "status": "PASS",
+          "observed": "重跑受影响的旧 embedding 短用例和公共记录回放。旧 TinyLlama worker 与 F1 的适用条件、原报告和 F1 哈希另列。",
+          "evidence": [
+            {
+              "run": "ali-legacy-001",
+              "file": "data/fixture/fixture-verdict.json",
+              "sha256": "4201a25172364a86d612c497bb3dc1bc8ff0c5222d467055e6c995267c653d1f"
+            },
+            {
+              "run": "ali-compat-001",
+              "file": "data/replay-check.json",
+              "sha256": "b4f326c214377b5b85eb181889c34e4ece741de019abbb9743e55d9c7445d501"
+            },
+            {
+              "run": "ali-cpu-001",
+              "file": "data/cpu-receipt.json",
+              "sha256": "00e1ee8762e587943ded62e781b3fa9721dfe7a4d2e3ec0933993d24f0f4bd66"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C10-02",
+          "check": "提交与证据",
+          "expected": "所有运行绑定真实A；报告提交B及文件清单核验通过；失败/中断记录未被覆盖。",
+          "status": "PASS",
+          "observed": "云端 31 次运行的真实 A、报告 B、外部 seals 和原始文件在云端、本机分别全量验证；biglittle2 的 6 份预备回执保留原提交。",
+          "evidence": [
+            {
+              "report_artifact": "final-verify.json"
+            },
+            {
+              "report_artifact": "artifact-inventory.json"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C10-03",
+          "check": "声明准确",
+          "expected": "Linux完整模型+16KiB选中范围+受控分段时间；原生补集、检查域外裸指针扩展与stock差异明确。",
+          "status": "PASS",
+          "observed": "能力限定 Linux 上该完整模型、指定 16 KiB W2 范围、受控分段目标时钟。原生补集、裸指针检查边界和 stock 观察另列。",
+          "evidence": [
+            {
+              "report_artifact": "scope-coverage.json"
+            },
+            {
+              "report_artifact": "capability-status.json"
+            },
+            {
+              "run": "ali-assess-001",
+              "file": "data/stock-relation.json",
+              "sha256": "d353ec5477ff797c8e1c7f923fc7695f24f2bc5b56c2129a677c0691cf4eb7ab"
+            }
+          ]
+        },
+        {
+          "id": "MOE-C10-04",
+          "check": "无伪通过",
+          "expected": "所有必做能力有真实PASS依据；REUSED_EVIDENCE、NOT_RUN和CAPABILITY_GAP不改写成新增实测。",
+          "status": "PASS",
+          "observed": "全部必做项按实测和可追溯回执判定；F1 明记历史复用，早期失败和未运行范围单列。",
+          "evidence": [
+            {
+              "report_artifact": "evidence-reuse.json"
+            },
+            {
+              "report_artifact": "artifact-inventory.json"
+            },
+            {
+              "report_artifact": "final-verify.json"
+            }
+          ]
+        }
+      ],
+      "catalog_evidence_to_artifact": {
+        "case-matrix.json": [
+          {
+            "report_artifact": "case-matrix.json"
+          }
+        ],
+        "capability-status.json": [
+          {
+            "report_artifact": "capability-status.json"
+          }
+        ],
+        "evidence-reuse.json": [
+          {
+            "report_artifact": "evidence-reuse.json"
+          }
+        ],
+        "artifact-inventory.json": [
+          {
+            "report_artifact": "artifact-inventory.json"
+          }
+        ],
+        "final-verify.json": [
+          {
+            "report_artifact": "final-verify.json"
+          }
+        ],
+        "README.md": [
+          {
+            "report_artifact": "../README.md"
+          }
+        ]
+      }
+    }
+  ]
+}

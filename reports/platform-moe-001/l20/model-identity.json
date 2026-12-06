@@ -1,0 +1,73 @@
+{
+  "repository": "allenai/OLMoE-1B-7B-0924",
+  "revision": "6d84c48581ece794365f2b8e9cfb043c68ade9c5",
+  "index_tensor_bytes": 13838323712,
+  "files": {
+    "config.json": {
+      "size": 759,
+      "sha256": "3643aa880d2f1c9b418156269ae791c73e5612d6b6b6fde0724d927cf89b6335",
+      "blob": "f5c2a6dc189553bbddabb7cbe96b0c03f97ca4ab",
+      "lfs": null
+    },
+    "generation_config.json": {
+      "size": 120,
+      "sha256": "d77272ffaa7e62a904e8e130bb25ab11585bd4a5026e388d6d682e4b82892ce2",
+      "blob": "92e53a4411ee46fe1a2ea88b38925fe83192210a",
+      "lfs": null
+    },
+    "model-00001-of-00003.safetensors": {
+      "size": 4997744872,
+      "sha256": "5e3cff7e367794685c241169072c940d200918617d5e2813f1c387dff52d845e",
+      "blob": "c9264efaeb66bf0b7350cd872bb5f5d794f68d8c",
+      "lfs": {
+        "sha256": "5e3cff7e367794685c241169072c940d200918617d5e2813f1c387dff52d845e",
+        "size": 4997744872,
+        "pointerSize": 135
+      }
+    },
+    "model-00002-of-00003.safetensors": {
+      "size": 4997235176,
+      "sha256": "15ef5c730ee3cfed7199498788cd2faf337203fc74b529625e7502cdd759f4a7",
+      "blob": "0b7ad5766d26c0ee23a08dae2eca810ae11648d2",
+      "lfs": {
+        "sha256": "15ef5c730ee3cfed7199498788cd2faf337203fc74b529625e7502cdd759f4a7",
+        "size": 4997235176,
+        "pointerSize": 135
+      }
+    },
+    "model-00003-of-00003.safetensors": {
+      "size": 3843741912,
+      "sha256": "a9abac4ac1b55c9adabac721a02fa39971f103eea9a65c310972b1246de76e04",
+      "blob": "1474f448d0a988b535c0f7d8aea04bb6c1688026",
+      "lfs": {
+        "sha256": "a9abac4ac1b55c9adabac721a02fa39971f103eea9a65c310972b1246de76e04",
+        "size": 3843741912,
+        "pointerSize": 135
+      }
+    },
+    "model.safetensors.index.json": {
+      "size": 287214,
+      "sha256": "0e2e1e0d8d357ac7af817cff28410c3dbad398f060c517a433e4076b2aae5579",
+      "blob": "4c7929b85bfb7ebfeb83cfd2398a4fe0ecfdf90e",
+      "lfs": null
+    },
+    "special_tokens_map.json": {
+      "size": 65,
+      "sha256": "b77491e270c6fcc5b2ecf22370f7318a6a18d3cabea09ba7bab92e9bf12656c2",
+      "blob": "3e1d70c16f2640555ba8fd31d3ecd1c63425c6a2",
+      "lfs": null
+    },
+    "tokenizer.json": {
+      "size": 2115417,
+      "sha256": "a094266ac6c4982efba277bc251349a5a6d6ad37efb39a2a90f53d8be2a40a40",
+      "blob": "d861718426ec675fc9a629e91c30a3a427ff31bc",
+      "lfs": null
+    },
+    "tokenizer_config.json": {
+      "size": 5372,
+      "sha256": "78a839c7851f14f9fb30e664c2b46166dc0628f2900679e5ec160656f702edff",
+      "blob": "00797e612182918e8fd07c15fc58321399cce6d8",
+      "lfs": null
+    }
+  }
+}

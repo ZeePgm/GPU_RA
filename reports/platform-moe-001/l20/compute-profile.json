@@ -1,0 +1,2581 @@
+{
+  "source": {
+    "run": "ali-calibration-002",
+    "path": "data/profile.json",
+    "sha256": "3179e2c0e941086d54c632a0a61026ff9372c9582af2e4c030a3c12dbed44724",
+    "bytes": 354412
+  },
+  "identity": {
+    "adapter": {
+      "cli.py": "80cc9b6a41a35942defc02da732bcbbf19ea9fcee32a42a2016b7eb0b76bbfed",
+      "endpoint.py": "62bba9cf8ca1874ee41de14f66de42b9b92d192bbaf442a665e074d83d6d053d",
+      "partition.py": "acb72d0b1576629b9f1a4d3049a50742dcb8425e0542e4cb1d906edb92b83b86",
+      "prepare.py": "8002eb6e70775c7cdd4da7be7647de6b55933df712ebf19ad0bcb269751d58dd",
+      "range.py": "bb1651383e84da8122c5701df8dd3d52ba8cf2211f57362e5f8805ccadab215a",
+      "session.py": "93530f8ed5c60924cd57ebc5e80f96ee09cb5e506fa4f7c3d35d15cf663a37b7",
+      "worker.py": "b5eafa537ec6ffb9120cc8e6eabb2f133d3bc4c84f559b2d141ec7e715cb6e23"
+    },
+    "attention": "vllm.v1.attention.backends.flash_attn.FlashAttentionImpl",
+    "capability": "vllm.olmoe_w2_f16_rowblock_serial.v1",
+    "case": "74693617c6055008a977c02853f9e67860ca52d36c08ee6343ff5877d77ecb97",
+    "checkpoint": "49bd5ca682db87c3a6a585e4527f26f0ec486e14fc4cfae92d695c12203c9289",
+    "env": "ada1fc44ed7685262df4c78df032bb6a021af195ad5a8612b7da1b553bb76a64",
+    "framework": "vllm",
+    "hooks": "aa6e74416bedab4e0a267b4a989290a72cb65cc43b6883bb0c1e750cbf7a315b",
+    "input": [
+      "100",
+      "101",
+      "102",
+      "103",
+      "104",
+      "105",
+      "106",
+      "107",
+      "108",
+      "109",
+      "110",
+      "111",
+      "112",
+      "113",
+      "114",
+      "115",
+      "100",
+      "101",
+      "102",
+      "103",
+      "104",
+      "105",
+      "106",
+      "107",
+      "108",
+      "109",
+      "110",
+      "111",
+      "112",
+      "113",
+      "114",
+      "115"
+    ],
+    "native_modules": [
+      {
+        "body": {
+          "name": "fused_moe_kernel",
+          "products": {
+            "cubin": "3a65e2852fcc060c7aa7ba75c742d15077365ee6525a5f9954b1abc1a1f4c172",
+            "ptx": "15ce1e8f0d4a1724db5c97c72e0bf53b606f0310766598b62afabfc3fc1ffd26",
+            "ttir": "bb3de697d8b597addc00714edaf84ca1fb2368962244708f4581cadef9699a20"
+          },
+          "source": "bd88754c6ea987b4ba2d6ee543709280f09b81b040b2cb8379c58cdc720efc69"
+        },
+        "head": {
+          "name": "fused_moe_kernel",
+          "products": {
+            "cubin": "3a65e2852fcc060c7aa7ba75c742d15077365ee6525a5f9954b1abc1a1f4c172",
+            "ptx": "15ce1e8f0d4a1724db5c97c72e0bf53b606f0310766598b62afabfc3fc1ffd26",
+            "ttir": "bb3de697d8b597addc00714edaf84ca1fb2368962244708f4581cadef9699a20"
+          },
+          "source": "bd88754c6ea987b4ba2d6ee543709280f09b81b040b2cb8379c58cdc720efc69"
+        }
+      },
+      {
+        "body": {
+          "name": "fused_moe_kernel",
+          "products": {
+            "cubin": "3a65e2852fcc060c7aa7ba75c742d15077365ee6525a5f9954b1abc1a1f4c172",
+            "ptx": "15ce1e8f0d4a1724db5c97c72e0bf53b606f0310766598b62afabfc3fc1ffd26",
+            "ttir": "ea584439fdee13b1fea98807c3648342345b243ebe0fa46f3d5008cb68698586"
+          },
+          "source": "bd88754c6ea987b4ba2d6ee543709280f09b81b040b2cb8379c58cdc720efc69"
+        },
+        "head": {
+          "name": "fused_moe_kernel",
+          "products": {
+            "cubin": "3a65e2852fcc060c7aa7ba75c742d15077365ee6525a5f9954b1abc1a1f4c172",
+            "ptx": "15ce1e8f0d4a1724db5c97c72e0bf53b606f0310766598b62afabfc3fc1ffd26",
+            "ttir": "ea584439fdee13b1fea98807c3648342345b243ebe0fa46f3d5008cb68698586"
+          },
+          "source": "bd88754c6ea987b4ba2d6ee543709280f09b81b040b2cb8379c58cdc720efc69"
+        }
+      }
+    ],
+    "pair": "e89ebe3cd8cbd10931556a350b93459ccfc6dc9b071b51051297935396a7005d",
+    "range": {
+      "content_sha256": "239d8f33492d7f57fa3938abe066dd68f0ff7506b48adbdeacdb722ff689e211",
+      "expert": "30",
+      "generation": "1",
+      "range_bytes": "16384",
+      "root_byte_offset": "125829120",
+      "root_key": "model.layers.0.mlp.experts.w2_weight",
+      "root_logical_base": "0",
+      "root_storage_id": "ab6711f80c2de04aa33670d5b1e640d46879a0f9497ac9ec304f881b352340dd",
+      "root_valid_bytes": "268435456",
+      "schema": "storage_subrange_v1"
+    },
+    "routes": [
+      {
+        "ids": "d9d234ac805ef25ec524f6c56f24116652b8c4179a4652a7644552a5870661f9",
+        "q": [
+          "159"
+        ],
+        "tokens": [
+          "100",
+          "101",
+          "102",
+          "103",
+          "104",
+          "105",
+          "106",
+          "107",
+          "108",
+          "109",
+          "110",
+          "111",
+          "112",
+          "113",
+          "114",
+          "115",
+          "100",
+          "101",
+          "102",
+          "103",
+          "104",
+          "105",
+          "106",
+          "107",
+          "108",
+          "109",
+          "110",
+          "111",
+          "112",
+          "113",
+          "114",
+          "115"
+        ],
+        "weights": "ce4b78a81813d13f33f68d263bf29f3d2ced4971450fa5111b6042f53cac9e10"
+      },
+      {
+        "ids": "dd7ed46eb7125b894c4b5b1b6c721d5ebf8838a696dd4bb83b42b3feb6cedea5",
+        "q": [],
+        "tokens": [
+          "187"
+        ],
+        "weights": "92ec2da8438e0905c6f53e2325c4d87d64a1b87846b3e20ec955b85c3fb3f341"
+      }
+    ],
+    "timing": "prefix,tiles,merge,suffix_model,sampling,tail"
+  },
+  "identity_sha256": "b57342e33ad141f728fd0fa7287cee79bf52b7e0dc2db2d70d77d1241659b8ea",
+  "engine_origin_commit_full_sha": "082e41bfc3926e6d0085b4c37ed01ca15c4359a4",
+  "rows_sha256": "2f5829d1d0c35ab55d7486eed778e010601aae6f6027a99ea9a3d038611879ca",
+  "sample_sha256": "42ba9d0ebdfd59416952f9dca36c758f3d932a66bd3f1dc87fb3e307a24f0219",
+  "estimator": "per-window median of three sampled native runs",
+  "collector_off_requests": 1,
+  "collector_on_requests": 3,
+  "tile_windows_sampled_total": 768,
+  "retained_activity_audit": {
+    "tiles": 256,
+    "activities": 898,
+    "stream": [
+      "0",
+      "1",
+      "7"
+    ],
+    "windows": 266
+  },
+  "rows": [
+    {
+      "activity_present": true,
+      "boundary": "1/prefix",
+      "duration_ps": "599074000",
+      "gpu_path_sha256": "15f81a2858a1d657efef7c7c96c32a9ad99f097ec1a1457c44d8a37114e340bc",
+      "maximum_ps": "600354000",
+      "minimum_ps": "597540000",
+      "path": "vllm.worker.prefix"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/0",
+      "duration_ps": "1696000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1728000",
+      "minimum_ps": "1568000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/1",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1344000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/2",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/3",
+      "duration_ps": "1249000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/4",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/5",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/6",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/7",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1311000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/8",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/9",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/10",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/11",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/12",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/13",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/14",
+      "duration_ps": "1249000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/15",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/16",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/17",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/18",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/19",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1408000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/20",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/21",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/22",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/23",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/24",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/25",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/26",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/27",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/28",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/29",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/30",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/0/31",
+      "duration_ps": "1440000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1440000",
+      "minimum_ps": "1440000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/0",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/1",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/2",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/3",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1311000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/4",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/5",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/6",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1313000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/7",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/8",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/9",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1344000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/10",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/11",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/12",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1313000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/13",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/14",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/15",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1408000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/16",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/17",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/18",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/19",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/20",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/21",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/22",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/23",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/24",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/25",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/26",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/27",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/28",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1311000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/29",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/30",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/1/31",
+      "duration_ps": "1472000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1472000",
+      "minimum_ps": "1440000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/0",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/1",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/2",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/3",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1249000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/4",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/5",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/6",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/7",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/8",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1344000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/9",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/10",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1248000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/11",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/12",
+      "duration_ps": "1249000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/13",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/14",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/15",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1408000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/16",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/17",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/18",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/19",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/20",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/21",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/22",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1408000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/23",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/24",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/25",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/26",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/27",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/28",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/29",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/30",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/2/31",
+      "duration_ps": "1472000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1472000",
+      "minimum_ps": "1440000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/0",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/1",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/2",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/3",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/4",
+      "duration_ps": "1249000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1249000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/5",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/6",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/7",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/8",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1248000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/9",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/10",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/11",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/12",
+      "duration_ps": "1249000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/13",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/14",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/15",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/16",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/17",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/18",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/19",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/20",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/21",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/22",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/23",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/24",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/25",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/26",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1281000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/27",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/28",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/29",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/30",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/3/31",
+      "duration_ps": "1440000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1471000",
+      "minimum_ps": "1440000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/0",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1248000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/1",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/2",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/3",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1344000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/4",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1281000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/5",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/6",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/7",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/8",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/9",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/10",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/11",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/12",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/13",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/14",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/15",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1281000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/16",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1248000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/17",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/18",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/19",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/20",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/21",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/22",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/23",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/24",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/25",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/26",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/27",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/28",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/29",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/30",
+      "duration_ps": "1249000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/4/31",
+      "duration_ps": "1440000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1440000",
+      "minimum_ps": "1440000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/0",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1313000",
+      "minimum_ps": "1312000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/1",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1313000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/2",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/3",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1312000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/4",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1312000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/5",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1409000",
+      "minimum_ps": "1311000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/6",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/7",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1408000",
+      "minimum_ps": "1311000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/8",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1312000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/9",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1313000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/10",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/11",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/12",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1311000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/13",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1313000",
+      "minimum_ps": "1312000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/14",
+      "duration_ps": "1311000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/15",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/16",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/17",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/18",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/19",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/20",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/21",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/22",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/23",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/24",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1344000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/25",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/26",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/27",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/28",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/29",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/30",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/5/31",
+      "duration_ps": "1440000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1472000",
+      "minimum_ps": "1440000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/0",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/1",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/2",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1375000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/3",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/4",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1249000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/5",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/6",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/7",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/8",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1248000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/9",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1248000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/10",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/11",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/12",
+      "duration_ps": "1249000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/13",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/14",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/15",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1249000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/16",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/17",
+      "duration_ps": "1249000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/18",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/19",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1248000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/20",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/21",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1344000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/22",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1313000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/23",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/24",
+      "duration_ps": "1249000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/25",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/26",
+      "duration_ps": "1249000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/27",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/28",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/29",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/30",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/6/31",
+      "duration_ps": "1472000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1535000",
+      "minimum_ps": "1440000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/0",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1249000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/1",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/2",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/3",
+      "duration_ps": "1249000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/4",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/5",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/6",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/7",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1249000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/8",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/9",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1312000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/10",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/11",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/12",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1248000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/13",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/14",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/15",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1248000",
+      "minimum_ps": "1247000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/16",
+      "duration_ps": "1248000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/17",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1408000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/18",
+      "duration_ps": "1312000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/19",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/20",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/21",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/22",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1344000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/23",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1376000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/24",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/25",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/26",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1249000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/27",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1408000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/28",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/29",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1280000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/30",
+      "duration_ps": "1280000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1280000",
+      "minimum_ps": "1248000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/30/19/7/7/31",
+      "duration_ps": "1472000",
+      "gpu_path_sha256": "83d4dc2368f89f07ed544b4192d2338b64e458f04c4512dfca70c0c383726046",
+      "maximum_ps": "1473000",
+      "minimum_ps": "1440000",
+      "path": "vllm.olmoe_w2_f16_rowblock_serial.v1"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/merge",
+      "duration_ps": "3840000",
+      "gpu_path_sha256": "03fce0a7c6379d3670a24eb16fcbf2f35e4f141b88ebc609f8c64eba2f76ef2b",
+      "maximum_ps": "4000000",
+      "minimum_ps": "3808000",
+      "path": "vllm.worker.merge"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/suffix_model",
+      "duration_ps": "8076137000",
+      "gpu_path_sha256": "bfe5d536b0e7974ecdf3945bf199287250ec59956b6ea16988197676dfb55d8b",
+      "maximum_ps": "8088340000",
+      "minimum_ps": "8067424000",
+      "path": "vllm.worker.suffix_model"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/sampling",
+      "duration_ps": "20256000",
+      "gpu_path_sha256": "3f1bf4b4ba1241dcdf3308a1f3d394efe4aa6ea5e38a24c9251b488c060fb6bb",
+      "maximum_ps": "20416000",
+      "minimum_ps": "20096000",
+      "path": "vllm.worker.sampling"
+    },
+    {
+      "activity_present": true,
+      "boundary": "1/tail",
+      "duration_ps": "2753000",
+      "gpu_path_sha256": "d0209e700172fbee649540e3eab3d0cafa0b0629a4f60963f72f4e0a9a98fa3e",
+      "maximum_ps": "2753000",
+      "minimum_ps": "2752000",
+      "path": "vllm.worker.tail"
+    },
+    {
+      "activity_present": true,
+      "boundary": "2/prefix",
+      "duration_ps": "265758000",
+      "gpu_path_sha256": "461adce29e5cdb21bf2c61442cf53a4d1de112c5627cddab4f71e32d2e985601",
+      "maximum_ps": "266623000",
+      "minimum_ps": "265411000",
+      "path": "vllm.worker.prefix"
+    },
+    {
+      "activity_present": true,
+      "boundary": "2/merge",
+      "duration_ps": "3776000",
+      "gpu_path_sha256": "03fce0a7c6379d3670a24eb16fcbf2f35e4f141b88ebc609f8c64eba2f76ef2b",
+      "maximum_ps": "3808000",
+      "minimum_ps": "3712000",
+      "path": "vllm.worker.merge"
+    },
+    {
+      "activity_present": true,
+      "boundary": "2/suffix_model",
+      "duration_ps": "3871988000",
+      "gpu_path_sha256": "1d902a82129d15f769090264ab4923e62b34277fcea7f090fc47fb93e95f815b",
+      "maximum_ps": "3872747000",
+      "minimum_ps": "3869905000",
+      "path": "vllm.worker.suffix_model"
+    },
+    {
+      "activity_present": true,
+      "boundary": "2/sampling",
+      "duration_ps": "20256000",
+      "gpu_path_sha256": "3f1bf4b4ba1241dcdf3308a1f3d394efe4aa6ea5e38a24c9251b488c060fb6bb",
+      "maximum_ps": "20288000",
+      "minimum_ps": "19873000",
+      "path": "vllm.worker.sampling"
+    },
+    {
+      "activity_present": true,
+      "boundary": "2/tail",
+      "duration_ps": "2496000",
+      "gpu_path_sha256": "d0209e700172fbee649540e3eab3d0cafa0b0629a4f60963f72f4e0a9a98fa3e",
+      "maximum_ps": "2496000",
+      "minimum_ps": "2463000",
+      "path": "vllm.worker.tail"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "execution_baseline": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "final_candidate": "f2c1f65f9e948367265acce374634318918f1577",
+  "unchanged_git_objects": {
+    "src/adapters/vllm/worker.py": "d575849a4a4754df0599a4ee2b82cfcdc354145d",
+    "src/adapters/torch": "f4c587a36e8601d00f329518c9b44ddeeae49d68",
+    "third_party/hbf-eventlab": "1cb23c0fa02e34e87d5bd2595dfcd15367fc7712",
+    "src/core/target_clock.cpp": "42534dd5f71a893479c109adfac540fe2e0cc326"
+  },
+  "rows": [
+    {
+      "component": "Stock OLMoE route selection",
+      "disposition": "REUSED_EVIDENCE",
+      "run": "ali-stock-002",
+      "source_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+      "evidence": {
+        "run": "ali-stock-002",
+        "path": "data/resolved-case.json",
+        "sha256": "52df781db4fecf4f84a5b27ca5717488d57eb0dc99490b82d0dc103bda1186b4",
+        "bytes": 4464
+      },
+      "basis": "Stock ran on the same L20. Adapter, partition, model, arithmetic and stock computation are unchanged across the selected-pages fix. The new native reference independently confirmed routes, tensors and tokens."
+    },
+    {
+      "component": "Native partitioned reference and compute profile",
+      "disposition": "RERUN",
+      "runs": [
+        "ali-native-002",
+        "ali-calibration-002",
+        "ali-proof-002",
+        "ali-ready-002"
+      ],
+      "basis": "A changed bridge identity requires newly bound calibration, native proof and plan."
+    },
+    {
+      "component": "Legacy embedding PTX and shared bridge",
+      "disposition": "RERUN",
+      "evidence": {
+        "run": "ali-legacy-001",
+        "path": "data/fixture/fixture-verdict.json",
+        "sha256": "4201a25172364a86d612c497bb3dc1bc8ff0c5222d467055e6c995267c653d1f",
+        "bytes": 2847
+      }
+    },
+    {
+      "component": "Original TinyLlama worker",
+      "disposition": "REUSED_EVIDENCE",
+      "source_report": "../../platform-vllm-001/base-sm89-002.json",
+      "basis": "Original worker and embedding consumer remain the original model path. Old GPU record rerun through current public Host replay. Shared bridge exercised by fresh Linux embedding GPU fixture.",
+      "source_receipt": {
+        "path": "/data/GPU_RA-local-data/historical-replay/runs/platform-vllm-001/base-sm89-002/data/request-0/trace/footer.json",
+        "sha256": "f972c2698c6a140d8384763ff2020334a6b868959e2be597aa703c880a3c1427",
+        "bytes": "3581"
+      },
+      "current_cpu_run": "ali-cpu-001",
+      "historical_source_commit": "05629f8957a7901deb8c15937365fa8a203bdec8"
+    },
+    {
+      "component": "Legacy padded OLMoE trace records",
+      "disposition": "RERUN",
+      "run": "ali-compat-001",
+      "source_runs": [
+        "ali-base-001",
+        "ali-hold-001"
+      ],
+      "basis": "Preserves original replay layout and original failed science verdict."
+    },
+    {
+      "component": "PyTorch F1 B8",
+      "disposition": "REUSED_EVIDENCE",
+      "basis": "PyTorch adapter and public helper path unchanged. The CPU check resolves the original receipt.",
+      "historical": {
+        "path": "/data/GPU_RA-local-data/historical-replay/runs/platform-vllm-001/legacy-sm89-002/data/f1/result.json",
+        "sha256": "84e52767838d41ee0f3171a70d23645ee090ecf691f151bffb554d913f71cb3f",
+        "bytes": "4453"
+      },
+      "current_cpu_run": "ali-cpu-001"
+    },
+    {
+      "component": "EventLab backend geometry and budget",
+      "disposition": "REUSED_EVIDENCE",
+      "source": {
+        "trace_header": {
+          "path": "/data/GPU_RA-local-data/runs/platform-vllm-001/base-sm89-002/data/request-0/trace/header.json",
+          "sha256": "6948409dc31a3d85cf004160a34acc31a49caa1e4bdecf3c55916af5cb163ca8",
+          "bytes": "608683"
+        },
+        "media": {
+          "blocks_per_bank": "262144",
+          "max_events": "2000000000",
+          "pages_per_block": "4"
+        },
+        "subtree": "1cb23c0fa02e34e87d5bd2595dfcd15367fc7712"
+      },
+      "basis": "Backend and original geometry retained. New selected-pages layout has a labelled ABI/header; original receipts keep their source identity."
+    }
+  ],
+  "not_run": [
+    "Windows OLMoE",
+    "a new TinyLlama full request",
+    "a new PyTorch F1 GPU run",
+    "graph or concurrent target time"
+  ]
+}

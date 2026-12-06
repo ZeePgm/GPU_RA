@@ -1,0 +1,102 @@
+{
+  "framework": "vLLM",
+  "model": "allenai/OLMoE-1B-7B-0924",
+  "generation": 1,
+  "range": {
+    "schema": "storage_subrange_v1",
+    "root_key": "model.layers.0.mlp.experts.w2_weight",
+    "root_storage_id": "ab6711f80c2de04aa33670d5b1e640d46879a0f9497ac9ec304f881b352340dd",
+    "root_valid_bytes": "268435456",
+    "root_logical_base": "0",
+    "root_byte_offset": "125829120",
+    "expert": "30",
+    "range_bytes": "16384",
+    "generation": "1",
+    "content_sha256": "239d8f33492d7f57fa3938abe066dd68f0ff7506b48adbdeacdb722ff689e211"
+  },
+  "w2_root_shape": [
+    64,
+    2048,
+    1024
+  ],
+  "owned_rows": [
+    0,
+    7
+  ],
+  "input_width": 1024,
+  "partition": {
+    "body": "All experts, rows 8 through 2047",
+    "head": "Rows 0 through 7, blocks for expert 30 masked to -1",
+    "selected": "Only real top-8 hits for expert 30, packed output row q=token*8+slot",
+    "merge": "Native moe_sum, top-8 ATen reduction, after selected fill-back"
+  },
+  "phases": [
+    {
+      "phase": "prefill",
+      "q": [
+        159
+      ],
+      "consumer": "1/expert/30/w2",
+      "scientific_disposition": "COVERED",
+      "formal": {
+        "cold_parents": "4",
+        "compute_ps": "9030486000",
+        "elapsed_ps": "9031354888",
+        "epoch": "1",
+        "exposed_media_wait_ps": "868888",
+        "ready_reuses": "252",
+        "source_loads": "8192",
+        "tiles": "256",
+        "selected_tile_compute_ps": 328426000,
+        "selected_target_ps": 329294888
+      }
+    },
+    {
+      "phase": "decode",
+      "q": [],
+      "consumer": null,
+      "scientific_disposition": "NO_CONSUMPTION",
+      "formal": {
+        "cold_parents": "0",
+        "compute_ps": "4164274000",
+        "elapsed_ps": "4164274000",
+        "epoch": "2",
+        "exposed_media_wait_ps": "0",
+        "ready_reuses": "0",
+        "source_loads": "0",
+        "tiles": "0",
+        "selected_tile_compute_ps": 0,
+        "selected_target_ps": 0
+      }
+    }
+  ],
+  "device_trigger_and_completion": "one cold parent per first page for each active epoch",
+  "inspected_domain": "registered worker, selected CUDA consumer, named native Triton body/head, tensor-dispatched alias accesses for the frozen model/configuration",
+  "outside_domain": "custom extensions issuing unregistered arbitrary raw-pointer loads; other expert ranges and scheduling profiles",
+  "proof_evidence": [
+    {
+      "run": "ali-proof-002",
+      "path": "data/native-exclusion-proof.json",
+      "sha256": "c34ccd3a482b084ae5b0bc55212846d534bfc1e8a640db252e8961620e23ef77",
+      "bytes": 17782
+    },
+    {
+      "run": "ali-native-002",
+      "path": "data/request-0/witness.json",
+      "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02",
+      "bytes": 19124
+    },
+    {
+      "run": "ali-base-002",
+      "path": "data/worker-0.json",
+      "sha256": "18da32dc41f3ed238a6eb5154723eb2048ab77bd80aaff79a98b17ef09c39f77",
+      "bytes": 9283
+    },
+    {
+      "run": "ali-short-003",
+      "path": "data/fixture-verdict.json",
+      "sha256": "4b07f0c0c2c31cedb1e41ddf9aa7138063e6b575c10faad8ab66574eb854e232",
+      "bytes": 3539
+    }
+  ]
+}

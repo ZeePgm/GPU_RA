@@ -1,0 +1,102 @@
+[
+  {
+    "epoch": "1",
+    "same_inputs": true,
+    "stock_token": 187,
+    "native_token": 187,
+    "tensors": {
+      "selected": {
+        "bitwise_equal": true,
+        "stock": "86e61643a265a7ae936c40a8f9c00c8582c0a347af3e4e01d022390f72550eec",
+        "native": "86e61643a265a7ae936c40a8f9c00c8582c0a347af3e4e01d022390f72550eec",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      },
+      "moe_sum": {
+        "bitwise_equal": true,
+        "stock": "9d422cc66e290ef9f7c99c2c0f5b34c35fd2b1ea5a97935072ef77420826adfc",
+        "native": "9d422cc66e290ef9f7c99c2c0f5b34c35fd2b1ea5a97935072ef77420826adfc",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      },
+      "routes": {
+        "bitwise_equal": true,
+        "stock": "d9d234ac805ef25ec524f6c56f24116652b8c4179a4652a7644552a5870661f9",
+        "native": "d9d234ac805ef25ec524f6c56f24116652b8c4179a4652a7644552a5870661f9",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      },
+      "coefficients": {
+        "bitwise_equal": true,
+        "stock": "ce4b78a81813d13f33f68d263bf29f3d2ced4971450fa5111b6042f53cac9e10",
+        "native": "ce4b78a81813d13f33f68d263bf29f3d2ced4971450fa5111b6042f53cac9e10",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      },
+      "logits": {
+        "bitwise_equal": true,
+        "stock": "29e3ae9c8de13ded890dfaa88008cbfaa0ae32b58acb349d29495ccfc16cb0a4",
+        "native": "29e3ae9c8de13ded890dfaa88008cbfaa0ae32b58acb349d29495ccfc16cb0a4",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      },
+      "kv": {
+        "bitwise_equal": true,
+        "stock": "e70d8be22f333eee0502691fdd0045c40b426a062457dc1ae00b4fe9f3725017",
+        "native": "e70d8be22f333eee0502691fdd0045c40b426a062457dc1ae00b4fe9f3725017",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      }
+    }
+  },
+  {
+    "epoch": "2",
+    "same_inputs": true,
+    "stock_token": 187,
+    "native_token": 187,
+    "tensors": {
+      "selected": {
+        "bitwise_equal": true,
+        "stock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      },
+      "moe_sum": {
+        "bitwise_equal": true,
+        "stock": "d223af4adf1dd4975824aefd07f4bc4ddccd815c0de8ef233a3f40aa5a921795",
+        "native": "d223af4adf1dd4975824aefd07f4bc4ddccd815c0de8ef233a3f40aa5a921795",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      },
+      "routes": {
+        "bitwise_equal": true,
+        "stock": "dd7ed46eb7125b894c4b5b1b6c721d5ebf8838a696dd4bb83b42b3feb6cedea5",
+        "native": "dd7ed46eb7125b894c4b5b1b6c721d5ebf8838a696dd4bb83b42b3feb6cedea5",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      },
+      "coefficients": {
+        "bitwise_equal": true,
+        "stock": "92ec2da8438e0905c6f53e2325c4d87d64a1b87846b3e20ec955b85c3fb3f341",
+        "native": "92ec2da8438e0905c6f53e2325c4d87d64a1b87846b3e20ec955b85c3fb3f341",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      },
+      "logits": {
+        "bitwise_equal": true,
+        "stock": "b5eef10fb405d5f6cffcb9a15d6e60966a2e274c8c6798c20dd6b3ea5544bcc8",
+        "native": "b5eef10fb405d5f6cffcb9a15d6e60966a2e274c8c6798c20dd6b3ea5544bcc8",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      },
+      "kv": {
+        "bitwise_equal": true,
+        "stock": "124f1e9ff44b027bcba9815e8abdcb89f258041318e568a9c389b9559ab376e0",
+        "native": "124f1e9ff44b027bcba9815e8abdcb89f258041318e568a9c389b9559ab376e0",
+        "differing_elements": 0,
+        "max_absolute": 0.0
+      }
+    }
+  }
+]

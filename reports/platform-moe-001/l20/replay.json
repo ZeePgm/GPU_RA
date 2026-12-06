@@ -1,0 +1,151 @@
+{
+  "run": "ali-replay-001",
+  "public": {
+    "positive": {
+      "base": {
+        "hashes": {
+          "event_count": "1570",
+          "semantic_completion_hash": "12c828d98c964f1e04adb3748666bec363d8de3fee7caeaf75b63afc22a6c4ce",
+          "semantic_request_hash": "3cff2e907422bf7d4918b8195e0451656d344efdc0c6227d3fa880a1834b72da",
+          "target_semantic_hash": "4dc5498b61cc0096f19f2bd1f77f3518b12855d2f55dcaf328e123264c526243",
+          "tile_dependency_hash": "38b11da85eba00ffa41ba8c955c63f5667a173887ac242f4f91ea6a0ed679792"
+        },
+        "replay_complete": true,
+        "status": "passed",
+        "target": {
+          "compute_ps": "13194760000",
+          "elapsed_ps": "13195628888",
+          "end_ps": "13199973692",
+          "exposed_media_wait_ps": "868888",
+          "parent_reads_completed": "4",
+          "pending": "0",
+          "ready_reuses": "252"
+        },
+        "target_gpu_media_time_ps": "13195628888",
+        "target_valid": true,
+        "terminal_tick_ps": "13199973692"
+      },
+      "hold": {
+        "hashes": {
+          "event_count": "1570",
+          "semantic_completion_hash": "12c828d98c964f1e04adb3748666bec363d8de3fee7caeaf75b63afc22a6c4ce",
+          "semantic_request_hash": "3cff2e907422bf7d4918b8195e0451656d344efdc0c6227d3fa880a1834b72da",
+          "target_semantic_hash": "4dc5498b61cc0096f19f2bd1f77f3518b12855d2f55dcaf328e123264c526243",
+          "tile_dependency_hash": "38b11da85eba00ffa41ba8c955c63f5667a173887ac242f4f91ea6a0ed679792"
+        },
+        "replay_complete": true,
+        "status": "passed",
+        "target": {
+          "compute_ps": "13194760000",
+          "elapsed_ps": "13195628888",
+          "end_ps": "13199973692",
+          "exposed_media_wait_ps": "868888",
+          "parent_reads_completed": "4",
+          "pending": "0",
+          "ready_reuses": "252"
+        },
+        "target_gpu_media_time_ps": "13195628888",
+        "target_valid": true,
+        "terminal_tick_ps": "13199973692"
+      }
+    },
+    "negative": {
+      "artifact": {
+        "error_category": "ARTIFACT_MISMATCH",
+        "error_code": "TRACE_ARTIFACT_MISMATCH",
+        "exit_code": "5",
+        "replay_complete": false,
+        "status": "failed",
+        "target_gpu_media_time_ps": null,
+        "target_valid": false
+      },
+      "semantic": {
+        "error_category": "RUNTIME_CONTRACT_FAILURE",
+        "error_code": "MISSING_COMPLETION",
+        "exit_code": "6",
+        "replay_complete": false,
+        "status": "failed",
+        "target_gpu_media_time_ps": null,
+        "target_valid": false
+      }
+    },
+    "removed_parent": "1",
+    "public_entry": "/data/GPU_RA-platform/experiments/platform-moe-001/scripts/gpu-ra.ps1",
+    "host_cli": {
+      "path": "/data/GPU_RA-local-data/builds/olmoe-v1/bridge-ali-004/bin/gpu-ra-host-cli",
+      "sha256": "85a8cceb022ef3b94481f1853271cdc3bc7f28323a8e831a13a527d2035ac442",
+      "bytes": "1923024"
+    }
+  },
+  "range_and_profile": {
+    "status": "passed",
+    "range_negative": {
+      "error_category": "ARTIFACT_MISMATCH",
+      "error_code": "SUBRANGE_IDENTITY_MISMATCH",
+      "exit_code": "5",
+      "replay_complete": false,
+      "status": "failed",
+      "target_gpu_media_time_ps": null,
+      "target_valid": false
+    },
+    "profile_negative": "PROFILE_IDENTITY_MISMATCH",
+    "original_header": "2fe51296ecf4735aa425862fd022324366d348371b9823d65355d1d9c7d766d5",
+    "derived_header": "679d224eaa02bcfaae337e3ec4e81da8539fae30c365b7b157200ed43c6e634b"
+  },
+  "original_headers_and_footers": {
+    "base": [
+      {
+        "run": "ali-base-002",
+        "path": "data/request-0/trace/header.json",
+        "sha256": "f419b8214942b23298f0327ac16b5b8e90f6b1fa4225c50f40ada5e9db591b2b",
+        "bytes": 84121
+      },
+      {
+        "run": "ali-base-002",
+        "path": "data/request-0/trace/footer.json",
+        "sha256": "3541baf9dacdcf590f2da618db47387c9f5de6eb03d22819b4029ab573edfb44",
+        "bytes": 1324
+      }
+    ],
+    "hold": [
+      {
+        "run": "ali-hold-002",
+        "path": "data/request-0/trace/header.json",
+        "sha256": "f419b8214942b23298f0327ac16b5b8e90f6b1fa4225c50f40ada5e9db591b2b",
+        "bytes": 84121
+      },
+      {
+        "run": "ali-hold-002",
+        "path": "data/request-0/trace/footer.json",
+        "sha256": "ae7cb792d3b9cd40db02ee227c410a6b5f459d7ffc9d3f278c654e5ee11a9242",
+        "bytes": 1324
+      }
+    ]
+  },
+  "profile_identity_negative_entry": "bridge.offline(check_profile)",
+  "public_cost_negative": {
+    "run": "ali-cost-replay-002",
+    "source": "data/cost-replay.json",
+    "sha256": "130b63ac80a1a8d5b926404aa63b87afd083d2e7c91dfd25eb08ea18bfe59601",
+    "status": "passed",
+    "original": {
+      "header": "f419b8214942b23298f0327ac16b5b8e90f6b1fa4225c50f40ada5e9db591b2b",
+      "footer": "3541baf9dacdcf590f2da618db47387c9f5de6eb03d22819b4029ab573edfb44"
+    },
+    "boundary": "1/prefix",
+    "old_cost_ps": "599074000",
+    "derived_cost_ps": "599074001",
+    "derived_header_digest": "9165ca5005b1be3a83b918875af9a500ef247b951f7bd175cf9e3760a2c34765",
+    "valid_envelope": true,
+    "public_replay": {
+      "error_category": "CLOCK_CONTRACT_FAILURE",
+      "error_code": "PROFILE_BOUNDARY_MISMATCH",
+      "exit_code": "8",
+      "replay_complete": false,
+      "status": "failed",
+      "target_gpu_media_time_ps": null,
+      "target_valid": false
+    }
+  },
+  "clarification": "ali-replay-001 首份摘要对成本负例的位置表述过宽。原回执中身份错配在成本表登记接口验证。ali-cost-replay-002 在有效容器中通过公共 Host 回放独立验证冻结成本不符。"
+}

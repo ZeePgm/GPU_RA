@@ -1,0 +1,617 @@
+{
+  "status": "passed",
+  "phases": [
+    {
+      "epoch": "1",
+      "expert": 30,
+      "q": [
+        159
+      ],
+      "modules": {
+        "body": {
+          "ptx_sha256": "15ce1e8f0d4a1724db5c97c72e0bf53b606f0310766598b62afabfc3fc1ffd26",
+          "source_sha256": "fc914838b21bee49cb91322840aeeabc5334975f7d2d3aadc7c92f133193b829",
+          "classified_global_reads": [
+            {
+              "ptx_line": 91,
+              "instruction": 24,
+              "source_line": 414,
+              "parameter": 6,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 118,
+              "instruction": 42,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 122,
+              "instruction": 44,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 126,
+              "instruction": 46,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 130,
+              "instruction": 48,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 137,
+              "instruction": 51,
+              "source_line": 421,
+              "parameter": 5,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 298,
+              "instruction": 156,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 305,
+              "instruction": 160,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 309,
+              "instruction": 162,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 329,
+              "instruction": 174,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 337,
+              "instruction": 179,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 341,
+              "instruction": 181,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 458,
+              "instruction": 265,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 467,
+              "instruction": 271,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 471,
+              "instruction": 273,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 506,
+              "instruction": 298,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 510,
+              "instruction": 300,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            }
+          ],
+          "masked_branch_ptx_line": 141,
+          "masked_expert_b_loads": 0,
+          "B_vector_bytes": [
+            16
+          ],
+          "loaded_function": "1053077232",
+          "cubin": "3a65e2852fcc060c7aa7ba75c742d15077365ee6525a5f9954b1abc1a1f4c172"
+        },
+        "head": {
+          "ptx_sha256": "15ce1e8f0d4a1724db5c97c72e0bf53b606f0310766598b62afabfc3fc1ffd26",
+          "source_sha256": "fc914838b21bee49cb91322840aeeabc5334975f7d2d3aadc7c92f133193b829",
+          "classified_global_reads": [
+            {
+              "ptx_line": 91,
+              "instruction": 24,
+              "source_line": 414,
+              "parameter": 6,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 118,
+              "instruction": 42,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 122,
+              "instruction": 44,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 126,
+              "instruction": 46,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 130,
+              "instruction": 48,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 137,
+              "instruction": 51,
+              "source_line": 421,
+              "parameter": 5,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 298,
+              "instruction": 156,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 305,
+              "instruction": 160,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 309,
+              "instruction": 162,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 329,
+              "instruction": 174,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 337,
+              "instruction": 179,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 341,
+              "instruction": 181,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 458,
+              "instruction": 265,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 467,
+              "instruction": 271,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 471,
+              "instruction": 273,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 506,
+              "instruction": 298,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 510,
+              "instruction": 300,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            }
+          ],
+          "masked_branch_ptx_line": 141,
+          "masked_expert_b_loads": 0,
+          "B_vector_bytes": [
+            16
+          ],
+          "loaded_function": "1053077232",
+          "cubin": "3a65e2852fcc060c7aa7ba75c742d15077365ee6525a5f9954b1abc1a1f4c172"
+        }
+      }
+    },
+    {
+      "epoch": "2",
+      "expert": 30,
+      "q": [],
+      "modules": {
+        "body": {
+          "ptx_sha256": "15ce1e8f0d4a1724db5c97c72e0bf53b606f0310766598b62afabfc3fc1ffd26",
+          "source_sha256": "fc914838b21bee49cb91322840aeeabc5334975f7d2d3aadc7c92f133193b829",
+          "classified_global_reads": [
+            {
+              "ptx_line": 91,
+              "instruction": 24,
+              "source_line": 414,
+              "parameter": 6,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 118,
+              "instruction": 42,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 122,
+              "instruction": 44,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 126,
+              "instruction": 46,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 130,
+              "instruction": 48,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 137,
+              "instruction": 51,
+              "source_line": 421,
+              "parameter": 5,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 298,
+              "instruction": 156,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 305,
+              "instruction": 160,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 309,
+              "instruction": 162,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 329,
+              "instruction": 174,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 337,
+              "instruction": 179,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 341,
+              "instruction": 181,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 458,
+              "instruction": 265,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 467,
+              "instruction": 271,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 471,
+              "instruction": 273,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 506,
+              "instruction": 298,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 510,
+              "instruction": 300,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            }
+          ],
+          "masked_branch_ptx_line": 141,
+          "masked_expert_b_loads": 0,
+          "B_vector_bytes": [
+            16
+          ],
+          "loaded_function": "1108161600",
+          "cubin": "3a65e2852fcc060c7aa7ba75c742d15077365ee6525a5f9954b1abc1a1f4c172"
+        },
+        "head": {
+          "ptx_sha256": "15ce1e8f0d4a1724db5c97c72e0bf53b606f0310766598b62afabfc3fc1ffd26",
+          "source_sha256": "fc914838b21bee49cb91322840aeeabc5334975f7d2d3aadc7c92f133193b829",
+          "classified_global_reads": [
+            {
+              "ptx_line": 91,
+              "instruction": 24,
+              "source_line": 414,
+              "parameter": 6,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 118,
+              "instruction": 42,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 122,
+              "instruction": 44,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 126,
+              "instruction": 46,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 130,
+              "instruction": 48,
+              "source_line": 418,
+              "parameter": 4,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 137,
+              "instruction": 51,
+              "source_line": 421,
+              "parameter": 5,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 298,
+              "instruction": 156,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 305,
+              "instruction": 160,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 309,
+              "instruction": 162,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 329,
+              "instruction": 174,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 337,
+              "instruction": 179,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 341,
+              "instruction": 181,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 458,
+              "instruction": 265,
+              "source_line": 492,
+              "parameter": 0,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 467,
+              "instruction": 271,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 471,
+              "instruction": 273,
+              "source_line": 496,
+              "parameter": 1,
+              "width": 16,
+              "op": "cp.async.cg.shared.global"
+            },
+            {
+              "ptx_line": 506,
+              "instruction": 298,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            },
+            {
+              "ptx_line": 510,
+              "instruction": 300,
+              "source_line": 524,
+              "parameter": 3,
+              "width": 4,
+              "op": "ld.global.b32"
+            }
+          ],
+          "masked_branch_ptx_line": 141,
+          "masked_expert_b_loads": 0,
+          "B_vector_bytes": [
+            16
+          ],
+          "loaded_function": "1108161600",
+          "cubin": "3a65e2852fcc060c7aa7ba75c742d15077365ee6525a5f9954b1abc1a1f4c172"
+        }
+      }
+    }
+  ]
+}
