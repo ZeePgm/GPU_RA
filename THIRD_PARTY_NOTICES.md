@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | llama.cpp and ggml | [ggml-org/llama.cpp, b3fa699](https://github.com/ggml-org/llama.cpp/tree/b3fa69955ea81c3b60e77e3c1e2224c4a826ffb9) | [MIT](licenses/llama.cpp.txt). Additional notices accompany the fetched upstream tree. |
 | HBF-EventLab | [sjtu-epcc/HBF-EventLab, 8ccb1f3](https://github.com/sjtu-epcc/HBF-EventLab/tree/8ccb1f353630f893f761b017d621812b7b9d5bf2) | [Apache License 2.0](third_party/hbf-eventlab/LICENSE) |
-| vLLM, installed separately | [Linux v0.11.2](https://github.com/vllm-project/vllm/tree/275de34170654274616082721348b7edd9741d32) · [Windows build v0.21.0](https://github.com/SystemPanic/vllm-windows/releases/tag/v0.21.0) | [Upstream Apache License 2.0](https://github.com/vllm-project/vllm/blob/v0.11.2/LICENSE). The Windows distribution carries its own bundled dependency notices. |
+| vLLM, installed separately | [Linux v0.11.2](https://github.com/vllm-project/vllm/tree/275de34170654274616082721348b7edd9741d32) · [Windows build v0.21.0](https://github.com/SystemPanic/vllm-windows/releases/tag/v0.21.0) | [Upstream Apache License 2.0](https://github.com/vllm-project/vllm/blob/v0.11.2/LICENSE). The measured Windows wheel includes the Apache 2.0 text in `vllm-0.21.0+cu132.dist-info/licenses/LICENSE`. |
 
 GPU_RA fetches llama.cpp at the commit above. Its patch exposes read-only lookup of loaded tensors, selects a token-only input graph, and tiles conversion and matrix-vector launches on the PTX path. The patch is included for inspection. [llama.cpp changes](patches/llama-cuda.patch)
 
