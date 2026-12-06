@@ -2658,6 +2658,25 @@
         "relative_to": "data_root.parent",
         "path": "runs/platform-moe-001/ali-cost-replay-001"
       }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-cost-replay-002",
+      "code_commit": "e5adbf9c2ee3ee50fb9ba4f3299094443493449b",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-cost-replay-002/manifest.json",
+        "bytes": 4092,
+        "sha256": "a4d826d7142aa9c4c5fc89221e89886e971c1a28b5181217ca0391b9cd72d8a4"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-cost-replay-002.json",
+        "bytes": 913,
+        "sha256": "2899a9ab5e7178700b4c8f456d5a760cdc7b3fde7503cb943cf2b5d8f8d6c4d1"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-cost-replay-002"
+      }
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-cost-replay-002",
+  "version": "platform",
+  "code_commit": "e5adbf9c2ee3ee50fb9ba4f3299094443493449b",
+  "code_tree": "092d9d327d2f3d1b2c62507ac5b16eecbfe028f3",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "在有效派生容器中将首个冻结计算窗口增加 1 ps，完整事件分块不变。公共 Host 回放明确拒绝 PROFILE_BOUNDARY_MISMATCH；原始 header、footer 未改变。",
+  "manifest": "evidence/platform-moe-001/ali-cost-replay-002/manifest.json",
+  "manifest_sha256": "a4d826d7142aa9c4c5fc89221e89886e971c1a28b5181217ca0391b9cd72d8a4",
+  "created_utc": "2026-12-06T06:55:03.583334+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
