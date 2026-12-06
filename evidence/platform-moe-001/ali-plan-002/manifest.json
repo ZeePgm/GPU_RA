@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-plan-002",
+  "version": "platform",
+  "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+  "code_tree": "d3260e64ddc6de9caca241d0910f4331a3c9fb59",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-moe-001/ali-plan-002"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 4456,
+      "sha256": "91c7afe638aa497227ddda91eebf42fb132ef32a92341363a62ba87484bcd501"
+    },
+    {
+      "path": "data/plan.json",
+      "bytes": 70964,
+      "sha256": "e48e758e885a3bfefcda41a30c5e209d1d0e0a8297b5ba16e6edb860095d611c"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 452,
+      "sha256": "d1da31f4390be3ffa93f282fd626b58c4a5538320f4dadbf2af98d8f0f1f495c"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 835,
+      "sha256": "c11ade0f619f73d9b99baf1f55f553636c4434c8f33e8f90520ad3bcb31a3c76"
+    },
+    {
+      "path": "job.json",
+      "bytes": 141,
+      "sha256": "7e6b496a7a96ce0083b715cdf06edf9bf220e8a9394d9716a2f1623c15762071"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "afad6c925207baa3d323edc04ef831c4733d81253f97c56ccf19c07c97bbb333"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 4395,
+      "sha256": "c9d8a2f35e531bbfcafa5e1e50e4886107c231e8a0bf44157510087680ece142"
+    },
+    {
+      "path": "run-job-linux",
+      "bytes": 16984,
+      "sha256": "34d8c4fc20f19b53c57fea21e9958efe1c7cfe4cfff910f0f3ab79009ab9ddff"
+    },
+    {
+      "path": "run.json",
+      "bytes": 5178,
+      "sha256": "99e1ff13211811dba6d2d2a41d1386c4e61706114311c14d6acb317556b85b65"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 163,
+      "sha256": "dbaead4da53a2a635a34a1a2789d7e0e45338766ec963fb56e110f9474af0218"
+    }
+  ],
+  "file_count": 11,
+  "total_bytes": 103671,
+  "input_objects": [
+    {
+      "storage_path": "inputs/ada1fc44ed7685262df4c78df032bb6a021af195ad5a8612b7da1b553bb76a64",
+      "bytes": 23211,
+      "sha256": "ada1fc44ed7685262df4c78df032bb6a021af195ad5a8612b7da1b553bb76a64"
+    },
+    {
+      "storage_path": "inputs/65349c301a6c96399e288be50d53a8349d926c09fc148ae943ee7a2ac7b30e30",
+      "bytes": 4227,
+      "sha256": "65349c301a6c96399e288be50d53a8349d926c09fc148ae943ee7a2ac7b30e30"
+    },
+    {
+      "storage_path": "inputs/52df781db4fecf4f84a5b27ca5717488d57eb0dc99490b82d0dc103bda1186b4",
+      "bytes": 4464,
+      "sha256": "52df781db4fecf4f84a5b27ca5717488d57eb0dc99490b82d0dc103bda1186b4"
+    },
+    {
+      "storage_path": "inputs/57602c33e0050204a743ad8da1ebe8ae15b2c48c734edba3e59ed794a9bf2e13",
+      "bytes": 49332,
+      "sha256": "57602c33e0050204a743ad8da1ebe8ae15b2c48c734edba3e59ed794a9bf2e13"
+    },
+    {
+      "storage_path": "inputs/86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02",
+      "bytes": 19124,
+      "sha256": "86acec6c42cae24373cebdba5f8aee3792f063d334e5b08903f13529202f5e02"
+    }
+  ]
+}

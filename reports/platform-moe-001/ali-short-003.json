@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-short-003",
+  "version": "platform",
+  "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+  "code_tree": "d3260e64ddc6de9caca241d0910f4331a3c9fb59",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "修正后的短 fixture 通过四页初始化、连续观测、512 tiles、数学界、首 tile 拒绝与 READY 检查。",
+  "manifest": "evidence/platform-moe-001/ali-short-003/manifest.json",
+  "manifest_sha256": "145040c9675ad5b72c76b2125094bbc9470cb23a4a2360bba9d48bf1fd4ce71a",
+  "created_utc": "2026-12-06T06:37:52.089096+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

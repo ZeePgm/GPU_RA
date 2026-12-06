@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-short-001",
+  "version": "platform",
+  "code_commit": "445b46b636f4341cf3593462971d5bcdcb3e063f",
+  "code_tree": "e06116f1b4358216ec92d272627fc0e842677f07",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "短 fixture 中第四个合法初始化写完成推迟至下次观测，当前观测区间只记录三次；严格检查拒绝。",
+  "manifest": "evidence/platform-moe-001/ali-short-001/manifest.json",
+  "manifest_sha256": "8d1fe779a40e93cd277ff231331b27e25fec0855486c45224d1a5cbdae4ed82e",
+  "created_utc": "2026-12-06T06:37:51.947382+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

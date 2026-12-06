@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-calibration-001",
+  "version": "platform",
+  "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+  "code_tree": "a3cbc3f982cf49a4a3bb0808f8d475aa3256aba2",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "同配置 1 次关闭采集和 3 次采集的原生结果一致，取得本轮计算窗口成本表。",
+  "manifest": "evidence/platform-moe-001/ali-calibration-001/manifest.json",
+  "manifest_sha256": "4320a76375914184a661d0fefb6c206105ed880eaa1fb4d4fa39fd7e9db36e7c",
+  "created_utc": "2026-12-06T06:37:50.788911+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

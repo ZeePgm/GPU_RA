@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-replay-001",
+  "version": "platform",
+  "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+  "code_tree": "d3260e64ddc6de9caca241d0910f4331a3c9fb59",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "公共回放复原两份正式记录，合法容器内的范围、完成和成本错误及容器破损均按预期拒绝。",
+  "manifest": "evidence/platform-moe-001/ali-replay-001/manifest.json",
+  "manifest_sha256": "60f28616657596ebbdd88dfc2caec03e33f817a83ef2df73677a23186eb6b1fd",
+  "created_utc": "2026-12-06T06:37:51.886097+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

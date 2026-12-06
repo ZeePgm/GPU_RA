@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-plan-001",
+  "version": "platform",
+  "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+  "code_tree": "a3cbc3f982cf49a4a3bb0808f8d475aa3256aba2",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "由本轮原生路由冻结专家、q 与 tile 计划，并绑定原生参考和成本身份。",
+  "manifest": "evidence/platform-moe-001/ali-plan-001/manifest.json",
+  "manifest_sha256": "8bc14465f2851216b1912ee513ba50de8efd5d063968560d82e964cf8a27afbf",
+  "created_utc": "2026-12-06T06:37:51.564283+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

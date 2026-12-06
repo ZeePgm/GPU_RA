@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-cpu-001",
+  "version": "platform",
+  "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+  "code_tree": "d3260e64ddc6de9caca241d0910f4331a3c9fb59",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "独立 CPU 范围、路由、预算和错误拒绝测试通过，核对历史回放及 F1 复用条件。",
+  "manifest": "evidence/platform-moe-001/ali-cpu-001/manifest.json",
+  "manifest_sha256": "e89f8d72c2c46d70dee738871eb342324564790671a00e82971da44d2590a97d",
+  "created_utc": "2026-12-06T06:37:50.981924+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

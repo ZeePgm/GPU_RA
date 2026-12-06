@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-env-004",
+  "version": "platform",
+  "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+  "code_tree": "d3260e64ddc6de9caca241d0910f4331a3c9fb59",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "核实本轮端点、模型快照、工具链、构建与算术配置身份；仅对本轮快照判定。",
+  "manifest": "evidence/platform-moe-001/ali-env-004/manifest.json",
+  "manifest_sha256": "97ba6cc99abf85fcf47b74811703fd5ac5952c3fed9d8a745133fedd68522a58",
+  "created_utc": "2026-12-06T06:37:51.197245+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

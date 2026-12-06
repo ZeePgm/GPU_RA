@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-ready-001",
+  "version": "platform",
+  "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+  "code_tree": "a3cbc3f982cf49a4a3bb0808f8d475aa3256aba2",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "failed",
+  "conclusion": "首轮 READY 门检查通过后，正式记录揭示初始化器为四页范围额外填充四页；该次放行未能证明所声明的初始化合同。",
+  "manifest": "evidence/platform-moe-001/ali-ready-001/manifest.json",
+  "manifest_sha256": "1923ea7db0383ab13fd1f82719cc9b9328188bf201c453c4c2a82911d5b51d83",
+  "created_utc": "2026-12-06T06:37:51.776867+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

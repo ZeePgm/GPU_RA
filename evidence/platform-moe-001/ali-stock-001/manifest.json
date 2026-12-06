@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-stock-001",
+  "version": "platform",
+  "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+  "code_tree": "a3cbc3f982cf49a4a3bb0808f8d475aa3256aba2",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-moe-001/ali-stock-001"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 4456,
+      "sha256": "91c7afe638aa497227ddda91eebf42fb132ef32a92341363a62ba87484bcd501"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 835,
+      "sha256": "c11ade0f619f73d9b99baf1f55f553636c4434c8f33e8f90520ad3bcb31a3c76"
+    },
+    {
+      "path": "run.json",
+      "bytes": 3113,
+      "sha256": "a6159e6de004f5b5a84db18245e23632b3b7bd6e0100dd6810f0765140b15102"
+    }
+  ],
+  "file_count": 3,
+  "total_bytes": 8404,
+  "input_objects": [
+    {
+      "storage_path": "inputs/69ded8eea9f918acacd998c7a8d049032494e0938b8c11346c54256bd3884315",
+      "bytes": 23211,
+      "sha256": "69ded8eea9f918acacd998c7a8d049032494e0938b8c11346c54256bd3884315"
+    },
+    {
+      "storage_path": "inputs/5e5b65338e9b915ce6e368840bbbc52637c39f352399482d00f595c4749a5f4e",
+      "bytes": 4227,
+      "sha256": "5e5b65338e9b915ce6e368840bbbc52637c39f352399482d00f595c4749a5f4e"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-assess-001",
+  "version": "platform",
+  "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+  "code_tree": "d3260e64ddc6de9caca241d0910f4331a3c9fb59",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "离线验收器核对同配置数值、真实路由、范围、冷页依赖、成本、正式记录与公共回放。",
+  "manifest": "evidence/platform-moe-001/ali-assess-001/manifest.json",
+  "manifest_sha256": "f44a106e373ed71fe604aa38d977ac895689232ae2f2956a8681daa19e995c21",
+  "created_utc": "2026-12-06T06:37:50.576072+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

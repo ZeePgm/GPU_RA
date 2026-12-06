@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-base-001",
+  "version": "platform",
+  "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+  "code_tree": "a3cbc3f982cf49a4a3bb0808f8d475aa3256aba2",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "failed",
+  "conclusion": "完整模型进程正常结束，但选中范围为四页，实际执行了八次初始化 WRITE（含四页填充），不满足初始化边界。",
+  "manifest": "evidence/platform-moe-001/ali-base-001/manifest.json",
+  "manifest_sha256": "056f0173e134559c82a70bf0915d40e913a8dde4acce08b203db4cd567e1dab4",
+  "created_utc": "2026-12-06T06:37:50.639802+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

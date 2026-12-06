@@ -2088,6 +2088,557 @@
         "relative_to": "data_root.parent",
         "path": "runs/platform-moe-001/old-embedding-001"
       }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-assess-001",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-assess-001/manifest.json",
+        "bytes": 4650,
+        "sha256": "f44a106e373ed71fe604aa38d977ac895689232ae2f2956a8681daa19e995c21"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-assess-001.json",
+        "bytes": 834,
+        "sha256": "1451e6005d567efc3cdd327cc5a0943fbc168a68bb9566d5e142a4d23793c3a3"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-assess-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-base-001",
+      "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-base-001/manifest.json",
+        "bytes": 8411,
+        "sha256": "056f0173e134559c82a70bf0915d40e913a8dde4acce08b203db4cd567e1dab4"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-base-001.json",
+        "bytes": 860,
+        "sha256": "b26a1d266993726f5e8fb886c48496eddb5b8b90b8fb16b0e1a0468f9b125431"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-base-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-base-002",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-base-002/manifest.json",
+        "bytes": 8411,
+        "sha256": "82ad6ebf1d79827d8039fb0f0b7122c656fd2b6041bbb954454b270274759fc4"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-base-002.json",
+        "bytes": 851,
+        "sha256": "539eac404a2a943752e6c328a913e39686c76a958ede1bae0f9ba46b806317c4"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-base-002"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-calibration-001",
+      "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-calibration-001/manifest.json",
+        "bytes": 18154,
+        "sha256": "4320a76375914184a661d0fefb6c206105ed880eaa1fb4d4fa39fd7e9db36e7c"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-calibration-001.json",
+        "bytes": 829,
+        "sha256": "aabf09e59dbecd347f36d4e16d4a6dcf66571c70988df047a801baad9221f3eb"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-calibration-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-calibration-002",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-calibration-002/manifest.json",
+        "bytes": 18154,
+        "sha256": "135bb4a2024602f97d887fcb7d4f9a03f607a39a6d1f2a9ef60f3ba495fbd341"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-calibration-002.json",
+        "bytes": 829,
+        "sha256": "0881d1448380632df43dd4a41c334e26104d0888610985ae131f3b92d709f3df"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-calibration-002"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-compat-001",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-compat-001/manifest.json",
+        "bytes": 4346,
+        "sha256": "0e1c9d4d3d466c7a7f76e98ede18f1afe2cbe7c0fe6c44b2af7e3028dd59f4d8"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-compat-001.json",
+        "bytes": 816,
+        "sha256": "b5879317d52c0f022603245df78fc602043e762b32ec576aa3606c525e1d8382"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-compat-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-cpu-001",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-cpu-001/manifest.json",
+        "bytes": 3201,
+        "sha256": "e89f8d72c2c46d70dee738871eb342324564790671a00e82971da44d2590a97d"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-cpu-001.json",
+        "bytes": 816,
+        "sha256": "63fb6f57f854bfe0b95a224d5efc7e4a79551d923813e7d1bee2b3452c4de686"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-cpu-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-env-001",
+      "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-env-001/manifest.json",
+        "bytes": 3785,
+        "sha256": "5a6529cb94813fd38a959cc0cdcc82a8259a7968ab6100edd47f245436cd3ff8"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-env-001.json",
+        "bytes": 816,
+        "sha256": "32b7fc51d7a5f6b62a52ec882bd01451a90daff45d726a6574ccddadbaae3b43"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-env-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-env-002",
+      "code_commit": "445b46b636f4341cf3593462971d5bcdcb3e063f",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-env-002/manifest.json",
+        "bytes": 3785,
+        "sha256": "3f8188884b026fb96ce2b901e13cc3585b56ba9e8b970c8ea997f989eed58160"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-env-002.json",
+        "bytes": 816,
+        "sha256": "ee4f61bd08bc7bd108c9417c380a59b71500147816b6970fd8f9ebd95240e76d"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-env-002"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-env-003",
+      "code_commit": "d6787729c6fb8231ec0bb6de1fe130201c31b021",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-env-003/manifest.json",
+        "bytes": 3785,
+        "sha256": "b6ac9c23ae619b872fc5c6de5e278e77992b6d830535fb912ab63d914ff901b3"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-env-003.json",
+        "bytes": 816,
+        "sha256": "8b44615fa670782bff7b6b015b61e94f1c1039649edf8d91210766ce3fc76996"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-env-003"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-env-004",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-env-004/manifest.json",
+        "bytes": 3785,
+        "sha256": "97ba6cc99abf85fcf47b74811703fd5ac5952c3fed9d8a745133fedd68522a58"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-env-004.json",
+        "bytes": 816,
+        "sha256": "54b9d3417d34db4bb591a99d8912c1968e1db57bbcf250be3de764c28dfe76ea"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-env-004"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-hold-001",
+      "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-hold-001/manifest.json",
+        "bytes": 8412,
+        "sha256": "35224d875c0db94616d2abc2df808d14b4969ee655c50331b70831aa751bec8f"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-hold-001.json",
+        "bytes": 830,
+        "sha256": "4b96547481933a9b1585e93141a9b34ad4fcd05f09d0fead2f68e66c41fae5fb"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-hold-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-hold-002",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-hold-002/manifest.json",
+        "bytes": 8411,
+        "sha256": "34473d8392678e4442cd91793f495965d932083f7fff6a73597bc30785d67c5c"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-hold-002.json",
+        "bytes": 818,
+        "sha256": "c52b9051ef1f0e4c9329abb9446dbab2d39fcaee9d50ae18fe1aae31aae29bdd"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-hold-002"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-legacy-001",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-legacy-001/manifest.json",
+        "bytes": 9533,
+        "sha256": "6139777a357a10bba342fa1256ccf4af1fd4caa98bfd1b0af706c7a49603d90b"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-legacy-001.json",
+        "bytes": 784,
+        "sha256": "015347992cf75595c0f3a172d26fb74cbf2629beac26770c307f3b3c82cc5fa3"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-legacy-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-native-001",
+      "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-native-001/manifest.json",
+        "bytes": 7171,
+        "sha256": "81847cb26d2108e3fd629e1225589fe170b03f7f17f23fee25250bc4b97341ea"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-native-001.json",
+        "bytes": 821,
+        "sha256": "1b3e077b768691638c5ff5e055bad34273d8a4d9d2bb8908e7dadbe20efce987"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-native-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-native-002",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-native-002/manifest.json",
+        "bytes": 7171,
+        "sha256": "89bc2c328ad4e253acbc528249c77f288a1e8612e544aa878bd0121907ed92aa"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-native-002.json",
+        "bytes": 821,
+        "sha256": "afcfcbb9ebdbc10ae2402566850fb5e9fc63f4c869f5acda65351b1712cdf8f5"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-native-002"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-plan-001",
+      "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-plan-001/manifest.json",
+        "bytes": 3199,
+        "sha256": "8bc14465f2851216b1912ee513ba50de8efd5d063968560d82e964cf8a27afbf"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-plan-001.json",
+        "bytes": 808,
+        "sha256": "e92489def4cb4d15f87a4444e45aee0d549ee9f6c0ee8e4bf0c5269161fad1a1"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-plan-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-plan-002",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-plan-002/manifest.json",
+        "bytes": 3199,
+        "sha256": "29215734b5f301558bd57f0e4eacad1594b0c506b132f6d9bd8da8280708a4aa"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-plan-002.json",
+        "bytes": 808,
+        "sha256": "f808397a9fcebeecd2a07b19f2ab4d653bc53cb6b3400e3a6b9fbe33633cd955"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-plan-002"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-proof-001",
+      "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-proof-001/manifest.json",
+        "bytes": 2787,
+        "sha256": "f0753e6afd9ae12bfa9f3dc1488fa1e35165cc230c467b5c6eb4ce206ff60f22"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-proof-001.json",
+        "bytes": 822,
+        "sha256": "101c4258fc3799541aeda9fa8b03e4208a749d91830c44aeb8b784e7af7e3650"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-proof-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-proof-002",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-proof-002/manifest.json",
+        "bytes": 2787,
+        "sha256": "639b0c350c7a1e3396d6b9f22c4da859204616cc47563b027a35ced052034644"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-proof-002.json",
+        "bytes": 822,
+        "sha256": "79042b684751ffae5074525c6a27301fe6089da5b4fb02ab6ea5cd8c6f5e40ab"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-proof-002"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-ready-001",
+      "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-ready-001/manifest.json",
+        "bytes": 3632,
+        "sha256": "1923ea7db0383ab13fd1f82719cc9b9328188bf201c453c4c2a82911d5b51d83"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-ready-001.json",
+        "bytes": 869,
+        "sha256": "bd061f9d45f10ad0923298455d2b39e204d5625b85675f670125ec731910fb7d"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-ready-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-ready-002",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-ready-002/manifest.json",
+        "bytes": 3632,
+        "sha256": "04031d05f0f70e82275df3e514e2ef96cdeaf9be08c681e2b34bd2246a8fb35b"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-ready-002.json",
+        "bytes": 839,
+        "sha256": "52f83e0ac25dc4f252b7108512f01f4e33b3188da4ddb6224a8171beeb3f6a64"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-ready-002"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-replay-001",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-replay-001/manifest.json",
+        "bytes": 5372,
+        "sha256": "60f28616657596ebbdd88dfc2caec03e33f817a83ef2df73677a23186eb6b1fd"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-replay-001.json",
+        "bytes": 840,
+        "sha256": "1a4c4cf64f21b1474676b2cd151099acfd74795782f4df5c4344c509be3d0b3a"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-replay-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-short-001",
+      "code_commit": "445b46b636f4341cf3593462971d5bcdcb3e063f",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-short-001/manifest.json",
+        "bytes": 11074,
+        "sha256": "8d1fe779a40e93cd277ff231331b27e25fec0855486c45224d1a5cbdae4ed82e"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-short-001.json",
+        "bytes": 841,
+        "sha256": "2ca1decb77343c4c4aae585a05756ae63e4217cec13dfbd85cec690002147b1a"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-short-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-short-002",
+      "code_commit": "d6787729c6fb8231ec0bb6de1fe130201c31b021",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-short-002/manifest.json",
+        "bytes": 12402,
+        "sha256": "5dfb6893920396189ec258feaa3637c995e7d5dabd82e4f2715f568c2af8d781"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-short-002.json",
+        "bytes": 835,
+        "sha256": "2bd2986f442ee9a3d217c4a0ca72122f91e5f2e5ee699478fe4fb34104d6f6e0"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-short-002"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-short-003",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-short-003/manifest.json",
+        "bytes": 33951,
+        "sha256": "145040c9675ad5b72c76b2125094bbc9470cb23a4a2360bba9d48bf1fd4ce71a"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-short-003.json",
+        "bytes": 836,
+        "sha256": "2d1af769e655018af2eaafd24224f7026fe4d6738948f67b128f725b29433c2f"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-short-003"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-short-proof-001",
+      "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-short-proof-001/manifest.json",
+        "bytes": 2798,
+        "sha256": "3e64deb084ac96d9277a7e421f4b185e6c406b6120cd31a40a3d19e9233a1163"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-short-proof-001.json",
+        "bytes": 801,
+        "sha256": "c45a738ae44e942f465e67ea431a5e7ccffb13ad47a98331aadc3f6c79a28046"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-short-proof-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-stock-001",
+      "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-stock-001/manifest.json",
+        "bytes": 1389,
+        "sha256": "0446be0570f1be39cbe9e5a87e92070db4928ab614d28633d27e0eb6959c9943"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-stock-001.json",
+        "bytes": 833,
+        "sha256": "6945c5054f1e8134346987123416b6b3d6f4ea00c017180bacfc17f649340d70"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-stock-001"
+      }
+    },
+    {
+      "experiment_id": "platform-moe-001",
+      "run_id": "ali-stock-002",
+      "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+      "manifest": {
+        "path": "evidence/platform-moe-001/ali-stock-002/manifest.json",
+        "bytes": 7112,
+        "sha256": "b27b858945f40cfc81550eb978309708486cfedbc7245b8a13e7ab1fe3a1e557"
+      },
+      "report": {
+        "path": "reports/platform-moe-001/ali-stock-002.json",
+        "bytes": 821,
+        "sha256": "daa41a12444a1771d62f97232bad0fd5bde7ad8af37aaecce60f993fef8c1495"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-moe-001/ali-stock-002"
+      }
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-proof-002",
+  "version": "platform",
+  "code_commit": "f2c1f65f9e948367265acce374634318918f1577",
+  "code_tree": "d3260e64ddc6de9caca241d0910f4331a3c9fb59",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "核对实际原生 head/body 调用、视图与已加载的 Triton 代码，排除选中 W2 范围重叠。",
+  "manifest": "evidence/platform-moe-001/ali-proof-002/manifest.json",
+  "manifest_sha256": "639b0c350c7a1e3396d6b9f22c4da859204616cc47563b027a35ced052034644",
+  "created_utc": "2026-12-06T06:37:51.723908+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

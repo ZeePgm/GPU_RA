@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-moe-001",
+  "run_id": "ali-native-001",
+  "version": "platform",
+  "code_commit": "f7a13fbcf3c851d28965c371e32ddc2122d9aae9",
+  "code_tree": "a3cbc3f982cf49a4a3bb0808f8d475aa3256aba2",
+  "base_commit": "5ce17ec6b9904e0a86e0b48a93085ae29c6846f3",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "完成真实 Prefill 和单 token Decode 的分拆原生参考，保留每阶段数值与调用见证。",
+  "manifest": "evidence/platform-moe-001/ali-native-001/manifest.json",
+  "manifest_sha256": "81847cb26d2108e3fd629e1225589fe170b03f7f17f23fee25250bc4b97341ea",
+  "created_utc": "2026-12-06T06:37:51.448336+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
