@@ -1,6 +1,6 @@
 # GPU_RA 接入平台
 
-[English](README.md)
+[English](README.md) · [验收与证据索引](docs/platform-status.md)
 
 GPU_RA 用来研究一次推理中哪些 GPU 计算必须等待读取权重页。真实 GPU 执行模型、专家路由和权重加载，产生 logits 和 KV 缓存。HBF-EventLab 调度选中范围内的模拟介质请求。平台记录每次读取完成、就绪信号（`READY`）与 GPU 消费之间的依赖，因而可以在 CPU 上独立回放这次请求的目标时钟。[HBF-EventLab](third_party/hbf-eventlab) · [公共回放器](src/core/replay.cpp)
 

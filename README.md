@@ -1,6 +1,6 @@
 # GPU_RA Platform
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Acceptance and evidence index](docs/platform-status.md)
 
 GPU_RA lets a researcher select a weight and ask which parts of an inference request wait for its pages. A real GPU executes the model, routes tokens, loads weights and produces logits and KV state. HBF-EventLab schedules media reads for the selected range. The record connects each completed read to its readiness signal (`READY`) and the GPU tile that consumed it. A CPU reader can then reconstruct the request's target clock. [HBF-EventLab](third_party/hbf-eventlab) · [Host replay](src/core/replay.cpp)
 

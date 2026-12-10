@@ -4,12 +4,14 @@
 
 ## 版本与目录
 
-| 版本 | 派生基线 | 实现位置 |
+| 登记版本 | 新实验的基线分支 | 实现位置 |
 |---|---|---|
 | v1 | `main` | 第一版根目录源码 |
 | v2 | `codex/v2-readonly` | 第二版源码及 `reproduction/` 的只读权重入口 |
 | v3 | `codex/v3-joint` | `joint/source`；构建/运行入口在 `joint/reproduction/` |
 | platform | `feat/Platform` | 平台公共核心、设备路径与推理框架适配器 |
+
+登记时，实验定义保存 `version`、`base_ref` 和固定的 `base_commit`。已有报告按这三个字段追溯立项，按 `code_commit` 定位实际运行源码。早期双平台 V2 的 Linux 和 Windows 子集登记为 `v1`，当时的基线分支和提交为 `main`、`082e41b`，发布在 `feat/Platform`。后续 vLLM 和 OLMoE 以 `platform` 登记，基线分支为 `feat/Platform`，各自固定提交见[平台版本表](../VERSION_MAP.md#平台实验的登记与发布)。
 
 第三版继承的第一版根目录 `src` 不代表第三版实现。实验 ID 不能重复，运行 ID 不复用；每个实验在 `codex/exp-ID` 分支、独立工作树中进行，当前三工作树布局下默认位置为 `GPU_RA/experiments/ID`。
 
@@ -34,7 +36,7 @@ git clone --config core.longpaths=true https://github.com/ZeePgm/GPU_RA.git GPU_
 
 ## 当前交付与历史复现
 
-在整理后的工作树运行 `python reproduction/verify_checkout.py` 核对当前交付。实验登记使用所属版本基线提交中的交付清单，较早的提交继续使用当时的清单。历史交付快照见 [版本索引](../VERSION_MAP.md)；封存实验的执行提交和报告提交见该次运行的报告。
+交付清单与生成它的历史快照配套。在相应快照中使用 `python reproduction/verify_checkout.py` 检查该快照的清单。平台分支各实验的结论和证据入口见[平台验收与证据索引](../docs/platform-status.md)。封存实验的执行提交和报告提交分别见该次运行的报告。
 
 ## 1. 建立实验
 
