@@ -5,7 +5,15 @@
 #include <nlohmann/json.hpp>
 
 namespace gpu_ra {
+class ReadMappingSink : public hbf_eventlab::IStatisticsSink {
+public:
+    using U64=std::uint64_t;
+    virtual void freeze(const hbf_eventlab::GpuRemappedInterleaver&) = 0;
+    virtual void bind(U64 parent,U64 backend,U64 address,U64 bytes,bool merged) = 0;
+};
 struct MediaSettings {
+    ReadMappingSink* data_port=nullptr; // Borrowed for the session lifetime, never serialized.
+    nlohmann::json time;
     std::string effective_ini, remap = "identity", data_mode = "timing_only";
     unsigned request_bytes=64;
     std::filesystem::path store_path;
@@ -26,7 +34,7 @@ public:
     explicit ConfiguredMedia(MediaSettings);
     void preload(U64 base, U64 bytes);
     void begin_reads();
-    void enqueue(U64 parent, U64 arrival, U64 address, U64 bytes);
+    void enqueue(U64 parent, U64 arrival, U64 address, U64 bytes, std::optional<U64> expected_override = {});
     bool advance_before(U64 bound);
     void advance_compute(U64 tick);
     void drain();
@@ -56,10 +64,13 @@ private:
     hbf_eventlab::ConfiguredGpuBackend backend_;
     hbf_eventlab::GpuPageController controller_;
     std::map<hbf_eventlab::LogicalBlockKey,U64> versions_;
-    std::map<U64,U64> image_, child_parent_;
+    struct Child { U64 parent,address,bytes; };
+    std::map<U64,U64> image_;
+    std::map<U64,Child> child_parent_;
     std::map<U64,Completion> parents_;
     std::vector<U64> reads_, peaks_;
     std::set<std::tuple<unsigned,unsigned,unsigned,U64,unsigned>> accessed_;
+    std::set<std::tuple<unsigned,unsigned,unsigned,U64,unsigned,U64>> sensed_versions_;
     U64 image_peak_=0;
     U64 next_id_=0, origin_=0, completed_=0, senses_=0, hits_=0;
     bool reading_=false;

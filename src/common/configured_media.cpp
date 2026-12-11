@@ -50,6 +50,12 @@ MediaSettings read_media_settings(const Json& j,const std::filesystem::path& dir
     out.data_mode=j.value("data_mode",out.data_mode);
     if(out.data_mode!="timing_only" && out.data_mode!="ram_store" && out.data_mode!="ssd_store")
         throw std::invalid_argument("unknown data_mode");
+    if(j.contains("time")) {
+        out.time=j.at("time");
+        const Json contract={{"contract","hbf_target_v1"},{"arrival_source","logical_dependencies"},
+                             {"da_transport_role","execution_only"},{"target_ready_boundary","eventlab_host_completion"}};
+        if(out.time!=contract) throw std::invalid_argument("unsupported time contract");
+    }
     const auto unit=natural(j,"gpu_request_bytes",64);
     if(unit!=32 && unit!=64 && unit!=4096) throw std::invalid_argument("gpu_request_bytes must be 32, 64 or 4096");
     out.request_bytes=static_cast<unsigned>(unit);
@@ -63,7 +69,9 @@ MediaSettings read_media_settings(const Json& j,const std::filesystem::path& dir
     c.cycle=Tick{natural(j,"gpu_cycle_ps",c.cycle.value)};
     c.merge_reads=j.value("gpu_merge_reads",true);
     c.read_window=Tick{natural(j,"gpu_read_window_ps",0,true)};
-    c.sector_requests=true;
+    c.sector_requests=j.value("sector_requests",true);
+    c.write_buffers=natural(j,"write_buffers",c.write_buffers);
+    c.write_deadline=Tick{natural(j,"write_deadline_ps",c.write_deadline.value)};
     return out;
 }
 std::optional<MediaSettings> platform_media(const std::filesystem::path& file,const Json& session) {
@@ -78,7 +86,7 @@ std::optional<MediaSettings> platform_media(const std::filesystem::path& file,co
     if(json) options=Json::parse(in);
     bool overridden=false;
     for(const char* k:{"gpu_remap","gpu_mshrs","gpu_max_outstanding","issue_limit","gpu_merge_reads","gpu_read_window_ps",
-                       "gpu_issue_width","gpu_cycle_ps","gpu_request_bytes","data_mode","store_path"}) {
+                       "gpu_issue_width","gpu_cycle_ps","gpu_request_bytes","data_mode","store_path","time","sector_requests","write_buffers","write_deadline_ps"}) {
         if(session.contains(k)) {options[k]=session.at(k);overridden=true;}
     }
     if(!json && overridden) options["eventlab_ini"]=file.filename().u8string();
@@ -94,9 +102,14 @@ ResolvedSimulationConfiguration resolved_media(const MediaSettings& s) {
 }
 Json media_header(const MediaSettings& s) {
     const auto& c=s.controller;
-    return {{"effective_ini",s.effective_ini},{"gpu_remap",s.remap},{"gpu_request_bytes",s.request_bytes},{"gpu_mshrs",c.mshrs},
+    Json header={{"effective_ini",s.effective_ini},{"gpu_remap",s.remap},{"gpu_request_bytes",s.request_bytes},{"gpu_mshrs",c.mshrs},
             {"gpu_max_outstanding",c.issue_limit},{"issue_limit",c.issue_limit},{"gpu_merge_reads",c.merge_reads},
             {"gpu_read_window_ps",c.read_window.value},{"gpu_cycle_ps",c.cycle.value},{"gpu_issue_width",c.issue_width},{"data_mode",s.data_mode}};
+    if(!s.time.is_null()) {
+        header["time"]=s.time; header["sector_requests"]=c.sector_requests;
+        header["write_buffers"]=c.write_buffers; header["write_deadline_ps"]=c.write_deadline.value;
+    }
+    return header;
 }
 Json media_evidence_header(const MediaSettings& s) {
     auto header=media_header(s);
@@ -107,6 +120,15 @@ ConfiguredMedia::ConfiguredMedia(MediaSettings settings)
     :settings_(std::move(settings)),backend_(resolved_media(settings_),events_,parse_gpu_remap(settings_.remap)),
      controller_(backend_.host,events_,{},preload_config(settings_.controller,backend_.configuration.values().device.geometry.host_channels)),
      reads_(backend_.configuration.values().device.geometry.host_channels),peaks_(reads_.size()) {
+    if(auto* port=settings_.data_port) {
+        backend_.host.set_statistics_sink(*port);
+        backend_.device.set_statistics_sink(*port);
+        controller_.set_read_mapping_observer([this,port](auto child,auto backend,U64 address,bool merged) {
+            const auto& piece=child_parent_.at(child.value);
+            if(piece.address/64!=address/64) throw std::logic_error("controller mapped a different read key");
+            port->bind(piece.parent,backend.value,piece.address,piece.bytes,merged);
+        });
+    }
     backend_.device.set_trace([this](const DeviceTrace& e){
         if(!reading_) return;
         std::string_view action(e.action);
@@ -116,6 +138,8 @@ ConfiguredMedia::ConfiguredMedia(MediaSettings settings)
         }
         if(e.target && (action=="sense-issue" || action=="cache-hit")) {
             const auto& p=*e.target; accessed_.emplace(p.channel,p.die,p.bank,p.block,p.page);
+            if(action=="sense-issue" && !settings_.time.is_null())
+                sensed_versions_.emplace(p.channel,p.die,p.bank,p.block,p.page,backend_.device.media().erase_count(block_of(p)));
         }
     });
     controller_.set_result_observer([this](GlobalRequestId id,const GpuRequestResult& done){
@@ -125,7 +149,7 @@ ConfiguredMedia::ConfiguredMedia(MediaSettings settings)
         }
         const auto child=child_parent_.find(id.value);
         if(child==child_parent_.end()) throw std::logic_error("unknown read completion");
-        auto& parent=parents_.at(child->second);
+        auto& parent=parents_.at(child->second.parent);
         --parent.pending; parent.at=std::max(parent.at,done.completed.value); parent.success &= done.success;
         completed_=std::max(completed_,done.completed.value);
         child_parent_.erase(child);
@@ -183,13 +207,14 @@ void ConfiguredMedia::preload(U64 base,U64 bytes) {
 void ConfiguredMedia::begin_reads() {
     if(reading_) return;
     drain();
+    if(settings_.data_port) settings_.data_port->freeze(backend_.interleaver);
     image_peak_=controller_.statistics().peak_resident_fragments;
     controller_.begin_interval(settings_.controller);
     origin_=completed_=now();
     senses_=backend_.device.statistics().senses; hits_=backend_.device.statistics().cache_hits;
     reading_=true;
 }
-void ConfiguredMedia::enqueue(U64 parent,U64 arrival,U64 address,U64 bytes) {
+void ConfiguredMedia::enqueue(U64 parent,U64 arrival,U64 address,U64 bytes,std::optional<U64> expected_override) {
     if(!bytes || checked_add(address,bytes)>capacity() || arrival<now()) throw std::invalid_argument("invalid GPU read range or arrival");
     const auto end=address+bytes;
     for(auto page=address/4096;page<=(end-1)/4096;++page)
@@ -199,9 +224,9 @@ void ConfiguredMedia::enqueue(U64 parent,U64 arrival,U64 address,U64 bytes) {
     for(auto pos=address;pos<end;) {
         const auto count=std::min<U64>(64-pos%64,end-pos);
         GpuTraceRequest work; work.request={GlobalRequestId{++next_id_},Op::Read,GlobalByteAddress{pos},count};
-        work.request.not_before=Tick{arrival}; work.request.expected_content=image_.at(pos/4096);
+        work.request.not_before=Tick{arrival}; work.request.expected_content=expected_override.value_or(image_.at(pos/4096));
         auto& state=parents_[parent]; ++state.units; ++state.pending;
-        child_parent_.emplace(work.request.id.value,parent);
+        child_parent_.emplace(work.request.id.value,Child{parent,pos,count});
         if(arrival==now()) controller_.enqueue(std::move(work));
         else events_.schedule_at(Tick{arrival},EventPhase::Arrival,[this,work=std::move(work)]() mutable {controller_.enqueue(std::move(work));});
         pos+=count;
@@ -254,6 +279,17 @@ Json ConfiguredMedia::result() const {
         {"per_channel_reads",reads_},{"per_channel_mocs_peak",peaks_},{"senses",senses},{"cache_hits",hits},
         {"cache_hit_rate",senses+hits?double(hits)/(senses+hits):0.},{"unique_accessed_pages",accessed_.size()},
         {"repeated_senses",std::int64_t(senses)-std::int64_t(accessed_.size())}});
+    if(!settings_.time.is_null()) {
+        const auto& config=backend_.configuration.values();
+        const auto& g=config.device.geometry;
+        const U64 banks=checked_mul(checked_mul(g.host_channels,g.dies_per_channel),g.banks_per_die);
+        j.update(Json{{"hbf_elapsed_ps",elapsed},{"backend_read_bytes",s.media_read_bytes},
+            {"nand_sensed_bytes",checked_mul(senses,dlu_bytes)},{"unique_sensed_page_versions",sensed_versions_.size()},
+            {"repeated_senses",senses-sensed_versions_.size()},{"total_banks",banks},
+            {"pages_per_bank",config.execution.bank_cache_pages_per_bank},
+            {"total_cache_bytes",checked_mul(checked_mul(banks,config.execution.bank_cache_pages_per_bank),dlu_bytes)},
+            {"cache_denominator","cache_hits + nand_senses"},{"per_channel_unit","accepted read attempts"}});
+    }
     return j;
 }
 }
