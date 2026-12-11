@@ -1,6 +1,6 @@
 # HBF 模型选源与真实 GPU 权重交付
 
-实验 `platform-da-source-001` 在 biglittle2 的 NVIDIA RTX 6000 Ada 48 GB 上运行。冻结只读权重后，EventLab 为读请求选择 NAND 页版本或 BankCache 槽代。DA 当场固定对应的数据，RAM 或 SSD 经独立 CUDA 复制将其送入选中的算子。OLMoE、TinyLlama 和 Qwen3 在这两种供数方式下都复现了原生数值结果。PTX 页门控的两种介质、tile 的 RAM 路径均已通过。SSD tile 因共享 GPU 占用暂缓。
+实验 `platform-da-source-001` 在 biglittle2 的 NVIDIA RTX 6000 Ada 48 GB 上完成了 P0–P8 的首期只读验收。冻结只读权重后，EventLab 为读请求选择 NAND 页版本或 BankCache 槽代。DA 当场固定对应的数据，RAM 或 SSD 经独立 CUDA 复制将其送入选中的算子。OLMoE、TinyLlama 和 Qwen3 在这两种供数方式下都复现了原生数值结果。
 
 ## 验收范围
 
@@ -10,7 +10,7 @@
 | P1 公共时序后端 | 使用同一份 ConfiguredGpuBackend、GpuPageController 和 remap 进行预载、拆分及读回。2/16 通道、64 B/4 KiB 交织均通过地址斜坡逐字节验收。 |
 | P2 选源事件 | 在现有同步统计接口记录 Pending、Cache、NAND 身份及生命周期。上游 CTest 542/542 通过。关闭选源日志仍能正确供数，关闭观察接口的 timing-only 对照完成序列与 tick 一致。 |
 | P3 数据与版本 | RAM、SSD 均验证了旧在途版本、缓存槽替换、跨页范围、同一控制器请求的多消费者绑定、取消和 Host 校验失败。隔离测试在两次已完成的 attempt 间复用同一通道命令号，并在旧父请求交付前替换槽代。旧、新对象及补零均正确。 |
-| P4 GPU 交付 | OLMoE 四页 Region 和生产 PTX 页门控在 RAM、SSD 供数下验证了错误显存恢复。getrows 串行 tile 的 RAM 路径已通过，SSD 路径待测。交付前检查 Host 成功、目标数据就绪及独立 H2D 复制完成。 |
+| P4 GPU 交付 | OLMoE 四页 Region、生产 PTX 页门控及 getrows 的串行 tile 在错误显存预填条件下读回正确值。交付前检查 Host 成功、目标数据就绪及独立 H2D 复制完成。 |
 | P5 框架 | vLLM 0.11.2 运行 TinyLlama 和 OLMoE，llama.cpp 运行 Qwen3。同一 Qwen 适配器通过 JSON 分别选取起始行 0 和 17。两次运行使用相同的适配器二进制和各自的选区快照。 |
 | P6 统计与回放 | CPU verify 对齐选源、父请求、到达与目标终点。将终点改动 1 ps 后被拒绝。simulate 以新的 INI 和依赖关系生成独立结果，CPU 样本从 30,009,238 ps 变为 34,009,238 ps。从同一份 GPU 基准记录预测慢 sense 及两种 16 通道交织，每种配置的 7 个父请求和 448 条选源均与独立现场记录完全一致。PTX 页重放保留现场批次。 |
 | P7 配置实验 | 同一二进制完成两种介质、三个通道/交织配置和 1/2/4 槽比较。缓存共享不可变数据区段，按模型槽数登记代与预算。 |
@@ -38,7 +38,7 @@
 
 PTX 页门控每轮先预填错误显存，再执行两次 FP16→FP32 转换，逐项检查该轮 4,096 个 FP32 值。32 B、64 B、4 KiB 门控在三轮中分别产生 768、384、6 个父请求。各介质、各粒度的 H2D 均为 24,576 字节，六条记录各自精确重放。4 KiB 的 RAM 与 SSD 现场分别形成 3 和 4 个 FIFO 批次，跨现场的终点差异包含请求分组变化。[PTX 页验收](pages01.md)
 
-串行 tile 使用匹配的原生 CUPTI 校准。timing-only 与 RAM 两组的结果均与原生切分和未切分输出逐字节一致，每组 192 个 tile、6,144 次权重读取、128 次冷请求和 64 次复用，目标耗时均为 268,724,653 ps。RAM 独立传入 8,192 字节，受控缓冲预填 `0xa5`。SSD 组开始前触发资源守卫，等待新运行号续接。[tile 运行记录](tiles01.md)
+`tiles02` 在 GPU 空闲后重新校准，完整运行 timing-only、RAM 和 SSD 三组。每组执行 192 个 tile、6,144 次实际权重读取，产生 128 次冷请求、64 次同轮复用。RAM 与 SSD 各捕获 8,192 字节权重，向预填 `0xa5` 的 GPU 缓冲传入 8,192 字节，模型选中 2 次 NAND 和 126 次 Cache。三组完整输出均与原生切分和未切分结果逐字节一致，使用本轮同一成本表的目标耗时均为 268,568,653 ps。此前因资源占用退出的运行保留自己的校准表和结果。[完整 tile 验收](tiles02.md)
 
 | 框架与选区 | RAM、SSD 与原生的对照 | 故意使用错误权重 |
 |---|---|---|
@@ -58,6 +58,6 @@ vLLM 保存每步完整 logits 和按活跃逻辑位置整理的 KV 字节。lla
 
 计划列出的 GPU_RA 基线为 `87d5bbe`。服务器的 `feat/Platform` 已包含后续多通道接入和对应报告，本轮从其 `1e37889` 提交派生。HBF-EventLab 和 DA 的接入来源分别为 `c153b95` 与 `b56c589`。各运行登记自己的代码提交、命令与输入。所有运行的原始输出位于服务器 `/home/zyzeng/hbf-da-gpu-ra-20261211/GPU_RA-local-data/runs/platform-da-source-001`。报告提交 B 和完整性结果见 [核验回执](verification.json)。
 
-4 次失败保留各自的运行号。[core02](core02.md) 在启动前拒绝了解释器符号链接，[gpu01](gpu01.md) 在装载 CUDA 门控接口时失败，[cohorts01](cohorts01.md) 的 MOCS=32 被核心拒绝，[tiny01](tiny01.md) 的清零对照无法区分数值原本为零的行。另有一次 [tiles01](tiles01.md) 在 SSD 阶段前记录到其他计算进程和 100% GPU 利用率，资源守卫退出 75，科学判定为 `inconclusive`。该轮的 RAM 和 timing-only 两组均各完成 192 个 tile。
+4 次失败保留各自的运行号。[core02](core02.md) 在启动前拒绝了解释器符号链接，[gpu01](gpu01.md) 在装载 CUDA 门控接口时失败，[cohorts01](cohorts01.md) 的 MOCS=32 被核心拒绝，[tiny01](tiny01.md) 的清零对照无法区分数值原本为零的行。另有一次 [tiles01](tiles01.md) 在 SSD 阶段前记录到其他计算进程和 100% GPU 利用率，资源守卫退出 75，科学判定为 `inconclusive`。该轮的 RAM 和 timing-only 两组均各完成 192 个 tile。 GPU 空闲后以新运行号 `tiles02` 完成剩余验收。
 
-用户尚未批准清理。完整 logits、有效 KV 或位置、消费者输出、权重身份、校准 profile、回放与失败记录均保留。
+19 次登记运行中，14 次通过、4 次失败、1 次因 GPU 占用暂缓。每次运行均有独立清单和外部封存锚点。用户尚未批准清理。拟清理范围仅含成功 tile 运行的 3 份逐区间预算明细，精确路径、字节数与 SHA-256 见核验回执。完整 logits、有效 KV 或位置、消费者输出、权重身份、校准 profile、回放、失败和暂缓记录均保留。

@@ -1379,6 +1379,89 @@
     "exit_code": 75,
     "summary": null
   },
+  "tiles02": {
+    "run_status": "completed",
+    "code_commit": "189a52912a7774428f272b4457a76aad2902de6a",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "frontend": "tiles",
+      "probe_sha256": "167a9caaf5dab16658ed68f82694897da1e7dc826b076aae28b070ea663797b5",
+      "arrival_source": "logical_dependencies",
+      "rows": [
+        {
+          "mode": "timing_only",
+          "tiles": 192,
+          "loads": 6144,
+          "parents": 128,
+          "reuses": 64,
+          "output_sha256": "ac30831b4d51efd9d7e0ee19fc20835ab171f1ca8ea4f0cfad4fe699a867fbcc",
+          "target_elapsed_ps": 268568653,
+          "profile_sha256": "da1ab9c86a266ff27d4670cbd5c995525b33f78290464df30182a9f286536025"
+        },
+        {
+          "mode": "ram_store",
+          "tiles": 192,
+          "loads": 6144,
+          "parents": 128,
+          "reuses": 64,
+          "output_sha256": "ac30831b4d51efd9d7e0ee19fc20835ab171f1ca8ea4f0cfad4fe699a867fbcc",
+          "target_elapsed_ps": 268568653,
+          "profile_sha256": "da1ab9c86a266ff27d4670cbd5c995525b33f78290464df30182a9f286536025",
+          "data": {
+            "cache_backing": "shared_immutable_extent",
+            "cache_selections": 126,
+            "cache_slots_per_bank": 2,
+            "captured_d2h_bytes": 8192,
+            "data_mode": "ram_store",
+            "delivered_h2d_bytes": 8192,
+            "external_read_bytes": 524288,
+            "host_failures": 0,
+            "mapped_fragments": 128,
+            "merged_consumers": 0,
+            "model_cache_budget_bytes": 131072,
+            "nand_selections": 2,
+            "outstanding_attempts": 0,
+            "outstanding_tickets": 0,
+            "physical_image_pages": 2,
+            "pinned_before_consumer_mapping": 128,
+            "preload_store_bytes": 8192,
+            "semantics": "immutable_image_v1"
+          }
+        },
+        {
+          "mode": "ssd_store",
+          "tiles": 192,
+          "loads": 6144,
+          "parents": 128,
+          "reuses": 64,
+          "output_sha256": "ac30831b4d51efd9d7e0ee19fc20835ab171f1ca8ea4f0cfad4fe699a867fbcc",
+          "target_elapsed_ps": 268568653,
+          "profile_sha256": "da1ab9c86a266ff27d4670cbd5c995525b33f78290464df30182a9f286536025",
+          "data": {
+            "cache_backing": "shared_immutable_extent",
+            "cache_selections": 126,
+            "cache_slots_per_bank": 2,
+            "captured_d2h_bytes": 8192,
+            "data_mode": "ssd_store",
+            "delivered_h2d_bytes": 8192,
+            "external_read_bytes": 524288,
+            "host_failures": 0,
+            "mapped_fragments": 128,
+            "merged_consumers": 0,
+            "model_cache_budget_bytes": 131072,
+            "nand_selections": 2,
+            "outstanding_attempts": 0,
+            "outstanding_tickets": 0,
+            "physical_image_pages": 2,
+            "pinned_before_consumer_mapping": 128,
+            "preload_store_bytes": 8192,
+            "semantics": "immutable_image_v1"
+          }
+        }
+      ]
+    }
+  },
   "tiny01": {
     "run_status": "failed",
     "code_commit": "2ab118223c7e23913e8d70d3ccff790f90a60743",
