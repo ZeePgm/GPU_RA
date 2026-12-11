@@ -2829,6 +2829,329 @@
         "relative_to": "data_root.parent",
         "path": "runs/platform-hbf-integration-001/ptx02"
       }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "core02",
+      "code_commit": "b88eca4a820c78d5c9bcf1df005652cf99190d5f",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/core02/manifest.json",
+        "bytes": 8324,
+        "sha256": "e2b109c1df76dc8da282c42d06a290250daf7d3ef5d3cd6da2aacb49f1aa9b58"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/core02.json",
+        "bytes": 835,
+        "sha256": "86fb3d80e916d555376e22b0972899807eecf1e8e4870ea60f23ee82f51fa5cc"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/core02"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "core03",
+      "code_commit": "b88eca4a820c78d5c9bcf1df005652cf99190d5f",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/core03/manifest.json",
+        "bytes": 9791,
+        "sha256": "9507b63537b3b0908cbb215838fa64650b533e8efccb1b9deba5ba19555dcda2"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/core03.json",
+        "bytes": 855,
+        "sha256": "ffb37df64f9bb04db4d5c5e696599139c5aaa8248fdaf5f82f1db99bbb186b78"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/core03"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "weights01",
+      "code_commit": "ee3df23aca686f91f061b5b36aaeccdabdca366a",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/weights01/manifest.json",
+        "bytes": 2654,
+        "sha256": "50a83923be0a3de631ec9dde2b0bb1ce35043699927632af8d9b7cfc60a11689"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/weights01.json",
+        "bytes": 901,
+        "sha256": "e2e418546b2b80c64dc064f1c9cc99b3d9c7315b2fc0fce4a8a4e551d6033339"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/weights01"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "cpu01",
+      "code_commit": "8193e82b457104388cc7ca8a3e5588d93296f56b",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/cpu01/manifest.json",
+        "bytes": 10471,
+        "sha256": "2736bb1b89d0d40a05c3b8f869cb72a577cdf8cdac82330c53043e44802b1e51"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/cpu01.json",
+        "bytes": 926,
+        "sha256": "a054fd67c65ccc0ecc1c512e861d2698a8b014ddc297296b977ae91559b70569"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/cpu01"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "cpu02",
+      "code_commit": "49ca46194d98e1fd5df71d78b1f1c5abb38415d2",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/cpu02/manifest.json",
+        "bytes": 12289,
+        "sha256": "87cd8be73a30b33de907646e38027b518bd4247d758058febba2ed36af3fb705"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/cpu02.json",
+        "bytes": 976,
+        "sha256": "c8340c760049c2e051e429997a3df4c797b064ca20df6a92d114d0412c61eb47"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/cpu02"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "gpu01",
+      "code_commit": "ee3df23aca686f91f061b5b36aaeccdabdca366a",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/gpu01/manifest.json",
+        "bytes": 2835,
+        "sha256": "2e8ee632513fbc8af69acf9fd99b5316261ab57d1195a2d2fcbfeb6083e40d6a"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/gpu01.json",
+        "bytes": 805,
+        "sha256": "0d8ecce334c3600579a720bd0e63b553be2a114c2e70ef7a8939666863537157"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/gpu01"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "gpu02",
+      "code_commit": "04d40ec945c1dee21494c1abb0b6f688836236a1",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/gpu02/manifest.json",
+        "bytes": 13979,
+        "sha256": "564f35e439f33d5f2a5287e31dce34dd2f17fb93844f69c187db7bef704e0c2e"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/gpu02.json",
+        "bytes": 933,
+        "sha256": "5a0b7d19a135c284b5c0058ee88f2e0bf8e963f089b29111c863c3ce42a41d98"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/gpu02"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "gpu03",
+      "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/gpu03/manifest.json",
+        "bytes": 13979,
+        "sha256": "45a4f94d54a924ff4ed79647e3dc00955f10a20f6b75c270730c643c299dbae2"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/gpu03.json",
+        "bytes": 871,
+        "sha256": "fd9c0c2c1c75bc8efd9954629048baf884ab1e945bed25efec758897d0c6cf74"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/gpu03"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "cohorts01",
+      "code_commit": "02bbd19a4c531e5126722c9e7d2d4630c3693a8e",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/cohorts01/manifest.json",
+        "bytes": 2744,
+        "sha256": "261beed03819afd7092f703c7542ecfb618f430e387d3c418bdef5d617f2ee8d"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/cohorts01.json",
+        "bytes": 833,
+        "sha256": "ac050980ceb4eb1899148d68aad7b5a0980d9d1160ef3a939089242dd132eba1"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/cohorts01"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "cohorts02",
+      "code_commit": "d29f09341de777afb83f6e6845b7abf67a1625fa",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/cohorts02/manifest.json",
+        "bytes": 8125,
+        "sha256": "897da599309fb3a3effd3eae90942102d9896f8b4c5b8f50aa83ba88448f7297"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/cohorts02.json",
+        "bytes": 957,
+        "sha256": "93c48576f51cd59c91ca5077609f61859501bd27fe7bf353cfc3c7711391ec52"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/cohorts02"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "tiny01",
+      "code_commit": "2ab118223c7e23913e8d70d3ccff790f90a60743",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/tiny01/manifest.json",
+        "bytes": 9653,
+        "sha256": "9b914ba51e9d7fd9516bcc7c58954e6bcaacbecb303bda451971fcaa5c3575d0"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/tiny01.json",
+        "bytes": 876,
+        "sha256": "da627254376f91f6ff1248f409c303c9a568a2cca3e518902eade6b9202658de"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/tiny01"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "tiny02",
+      "code_commit": "a99261dc0638e022629c775d8e4ee9c6e2b70a6a",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/tiny02/manifest.json",
+        "bytes": 9804,
+        "sha256": "7d8307b51573b01508131eb97db0dcb372ce64a51c2abfd4a4a9af27301cf1de"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/tiny02.json",
+        "bytes": 874,
+        "sha256": "93ed97c0c6a8fcd34078168a687719088baadda59d89346b23d5d140ba8158f4"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/tiny02"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "moe01",
+      "code_commit": "a99261dc0638e022629c775d8e4ee9c6e2b70a6a",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/moe01/manifest.json",
+        "bytes": 10477,
+        "sha256": "738d2787fda149bb013cb99a876055454b71e0a5f931c1cabf49001addf6ce0d"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/moe01.json",
+        "bytes": 936,
+        "sha256": "0afe20371bc1926234f20f9c64a7a1fbbb1b5b01bf20e8ea95d10966f63b5444"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/moe01"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "qwen01",
+      "code_commit": "d29f09341de777afb83f6e6845b7abf67a1625fa",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/qwen01/manifest.json",
+        "bytes": 9391,
+        "sha256": "7b19afdb3365f1e4aa69132c2e0319791011072e7c6b772dcb1d438f55e3d514"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/qwen01.json",
+        "bytes": 917,
+        "sha256": "cbd6751959cae5e6b18ee99606c42dbbc1338c2d7c39b210fcb070769b314585"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/qwen01"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "qwen02",
+      "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/qwen02/manifest.json",
+        "bytes": 9391,
+        "sha256": "18da095fdeb023a409e93ed85e92c4a4a899f9ff7a0abb7c8c2d0d5ca6301a9b"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/qwen02.json",
+        "bytes": 887,
+        "sha256": "774530d6c57a114f7daf9f63b949db296406d1c9044c695986ba3902b4fb810f"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/qwen02"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "pages01",
+      "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/pages01/manifest.json",
+        "bytes": 217117,
+        "sha256": "d2c64a2db2067a808a2f469ccca31197d1f6a0938953756bd783862375313c15"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/pages01.json",
+        "bytes": 930,
+        "sha256": "154037d3819605d33f012fac0a2c3c50c81610cbdd23fd0d0a5c10c99a4f7f30"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/pages01"
+      }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "tiles01",
+      "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/tiles01/manifest.json",
+        "bytes": 12711,
+        "sha256": "dbfd5741826c4888f227838050f4af382d88ccf8aa470683bc936d59567e97a9"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/tiles01.json",
+        "bytes": 973,
+        "sha256": "d527fb36b70ea22e7dc775c9f9c7a7f402f51b0151defb49d21cde35b328b13d"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/tiles01"
+      }
     }
   ]
 }

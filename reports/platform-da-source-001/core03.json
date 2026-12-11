@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "core03",
+  "version": "platform",
+  "code_commit": "b88eca4a820c78d5c9bcf1df005652cf99190d5f",
+  "code_tree": "c756c292069f2113e640d013311118c1ef5697cb",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "EventLab CTest 共 542 项，全部通过。Pending 正式转发记录覆盖 DLU、generation 和槽位，缺片拒绝不产生成功选源。",
+  "manifest": "evidence/platform-da-source-001/core03/manifest.json",
+  "manifest_sha256": "9507b63537b3b0908cbb215838fa64650b533e8efccb1b9deba5ba19555dcda2",
+  "created_utc": "2026-12-11T11:20:31.050101+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

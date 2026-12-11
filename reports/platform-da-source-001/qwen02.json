@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "qwen02",
+  "version": "platform",
+  "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+  "code_tree": "c8adf996e5e84c8ad16da2852fb871a6274033d7",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "同一 Qwen3 适配器二进制只更换选区配置。起始行 17 的 3 行共 18,432 字节，两个介质恢复原生两步投影、完整 logits、token 与 KV 位置。",
+  "manifest": "evidence/platform-da-source-001/qwen02/manifest.json",
+  "manifest_sha256": "18da095fdeb023a409e93ed85e92c4a4a899f9ff7a0abb7c8c2d0d5ca6301a9b",
+  "created_utc": "2026-12-11T11:20:58.013943+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

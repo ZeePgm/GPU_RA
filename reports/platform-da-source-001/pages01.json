@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "pages01",
+  "version": "platform",
+  "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+  "code_tree": "c8adf996e5e84c8ad16da2852fb871a6274033d7",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "生产 PTX 页门控对 32、64、4096 字节和 RAM、SSD 六组配置均完成三轮错误显存恢复。逐元素转换、Host 终态、复制和逐批次 CPU 时序重放通过。FIFO 批次来自本次执行。",
+  "manifest": "evidence/platform-da-source-001/pages01/manifest.json",
+  "manifest_sha256": "d2c64a2db2067a808a2f469ccca31197d1f6a0938953756bd783862375313c15",
+  "created_utc": "2026-12-11T11:20:58.574228+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

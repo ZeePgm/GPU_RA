@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "moe01",
+  "version": "platform",
+  "code_commit": "a99261dc0638e022629c775d8e4ee9c6e2b70a6a",
+  "code_tree": "add314a16429823aff45708a5da39b8a93a37371",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "vLLM 实际选中第 0 层专家 30，预填充命中一次，解码命中零次。RAM 与 SSD 在选中算子、完整 logits、有效 KV 和 token 上均与原生相同；错误权重改变了专家输出、logits 和 KV。",
+  "manifest": "evidence/platform-da-source-001/moe01/manifest.json",
+  "manifest_sha256": "738d2787fda149bb013cb99a876055454b71e0a5f931c1cabf49001addf6ce0d",
+  "created_utc": "2026-12-11T11:20:54.761475+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

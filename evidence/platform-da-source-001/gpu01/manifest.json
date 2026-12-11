@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-da-source-001",
+  "run_id": "gpu01",
+  "version": "platform",
+  "code_commit": "ee3df23aca686f91f061b5b36aaeccdabdca366a",
+  "code_tree": "0c9f3141846543e43679fcd7a22c2accaa24326c",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-da-source-001/gpu01"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 938,
+      "sha256": "bca93deab5000d89a1fc9e5ed5cd680bbd51fc760dfaa3ea5ac9bb5a33593e71"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 454,
+      "sha256": "f58dc79b6cc7f0c0cd4719ec473e0708ac85b4c803d1673faa4927b6c026576d"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 844,
+      "sha256": "11065690fe2cf65bf1cff2704cb67f87e8f9faac5a47547dd9f8fe97c85e9d46"
+    },
+    {
+      "path": "job.json",
+      "bytes": 142,
+      "sha256": "0cefa17069695f65b22a5ae0c1db4d188d3cf45d79896a742e0f4bad9174e5cd"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "898becd29fce894fafed770f9d17f53537acab3f480028b1df0f5903ebf10d95"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 4381,
+      "sha256": "1c3e569fff22322b97da286512edfa882006f4c783844b0041c5601c16b39f75"
+    },
+    {
+      "path": "run-job-linux",
+      "bytes": 16984,
+      "sha256": "34d8c4fc20f19b53c57fea21e9958efe1c7cfe4cfff910f0f3ab79009ab9ddff"
+    },
+    {
+      "path": "run.json",
+      "bytes": 5075,
+      "sha256": "1fdc2a663032e3c833088e648e9421fd47c66c0e3ceca785a5d4985d054d679d"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 1150,
+      "sha256": "5085ced14e3808dd0f55e9f3c59fada55acdf8cb3bdb9fa49168ee3c835fbe4f"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "file_count": 10,
+  "total_bytes": 30071,
+  "input_objects": [
+    {
+      "storage_path": "inputs/1f2356b18a771c4827ed0e49a241ea51182e5306f04f8181e9f2f43be5bd0551",
+      "bytes": 1782848,
+      "sha256": "1f2356b18a771c4827ed0e49a241ea51182e5306f04f8181e9f2f43be5bd0551"
+    },
+    {
+      "storage_path": "inputs/42ce1339b8a782a9378cf28fa16248b50356e5a60c94fcf0959612ef3abaf24f",
+      "bytes": 1095024,
+      "sha256": "42ce1339b8a782a9378cf28fa16248b50356e5a60c94fcf0959612ef3abaf24f"
+    },
+    {
+      "storage_path": "inputs/239d8f33492d7f57fa3938abe066dd68f0ff7506b48adbdeacdb722ff689e211",
+      "bytes": 16384,
+      "sha256": "239d8f33492d7f57fa3938abe066dd68f0ff7506b48adbdeacdb722ff689e211"
+    },
+    {
+      "storage_path": "inputs/aa538d0a4ac1c10a889845660d2d585b72796a543da938a143b441da093bdd1d",
+      "bytes": 522,
+      "sha256": "aa538d0a4ac1c10a889845660d2d585b72796a543da938a143b441da093bdd1d"
+    }
+  ]
+}

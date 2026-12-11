@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "gpu03",
+  "version": "platform",
+  "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+  "code_tree": "c8adf996e5e84c8ad16da2852fb871a6274033d7",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "用支持多对象的最终公共数据目录重测 7 组 CUDA 依赖读取。选源回放、7 次门控及完整投影均通过；每组复制 28,672 字节。",
+  "manifest": "evidence/platform-da-source-001/gpu03/manifest.json",
+  "manifest_sha256": "45a4f94d54a924ff4ed79647e3dc00955f10a20f6b75c270730c643c299dbae2",
+  "created_utc": "2026-12-11T11:20:36.800716+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

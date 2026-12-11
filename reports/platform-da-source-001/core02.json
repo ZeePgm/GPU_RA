@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "core02",
+  "version": "platform",
+  "code_commit": "b88eca4a820c78d5c9bcf1df005652cf99190d5f",
+  "code_tree": "c756c292069f2113e640d013311118c1ef5697cb",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "launch_failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "启动身份预检拒绝 /usr/bin/python3 符号链接，未执行 CTest。使用实际解释器路径另开 core03。",
+  "manifest": "evidence/platform-da-source-001/core02/manifest.json",
+  "manifest_sha256": "e2b109c1df76dc8da282c42d06a290250daf7d3ef5d3cd6da2aacb49f1aa9b58",
+  "created_utc": "2026-12-11T11:20:30.871175+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

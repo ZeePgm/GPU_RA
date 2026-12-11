@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "cpu01",
+  "version": "platform",
+  "code_commit": "8193e82b457104388cc7ca8a3e5588d93296f56b",
+  "code_tree": "e51660b2995c13184ef52bf5c9bd25e47b1e70bc",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "RAM/SSD 读回 byte ramp、跨页和合并子请求均正确。关闭观察输出和关闭 sink 的逻辑时序一致。缓存槽 1/2/4、Host 校验失败、取消、旧版本保留及 1 ps 篡改拒绝均通过。",
+  "manifest": "evidence/platform-da-source-001/cpu01/manifest.json",
+  "manifest_sha256": "2736bb1b89d0d40a05c3b8f869cb72a577cdf8cdac82330c53043e44802b1e51",
+  "created_utc": "2026-12-11T11:20:36.156991+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "cpu02",
+  "version": "platform",
+  "code_commit": "49ca46194d98e1fd5df71d78b1f1c5abb38415d2",
+  "code_tree": "2fc7a8c894c5e222d1a5d2e8b66092c93d148e01",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "最终公共数据目录通过同一 CPU 验收。新增 RAM 与 SSD 隔离用例在复用同一通道命令号、替换同一缓存槽后读回两个对象的正确版本，校验尾部 32 字节补零及重叠拒绝。部分请求拒绝后合法请求可继续。",
+  "manifest": "evidence/platform-da-source-001/cpu02/manifest.json",
+  "manifest_sha256": "87cd8be73a30b33de907646e38027b518bd4247d758058febba2ed36af3fb705",
+  "created_utc": "2026-12-11T11:20:36.319352+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "cohorts02",
+  "version": "platform",
+  "code_commit": "d29f09341de777afb83f6e6845b7abf67a1625fa",
+  "code_tree": "65c734188d66ff921fa488f6b5d5fd8758a2c152",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "上游 serial 和 parallel CUDA 程序分别核验 128 个结果。共同工作负载的构造 32 B sector 请求在 MOCS=256 时，将 MSHR 从 2 提高至 16，串行建模区间不变，并行从 240,019,138 ps 降至 120,011,138 ps。",
+  "manifest": "evidence/platform-da-source-001/cohorts02/manifest.json",
+  "manifest_sha256": "897da599309fb3a3effd3eae90942102d9896f8b4c5b8f50aa83ba88448f7297",
+  "created_utc": "2026-12-11T11:20:37.095550+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

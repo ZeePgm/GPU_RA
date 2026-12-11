@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "tiles01",
+  "version": "platform",
+  "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+  "code_tree": "c8adf996e5e84c8ad16da2852fb871a6274033d7",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "failed",
+  "exit_code": 75,
+  "verdict": "inconclusive",
+  "conclusion": "timing-only 和 RAM 各完成 192 个 tile、6144 次实际读取，原生数值对齐，目标耗时均为 268,724,653 ps。SSD 组开始前检测到另一个计算进程，GPU 利用率为 100%，资源守卫退出 75。该运行未取得 SSD 结果。",
+  "manifest": "evidence/platform-da-source-001/tiles01/manifest.json",
+  "manifest_sha256": "dbfd5741826c4888f227838050f4af382d88ccf8aa470683bc936d59567e97a9",
+  "created_utc": "2026-12-11T11:20:58.846539+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

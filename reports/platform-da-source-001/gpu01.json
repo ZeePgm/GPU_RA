@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "gpu01",
+  "version": "platform",
+  "code_commit": "ee3df23aca686f91f061b5b36aaeccdabdca366a",
+  "code_tree": "0c9f3141846543e43679fcd7a22c2accaa24326c",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "failed",
+  "exit_code": 1,
+  "verdict": "failed",
+  "conclusion": "CUDA 门控库未导出 ra_gate_close，科学程序在装载接口时退出；已另开 gpu02。",
+  "manifest": "evidence/platform-da-source-001/gpu01/manifest.json",
+  "manifest_sha256": "2e8ee632513fbc8af69acf9fd99b5316261ab57d1195a2d2fcbfeb6083e40d6a",
+  "created_utc": "2026-12-11T11:20:36.460194+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

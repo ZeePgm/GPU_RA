@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "tiny02",
+  "version": "platform",
+  "code_commit": "a99261dc0638e022629c775d8e4ee9c6e2b70a6a",
+  "code_tree": "add314a16429823aff45708a5da39b8a93a37371",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "TinyLlama 改用非零错误权重后能检出输出差异。RAM 和 SSD 的 embedding、两步完整 logits、有效 KV 和 token 均与原生逐字节一致。",
+  "manifest": "evidence/platform-da-source-001/tiny02/manifest.json",
+  "manifest_sha256": "7d8307b51573b01508131eb97db0dcb372ce64a51c2abfd4a4a9af27301cf1de",
+  "created_utc": "2026-12-11T11:20:42.050856+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

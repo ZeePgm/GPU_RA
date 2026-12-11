@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "qwen01",
+  "version": "platform",
+  "code_commit": "d29f09341de777afb83f6e6845b7abf67a1625fa",
+  "code_tree": "65c734188d66ff921fa488f6b5d5fd8758a2c152",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "llama.cpp 实际 Qwen3 投影的前 4 行使用 24,576 字节。RAM 与 SSD 的两次算子输出、每步 151,936 项 logits、token 和 KV 位置均与原生一致，错误权重改变了两步 token。",
+  "manifest": "evidence/platform-da-source-001/qwen01/manifest.json",
+  "manifest_sha256": "7b19afdb3365f1e4aa69132c2e0319791011072e7c6b772dcb1d438f55e3d514",
+  "created_utc": "2026-12-11T11:20:56.415231+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

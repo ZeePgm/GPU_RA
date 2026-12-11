@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "run_id": "weights01",
+  "version": "platform",
+  "code_commit": "ee3df23aca686f91f061b5b36aaeccdabdca366a",
+  "code_tree": "0c9f3141846543e43679fcd7a22c2accaa24326c",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "从 OLMoE 已登记的 BF16 权重分片读取第 0 层专家 30 的 W2 前 8 行并转为 FP16。16,384 字节的选区用作 GPU 参考，并与 vLLM 实际分配逐字节匹配。",
+  "manifest": "evidence/platform-da-source-001/weights01/manifest.json",
+  "manifest_sha256": "50a83923be0a3de631ec9dde2b0bb1ce35043699927632af8d9b7cfc60a11689",
+  "created_utc": "2026-12-11T11:20:35.995459+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
