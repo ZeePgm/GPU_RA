@@ -80,12 +80,12 @@ class Worker(GPUWorker):
         torch.cuda.synchronize()
         if self.mode!="native":
             if self.mode=="poison":
-                self.view.zero_()
+                self.view.fill_(0.25)
             else:
                 ticket=self.session.submit(0,len(self.image));assert ticket
                 at,ok,data=self.session.resolve(ticket,len(self.image))
                 if not ok or len(data)!=len(self.image):raise RuntimeError("incomplete Host or source selection")
-                self.view.zero_()
+                self.view.fill_(0.25)
                 self.transfer.wait_stream(torch.cuda.current_stream())
                 source=torch.frombuffer(bytearray(data),dtype=torch.float16).reshape(self.view.shape).pin_memory()
                 event=torch.cuda.Event()
