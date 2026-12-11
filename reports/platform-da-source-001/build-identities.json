@@ -1,0 +1,272 @@
+{
+  "experiment": "platform-da-source-001",
+  "host": "biglittle2",
+  "device": "NVIDIA RTX 6000 Ada Generation, 595.99.02, 49140 MiB",
+  "cuda_compiler": [
+    "Cuda compilation tools, release 13.2, V13.2.86",
+    "Build cuda_13.2.r13.2/compiler.37953736_0"
+  ],
+  "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "cmake": "cmake version 3.28.3",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "implementation_commit": "c5d04612b5243db57473c579334295c14191668f",
+  "eventlab_tree": "fe69be869d5bc2d0c37b4ed6d15f1423f43f4c88",
+  "llama_gguf_adapter": "llama.cpp pinned b3fa69955ea81c3b60e77e3c1e2224c4a826ffb9",
+  "profile_identity": "Each PTX plan additionally binds the native/gated modules, overlay manifest, CUPTI, device UUID, driver, runtime and arithmetic policy.",
+  "ptx_products": {
+    "binbcast": {
+      "artifacts": {
+        "native_ptx": {
+          "sha256": "79566a9b481879029b033d3b6c711857fb0143ee80a0b1a52a5ad10952d3ae4f",
+          "size": 3875525
+        },
+        "rewritten_ptx": {
+          "sha256": "c3e17bd2d69f11eb949d879f38c843ab2cd1a0211c4be27f29a12d2c130ff68b",
+          "size": 11716562
+        },
+        "cubin": {
+          "sha256": "3318e5b85a66822670e92804a200d3e22ed59f08d876f17da99993528d1124e1",
+          "size": 5894920
+        },
+        "object": {
+          "sha256": "691f618031e50ea5e5ddd5ddf1da2d5b4eb21392b52c5c3dc92827143639fd4b",
+          "size": 2315096
+        }
+      },
+      "sites": 1117,
+      "manifest": "38d3da8126e1b9861f68cdf19d50534536ba00afc47b710f9ac0da79c3618b17"
+    },
+    "convert": {
+      "artifacts": {
+        "native_ptx": {
+          "sha256": "cb354603726f3d163cf71064d6aa8a1b0f02a230e2ec9554f413b1ec971fce32",
+          "size": 540874
+        },
+        "rewritten_ptx": {
+          "sha256": "8d3b8da729ac3308796963450298ab20ab2adfc8ba2075da44e4f9dce033b619",
+          "size": 5837397
+        },
+        "cubin": {
+          "sha256": "57f8467c268f256b59d40291ec16aaadb55e355db03e1e47b6e0792e51e71d09",
+          "size": 2608904
+        },
+        "object": {
+          "sha256": "bb6276e18cd61b47a1f8f5634b414d59b34a905c66a15dec8822faf4e3b03c5a",
+          "size": 443216
+        }
+      },
+      "sites": 649,
+      "manifest": "f9a331d5783e7467fb3b48b6ba5bee6783c69ee657d12e18a7c8416470f40b3f"
+    },
+    "getrows": {
+      "artifacts": {
+        "native_ptx": {
+          "sha256": "a64d690c35c2cd1563486be50bc372eb1b2fc92b427597d0403a713cbbb170b2",
+          "size": 1150870
+        },
+        "rewritten_ptx": {
+          "sha256": "8eb2a7b0276d79185a0cda8985641e07237d4904bae304e9b77f4ee27026ce40",
+          "size": 8425551
+        },
+        "cubin": {
+          "sha256": "02d3221eccc4a2c29e87b3b3695c38c68a80f62ac3d41761796be53336f4a8ce",
+          "size": 3655560
+        },
+        "object": {
+          "sha256": "7fa16fc9ef2d7fafd8ffe3a11e00e77674b45b1ba98ea3e82fa10c1f57a9c124",
+          "size": 720872
+        }
+      },
+      "sites": 928,
+      "manifest": "db7fea9d27d7eb30a2bb130eeba6805545759c8468a0ac26122cc14a27272d45",
+      "tile_site": 1,
+      "entry": "_Z16k_get_rows_floatI6__halffEvPKT_PKiPT0_ll5uint3mmmmmmmmm",
+      "width": 2,
+      "binding": {
+        "policy": "ready_only_v1",
+        "source_parameter": 0,
+        "index_parameter": 1,
+        "output_parameter": 2,
+        "address_check": "before_range_lookup_and_ready"
+      },
+      "entry_acquire_instructions": 4,
+      "entry_nanosleep_instructions": 5
+    },
+    "mmvf": {
+      "artifacts": {
+        "native_ptx": {
+          "sha256": "a1d380c43a4f4378d67208733c233d3cc39060be9c36e30cbf60c87f19bf83e2",
+          "size": 7961733
+        },
+        "rewritten_ptx": {
+          "sha256": "a31eb8a16dd9ed71a8f797875664ee2492a4a5d0a8db91fa807f9c0db97aded5",
+          "size": 59775145
+        },
+        "cubin": {
+          "sha256": "4d3cae38f73c3282a8dacb81cdb8c728419ac79656def3241fc8615f94d5b9fb",
+          "size": 34716624
+        },
+        "object": {
+          "sha256": "a09e0e23149cdfac77d2ad8a06d4125dcc134defd655dccffeb24c30ea146d6b",
+          "size": 2093336
+        }
+      },
+      "sites": 7920,
+      "manifest": "49a1785acf53af28a4bae26226fda6f4cfcd7185a8edb577d4a2b6c072a0888a"
+    }
+  },
+  "binaries": {
+    "region_original": {
+      "path": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/session/libgpu-ra-source.so",
+      "sha256": "1f2356b18a771c4827ed0e49a241ea51182e5306f04f8181e9f2f43be5bd0551",
+      "bytes": 1782848,
+      "linked": {}
+    },
+    "region_final": {
+      "path": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/session-ptx/libgpu-ra-source.so",
+      "sha256": "aeb66da38a965bd52ad73184c028c829e9ec7ef79349926cb7bade79e18ae958",
+      "bytes": 1799848,
+      "linked": {}
+    },
+    "region_cuda_gate": {
+      "path": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/session/libgpu-ra-delivery.so",
+      "sha256": "482efa600e31e1f045f1919a024d347757e87c070d1601f5e3484e87b5eb9db4",
+      "bytes": 1090296,
+      "linked": {}
+    },
+    "llama_model": {
+      "path": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/session/gpu-ra-source-llama",
+      "sha256": "4b16bf6ac8e93dcf9ba966fb1026ee9a1b971451d4e4c29fe5a8147efbd7f0d3",
+      "bytes": 293880,
+      "linked": {
+        "libgpu-ra-source.so": {
+          "file": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/session/libgpu-ra-source.so",
+          "sha256": "1f2356b18a771c4827ed0e49a241ea51182e5306f04f8181e9f2f43be5bd0551"
+        },
+        "libllama.so.0": {
+          "file": "/home/zyzeng/hbf_intergration/build-native/bin/libllama.so.0.7.0",
+          "sha256": "3937de8d98f1e133b8e1203386ad9f5166093bb06a4655e4504c5037a05c7198"
+        },
+        "libggml-base.so.0": {
+          "file": "/home/zyzeng/hbf_intergration/build-native/bin/libggml-base.so.0.27.0",
+          "sha256": "3a17e1bfab99e9f08343f9d076ca260d4fa933a35cb7a8ac84c18b8d2b6553e2"
+        },
+        "libcudart.so.13": {
+          "file": "/usr/local/cuda-13.2/targets/x86_64-linux/lib/libcudart.so.13.2.86",
+          "sha256": "862020da24ec4db58470c8dfad08e8753b417c459c115326edf15e9f574c92e3"
+        },
+        "libggml.so.0": {
+          "file": "/home/zyzeng/hbf_intergration/build-native/bin/libggml.so.0.27.0",
+          "sha256": "8f188122c69f14905bea27e43c25dc4306bd24f1a6e48bd18fc50c9e8032ed7f"
+        },
+        "libggml-cpu.so.0": {
+          "file": "/home/zyzeng/hbf_intergration/build-native/bin/libggml-cpu.so.0.27.0",
+          "sha256": "9b6b1b25a8681180200937ea1fd1b9e6fa43c9e8eaa59b22295cfa87b9a85c76"
+        },
+        "libggml-cuda.so.0": {
+          "file": "/home/zyzeng/hbf_intergration/build-native/bin/libggml-cuda.so.0.27.0",
+          "sha256": "02f3188657b4de44b61065d88df8d7a24ce4ef33b80c63ee0db9af126f9872d6"
+        }
+      }
+    },
+    "command_reuse_fixture": {
+      "path": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/session-ptx/gpu-ra-source-reuse-check",
+      "sha256": "9bd9296e2fc3fe93fedbb75d1cbce3db5427da0c3d1c18865cd2a0b64962e2a1",
+      "bytes": 269760,
+      "linked": {
+        "libgpu-ra-source.so": {
+          "file": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/session-ptx/libgpu-ra-source.so",
+          "sha256": "aeb66da38a965bd52ad73184c028c829e9ec7ef79349926cb7bade79e18ae958"
+        }
+      }
+    },
+    "ptx_instrumented": {
+      "path": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/result/bin/gpu-ra-ptx",
+      "sha256": "167a9caaf5dab16658ed68f82694897da1e7dc826b076aae28b070ea663797b5",
+      "bytes": 2108328,
+      "linked": {
+        "libhbf_eventlab_tensor_bridge.so": {
+          "file": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/result/bin/libhbf_eventlab_tensor_bridge.so",
+          "sha256": "8031596e6d3d7e1529f821a0247c478a4971557149c6a483b5c92b368e764eb4"
+        },
+        "libllama.so.0": {
+          "file": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/result/bin/libllama.so.0.7.0",
+          "sha256": "c4e1ac74ce33d7739ef610ef9ece3b3aeb10a7dced79c8a7e3259d4db257a628"
+        },
+        "libggml.so.0": {
+          "file": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/result/bin/libggml.so.0.27.0",
+          "sha256": "e473d24ec57168c54dd6487aa717873eba2b646121913e8295db03e156bc1079"
+        },
+        "libggml-cuda.so.0": {
+          "file": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/result/bin/libggml-cuda.so.0.27.0",
+          "sha256": "4a5b414797df44c47a589e23368fb66c9b6de0fac1129fe7e03cda5406c944a8"
+        },
+        "libcudart.so.13": {
+          "file": "/usr/local/cuda-13.2/targets/x86_64-linux/lib/libcudart.so.13.2.86",
+          "sha256": "862020da24ec4db58470c8dfad08e8753b417c459c115326edf15e9f574c92e3"
+        },
+        "libgpu-ra-activity.so": {
+          "file": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/result/bin/libgpu-ra-activity.so",
+          "sha256": "cc145a0f15f5455128435cda7fad2397a4815d678f97ec3d28dda9169e2d2911"
+        },
+        "libggml-base.so.0": {
+          "file": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/result/bin/libggml-base.so.0.27.0",
+          "sha256": "3a17e1bfab99e9f08343f9d076ca260d4fa933a35cb7a8ac84c18b8d2b6553e2"
+        },
+        "libhbf_eventlab.so": {
+          "file": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/result/bin/libhbf_eventlab.so",
+          "sha256": "3d9a68b8982212c5fb0efa02436db8399c4afb372e6d9a06d4e3febf1d7c39b7"
+        },
+        "libggml-cpu.so.0": {
+          "file": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/result/bin/libggml-cpu.so.0.27.0",
+          "sha256": "bf1a17251fb26fc243a22792f39e8986dbe17d696c7baddd1d5dd9c11713526a"
+        },
+        "libhbf_eventlab_simulated_gpu.so": {
+          "file": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/result/bin/libhbf_eventlab_simulated_gpu.so",
+          "sha256": "317c26b5e7dca142c8d717240cb9a6b51da082c5a6573cc239ce54a0bb7f602b"
+        }
+      }
+    },
+    "ptx_original": {
+      "path": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/ptx-native/bin/gpu-ra-ptx",
+      "sha256": "1b0d6accc82108d84dd3c5cf67d9478bbcb412a883281a246bcc6c2745c6833f",
+      "bytes": 1595496,
+      "linked": {
+        "libllama.so.0": {
+          "file": "/home/zyzeng/GPU_RA_platform/build/platform-v2-evidence/ptx-native/bin/libllama.so.0.7.0",
+          "sha256": "49c9ceb31c19d256335befe79d10d06c20237cce661e18f091da0941ad8ace41"
+        },
+        "libggml.so.0": {
+          "file": "/home/zyzeng/GPU_RA_platform/build/platform-v2-evidence/ptx-native/bin/libggml.so.0.27.0",
+          "sha256": "4b9ff83f35b6062dc4964889ddb722b4fbf574e2b88a9e443d978f2a84f88454"
+        },
+        "libggml-cuda.so.0": {
+          "file": "/home/zyzeng/GPU_RA_platform/build/platform-v2-evidence/ptx-native/bin/libggml-cuda.so.0.27.0",
+          "sha256": "9652fbd927c765670215f942c4c70e1a89f6150a858cf33276978c88b9300b32"
+        },
+        "libcudart.so.13": {
+          "file": "/usr/local/cuda-13.2/targets/x86_64-linux/lib/libcudart.so.13.2.86",
+          "sha256": "862020da24ec4db58470c8dfad08e8753b417c459c115326edf15e9f574c92e3"
+        },
+        "libgpu-ra-activity.so": {
+          "file": "/home/zyzeng/GPU_RA_platform/build/platform-v2-evidence/ptx-native/bin/libgpu-ra-activity.so",
+          "sha256": "11fe4e0f69b571288caa7fce1cf46f85e5f6aa20e12176bf7debfb4c67028bbc"
+        },
+        "libggml-base.so.0": {
+          "file": "/home/zyzeng/GPU_RA_platform/build/platform-v2-evidence/ptx-native/bin/libggml-base.so.0.27.0",
+          "sha256": "3a17e1bfab99e9f08343f9d076ca260d4fa933a35cb7a8ac84c18b8d2b6553e2"
+        },
+        "libggml-cpu.so.0": {
+          "file": "/home/zyzeng/GPU_RA_platform/build/platform-v2-evidence/ptx-native/bin/libggml-cpu.so.0.27.0",
+          "sha256": "0b212bd5d68ff7639ccb43ce5163ddde54a86a12dd29fa6ba7420e7efce7be4e"
+        }
+      }
+    },
+    "cuda_reference": {
+      "path": "/home/zyzeng/hbf-da-gpu-ra-20261211/builds/latency-bench-sm80",
+      "sha256": "63f7c94404d29c1fd106ceccc5ae737e081a91806160a021410750242119da0b",
+      "bytes": 1099640,
+      "linked": {}
+    }
+  }
+}

@@ -3152,6 +3152,25 @@
         "relative_to": "data_root.parent",
         "path": "runs/platform-da-source-001/tiles01"
       }
+    },
+    {
+      "experiment_id": "platform-da-source-001",
+      "run_id": "cross01",
+      "code_commit": "2e4fea41c5c76dec526eb374da6fcf817c6c8d80",
+      "manifest": {
+        "path": "evidence/platform-da-source-001/cross01/manifest.json",
+        "bytes": 4396,
+        "sha256": "27a10a8480cf147a161afbb00a09be49ab9a86714807e4af841ab380d229aa03"
+      },
+      "report": {
+        "path": "reports/platform-da-source-001/cross01.json",
+        "bytes": 997,
+        "sha256": "a55ed890bc582c9c3eb7f06eafbf535f1cb296d2318f8efb91b69aed5f0f53ca"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-da-source-001/cross01"
+      }
     }
   ]
 }

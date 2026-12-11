@@ -1,0 +1,1529 @@
+{
+  "cohorts01": {
+    "run_status": "failed",
+    "code_commit": "02bbd19a4c531e5126722c9e7d2d4630c3693a8e",
+    "exit_code": 1,
+    "summary": null
+  },
+  "cohorts02": {
+    "run_status": "completed",
+    "code_commit": "d29f09341de777afb83f6e6845b7abf67a1625fa",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "workload": "upstream hbf_latency_serial and hbf_latency_parallel",
+      "cuda_binary_sha256": "63f7c94404d29c1fd106ceccc5ae737e081a91806160a021410750242119da0b",
+      "logical_workload": "constructed 32 B sector cohorts; serial uses returned next page; parallel uses four independent pages",
+      "metric_scope": "modeled HBF memory interval; upstream CUDA verifies all 128 lane outputs",
+      "settings": [
+        {
+          "frontend": "serial",
+          "mshrs": 2,
+          "mocs": 256,
+          "max_mshrs": 2,
+          "peak_outstanding": 4,
+          "elapsed_ps": 240031138,
+          "requested_read_bytes": 2048,
+          "backend_read_bytes": 2048,
+          "per_channel_reads": [
+            16,
+            16
+          ]
+        },
+        {
+          "frontend": "serial",
+          "mshrs": 16,
+          "mocs": 256,
+          "max_mshrs": 2,
+          "peak_outstanding": 4,
+          "elapsed_ps": 240031138,
+          "requested_read_bytes": 2048,
+          "backend_read_bytes": 2048,
+          "per_channel_reads": [
+            16,
+            16
+          ]
+        },
+        {
+          "frontend": "serial",
+          "mshrs": 16,
+          "mocs": 1,
+          "max_mshrs": 2,
+          "peak_outstanding": 4,
+          "elapsed_ps": 240031338,
+          "requested_read_bytes": 2048,
+          "backend_read_bytes": 2048,
+          "per_channel_reads": [
+            16,
+            16
+          ]
+        },
+        {
+          "frontend": "parallel",
+          "mshrs": 2,
+          "mocs": 256,
+          "max_mshrs": 2,
+          "peak_outstanding": 4,
+          "elapsed_ps": 240019138,
+          "requested_read_bytes": 2048,
+          "backend_read_bytes": 2048,
+          "per_channel_reads": [
+            16,
+            16
+          ]
+        },
+        {
+          "frontend": "parallel",
+          "mshrs": 16,
+          "mocs": 256,
+          "max_mshrs": 8,
+          "peak_outstanding": 16,
+          "elapsed_ps": 120011138,
+          "requested_read_bytes": 2048,
+          "backend_read_bytes": 2048,
+          "per_channel_reads": [
+            16,
+            16
+          ]
+        },
+        {
+          "frontend": "parallel",
+          "mshrs": 16,
+          "mocs": 1,
+          "max_mshrs": 8,
+          "peak_outstanding": 16,
+          "elapsed_ps": 120015490,
+          "requested_read_bytes": 2048,
+          "backend_read_bytes": 2048,
+          "per_channel_reads": [
+            16,
+            16
+          ]
+        }
+      ]
+    }
+  },
+  "core02": {
+    "run_status": "launch_failed",
+    "code_commit": "b88eca4a820c78d5c9bcf1df005652cf99190d5f",
+    "exit_code": 1,
+    "summary": null
+  },
+  "core03": {
+    "run_status": "completed",
+    "code_commit": "b88eca4a820c78d5c9bcf1df005652cf99190d5f",
+    "exit_code": 0,
+    "summary": {
+      "passed": 542,
+      "failures": 0
+    }
+  },
+  "cpu01": {
+    "run_status": "completed",
+    "code_commit": "8193e82b457104388cc7ca8a3e5588d93296f56b",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "library_sha256": "1f2356b18a771c4827ed0e49a241ea51182e5306f04f8181e9f2f43be5bd0551",
+      "cases": [
+        {
+          "case": "ram",
+          "senses": 3,
+          "hits": 6,
+          "unique": 3,
+          "target_ps": 30009238
+        },
+        {
+          "case": "ssd",
+          "senses": 3,
+          "hits": 6,
+          "unique": 3,
+          "target_ps": 30009238
+        },
+        {
+          "case": "no-event-output",
+          "senses": 3,
+          "hits": 6,
+          "unique": 3,
+          "target_ps": 30009238
+        },
+        {
+          "case": "no-sink",
+          "senses": 3,
+          "hits": 6,
+          "unique": 3,
+          "target_ps": 30009238
+        },
+        {
+          "case": "ramp-2-64",
+          "senses": 2,
+          "hits": 126,
+          "unique": 2,
+          "target_ps": 15030238
+        },
+        {
+          "case": "ramp-16-64",
+          "senses": 16,
+          "hits": 1008,
+          "unique": 16,
+          "target_ps": 15252812
+        },
+        {
+          "case": "ramp-16-4096",
+          "senses": 16,
+          "hits": 1008,
+          "unique": 16,
+          "target_ps": 240447550
+        },
+        {
+          "case": "slots-1",
+          "senses": 4,
+          "hits": 0,
+          "unique": 3,
+          "target_ps": 60003712
+        },
+        {
+          "case": "slots-2",
+          "senses": 4,
+          "hits": 0,
+          "unique": 3,
+          "target_ps": 60003712
+        },
+        {
+          "case": "slots-4",
+          "senses": 3,
+          "hits": 1,
+          "unique": 3,
+          "target_ps": 45003812
+        }
+      ],
+      "host_failure_held": true,
+      "cancelled_and_late_held": true,
+      "bounded_admission": true,
+      "one_ps_mutation_rejected": true,
+      "counterfactual_target_ps": 34009238
+    }
+  },
+  "cpu02": {
+    "run_status": "completed",
+    "code_commit": "49ca46194d98e1fd5df71d78b1f1c5abb38415d2",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "library_sha256": "aeb66da38a965bd52ad73184c028c829e9ec7ef79349926cb7bade79e18ae958",
+      "cases": [
+        {
+          "case": "ram",
+          "senses": 3,
+          "hits": 6,
+          "unique": 3,
+          "target_ps": 30009238
+        },
+        {
+          "case": "ssd",
+          "senses": 3,
+          "hits": 6,
+          "unique": 3,
+          "target_ps": 30009238
+        },
+        {
+          "case": "no-event-output",
+          "senses": 3,
+          "hits": 6,
+          "unique": 3,
+          "target_ps": 30009238
+        },
+        {
+          "case": "no-sink",
+          "senses": 3,
+          "hits": 6,
+          "unique": 3,
+          "target_ps": 30009238
+        },
+        {
+          "case": "ramp-2-64",
+          "senses": 2,
+          "hits": 126,
+          "unique": 2,
+          "target_ps": 15030238
+        },
+        {
+          "case": "ramp-16-64",
+          "senses": 16,
+          "hits": 1008,
+          "unique": 16,
+          "target_ps": 15252812
+        },
+        {
+          "case": "ramp-16-4096",
+          "senses": 16,
+          "hits": 1008,
+          "unique": 16,
+          "target_ps": 240447550
+        },
+        {
+          "case": "slots-1",
+          "senses": 4,
+          "hits": 0,
+          "unique": 3,
+          "target_ps": 60003712
+        },
+        {
+          "case": "slots-2",
+          "senses": 4,
+          "hits": 0,
+          "unique": 3,
+          "target_ps": 60003712
+        },
+        {
+          "case": "slots-4",
+          "senses": 3,
+          "hits": 1,
+          "unique": 3,
+          "target_ps": 45003812
+        }
+      ],
+      "additional_boundaries": {
+        "ram_store": "passed",
+        "ssd_store": "passed",
+        "invalid_parent_rolled_back": true
+      },
+      "host_failure_held": true,
+      "cancelled_and_late_held": true,
+      "bounded_admission": true,
+      "one_ps_mutation_rejected": true,
+      "counterfactual_target_ps": 34009238
+    }
+  },
+  "cross01": {
+    "run_status": "completed",
+    "code_commit": "2e4fea41c5c76dec526eb374da6fcf817c6c8d80",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "source_record_sha256": "35be18beaba2899c81028f8fc51026f64b85ce2439fb85aa72d9752f66b95e1e",
+      "input_sha256": "239d8f33492d7f57fa3938abe066dd68f0ff7506b48adbdeacdb722ff689e211",
+      "rows": [
+        {
+          "case": "slow-sense",
+          "live_record_sha256": "fb40c0e58af854988151bc13130610c7bbca7b517b2ebf21ca5d1bab6cd80364",
+          "override": [
+            "effective_ini"
+          ],
+          "target_elapsed_ps": 206643550,
+          "parents": 7,
+          "selected_attempts": 448,
+          "all_logical_fields_identical": true
+        },
+        {
+          "case": "stripe64",
+          "live_record_sha256": "a845e79301aa0ca01e1b5cb91b67dfefafefee194b5b2c7a6f0731f6d0adfad8",
+          "override": [
+            "effective_ini",
+            "gpu_remap"
+          ],
+          "target_elapsed_ps": 119556812,
+          "parents": 7,
+          "selected_attempts": 448,
+          "all_logical_fields_identical": true
+        },
+        {
+          "case": "stripe4k",
+          "live_record_sha256": "20cd522837159a7ad35fdb979e4766f82080985b8281d5922fade63ade79ce43",
+          "override": [
+            "effective_ini"
+          ],
+          "target_elapsed_ps": 164643550,
+          "parents": 7,
+          "selected_attempts": 448,
+          "all_logical_fields_identical": true
+        }
+      ],
+      "scope": "fixed verified data-dependent address chain and compute profile"
+    }
+  },
+  "gpu01": {
+    "run_status": "failed",
+    "code_commit": "ee3df23aca686f91f061b5b36aaeccdabdca366a",
+    "exit_code": 1,
+    "summary": null
+  },
+  "gpu02": {
+    "run_status": "completed",
+    "code_commit": "04d40ec945c1dee21494c1abb0b6f688836236a1",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "scope": {
+        "status": "passed",
+        "object": "model.layers.0.mlp.experts.30.down_proj.weight",
+        "source_dtype": "BF16",
+        "execution_dtype": "F16",
+        "shape": [
+          2048,
+          1024
+        ],
+        "first_row": 0,
+        "selected_rows": 8,
+        "object_byte_offset": 0,
+        "bytes": 16384,
+        "source_sha256": "d4200628d6651c80d340b741e6f32c6b3fa68548b311190567eccf02567fd4ef",
+        "image_sha256": "239d8f33492d7f57fa3938abe066dd68f0ff7506b48adbdeacdb722ff689e211",
+        "shard_sha256": "5e3cff7e367794685c241169072c940d200918617d5e2813f1c387dff52d845e"
+      },
+      "gate_sha256": "482efa600e31e1f045f1919a024d347757e87c070d1601f5e3484e87b5eb9db4",
+      "cases": [
+        {
+          "case": "ram",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 194643550,
+          "consumer_window_wall_ns": 23621036,
+          "whole_wall_ns": 71884759,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 6,
+          "cache_hits": 442,
+          "per_channel_reads": [
+            192,
+            256
+          ]
+        },
+        {
+          "case": "ssd",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 194643550,
+          "consumer_window_wall_ns": 23123911,
+          "whole_wall_ns": 69911742,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 6,
+          "cache_hits": 442,
+          "per_channel_reads": [
+            192,
+            256
+          ]
+        },
+        {
+          "case": "host-hold",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 194643550,
+          "consumer_window_wall_ns": 130012427,
+          "whole_wall_ns": 176156145,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 6,
+          "cache_hits": 442,
+          "per_channel_reads": [
+            192,
+            256
+          ]
+        },
+        {
+          "case": "payload-hold",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 194643550,
+          "consumer_window_wall_ns": 130137653,
+          "whole_wall_ns": 176022190,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 6,
+          "cache_hits": 442,
+          "per_channel_reads": [
+            192,
+            256
+          ]
+        },
+        {
+          "case": "slow-sense",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 206643550,
+          "consumer_window_wall_ns": 21820839,
+          "whole_wall_ns": 67216541,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 6,
+          "cache_hits": 442,
+          "per_channel_reads": [
+            192,
+            256
+          ]
+        },
+        {
+          "case": "stripe64",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 119556812,
+          "consumer_window_wall_ns": 32585126,
+          "whole_wall_ns": 141041221,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 16,
+          "cache_hits": 432,
+          "per_channel_reads": [
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28
+          ]
+        },
+        {
+          "case": "stripe4k",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 164643550,
+          "consumer_window_wall_ns": 32382225,
+          "whole_wall_ns": 87475733,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 4,
+          "cache_hits": 444,
+          "per_channel_reads": [
+            128,
+            128,
+            64,
+            128,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "device": "NVIDIA RTX 6000 Ada Generation, GPU-f0178d24-8c2c-1c82-3bad-49eafda3ab8a, 595.99.02",
+      "physical_clock": "host perf_counter_ns, separate CUDA %globaltimer ns",
+      "target_window": "through final data-ready; native compute between dependent reads",
+      "calibration": "native-profile.json",
+      "poison_projection_distinct": true
+    }
+  },
+  "gpu03": {
+    "run_status": "completed",
+    "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "scope": {
+        "status": "passed",
+        "object": "model.layers.0.mlp.experts.30.down_proj.weight",
+        "source_dtype": "BF16",
+        "execution_dtype": "F16",
+        "shape": [
+          2048,
+          1024
+        ],
+        "first_row": 0,
+        "selected_rows": 8,
+        "object_byte_offset": 0,
+        "bytes": 16384,
+        "source_sha256": "d4200628d6651c80d340b741e6f32c6b3fa68548b311190567eccf02567fd4ef",
+        "image_sha256": "239d8f33492d7f57fa3938abe066dd68f0ff7506b48adbdeacdb722ff689e211",
+        "shard_sha256": "5e3cff7e367794685c241169072c940d200918617d5e2813f1c387dff52d845e"
+      },
+      "gate_sha256": "482efa600e31e1f045f1919a024d347757e87c070d1601f5e3484e87b5eb9db4",
+      "cases": [
+        {
+          "case": "ram",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 194643550,
+          "consumer_window_wall_ns": 26042564,
+          "whole_wall_ns": 78010460,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 6,
+          "cache_hits": 442,
+          "per_channel_reads": [
+            192,
+            256
+          ]
+        },
+        {
+          "case": "ssd",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 194643550,
+          "consumer_window_wall_ns": 28561160,
+          "whole_wall_ns": 80586904,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 6,
+          "cache_hits": 442,
+          "per_channel_reads": [
+            192,
+            256
+          ]
+        },
+        {
+          "case": "host-hold",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 194643550,
+          "consumer_window_wall_ns": 132402949,
+          "whole_wall_ns": 183465891,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 6,
+          "cache_hits": 442,
+          "per_channel_reads": [
+            192,
+            256
+          ]
+        },
+        {
+          "case": "payload-hold",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 194643550,
+          "consumer_window_wall_ns": 133524536,
+          "whole_wall_ns": 184630590,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 6,
+          "cache_hits": 442,
+          "per_channel_reads": [
+            192,
+            256
+          ]
+        },
+        {
+          "case": "slow-sense",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 206643550,
+          "consumer_window_wall_ns": 24001906,
+          "whole_wall_ns": 74617559,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 6,
+          "cache_hits": 442,
+          "per_channel_reads": [
+            192,
+            256
+          ]
+        },
+        {
+          "case": "stripe64",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 119556812,
+          "consumer_window_wall_ns": 35833184,
+          "whole_wall_ns": 153881647,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 16,
+          "cache_hits": 432,
+          "per_channel_reads": [
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28
+          ]
+        },
+        {
+          "case": "stripe4k",
+          "pages": [
+            0,
+            3,
+            1,
+            0,
+            3,
+            1,
+            2
+          ],
+          "target_elapsed_ps": 164643550,
+          "consumer_window_wall_ns": 37516162,
+          "whole_wall_ns": 99011403,
+          "issued": 7,
+          "h2d_bytes": 28672,
+          "ready_blocked": 7,
+          "projection_sha256": "84eb946cff3170afcc15a9def7184a82ea14bf8e0ce70faa3225a9e1ae713fad",
+          "senses": 4,
+          "cache_hits": 444,
+          "per_channel_reads": [
+            128,
+            128,
+            64,
+            128,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "device": "NVIDIA RTX 6000 Ada Generation, GPU-f0178d24-8c2c-1c82-3bad-49eafda3ab8a, 595.99.02",
+      "physical_clock": "host perf_counter_ns, separate CUDA %globaltimer ns",
+      "target_window": "through final data-ready; native compute between dependent reads",
+      "calibration": "native-profile.json",
+      "poison_projection_distinct": true
+    }
+  },
+  "moe01": {
+    "run_status": "completed",
+    "code_commit": "a99261dc0638e022629c775d8e4ee9c6e2b70a6a",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "packages": {
+        "vllm": "0.11.2",
+        "torch": "2.9.0",
+        "triton": "3.5.0"
+      },
+      "binding": {
+        "selection": {
+          "kind": "routed_w2",
+          "module": "model.layers.0.mlp.experts",
+          "parameter": "w2_weight",
+          "expert": 30,
+          "first_row": 0,
+          "rows": 8
+        },
+        "shape": [
+          64,
+          2048,
+          1024
+        ],
+        "strides": [
+          2097152,
+          1024,
+          1
+        ],
+        "selected_bytes": 16384,
+        "sha256": "239d8f33492d7f57fa3938abe066dd68f0ff7506b48adbdeacdb722ff689e211",
+        "device": "cuda:0",
+        "dtype": "torch.float16",
+        "actual_framework": "vllm.model_executor.models.olmoe",
+        "model_config": "OlmoeForCausalLM"
+      },
+      "modes": {
+        "native": {
+          "tokens": [
+            187,
+            187
+          ],
+          "tensors": {
+            "kv-1.bin": "973f846fa973c24d3e87135f54c4b8e00508364359c853867d88ec98305dd819",
+            "kv-2.bin": "7833dc5841a3776f896090ea31e2c327c1ad335bdba9b00995ba20f40489ca65",
+            "logits-1.bin": "263b94750d5e1ec39fe81a7086c5fea3357e8606c44b85f390f885474f1f62e9",
+            "logits-2.bin": "a4932669fd5c37ccf6d86b4a674a858a517a5d6272f6f2ee10cf0ad18fa4b7be"
+          },
+          "consumer": [
+            "02a5c1dd92d6d0a73d498aa0162a6db1018deff56d05f34bf412f7e6bf49dcd5",
+            null
+          ],
+          "hits": [
+            1,
+            0
+          ]
+        },
+        "poison": {
+          "tokens": [
+            187,
+            187
+          ],
+          "tensors": {
+            "kv-1.bin": "e7f3c60b29bb169d08f3e4c88ca68be4869ad22a8febc56c88b6df3ecfe1c469",
+            "kv-2.bin": "c2cf36983bfd1b53c0ed80af06e9f667b29c913459f2ad8b8c2890a04804c082",
+            "logits-1.bin": "5180ef13696eddb64504fd4de815a095446a1dcaef991bf9db85729273093242",
+            "logits-2.bin": "6bf28454a3f33821eb55b7363dfee142a6b0a54452d1ca7fa80e18ee5b090ff4"
+          },
+          "consumer": [
+            "7dee784dcc2192f6fda71f170d2322965b7c8eaf58d1825bf6a78b743b3f8abd",
+            null
+          ],
+          "hits": [
+            1,
+            0
+          ]
+        },
+        "ram_store": {
+          "tokens": [
+            187,
+            187
+          ],
+          "tensors": {
+            "kv-1.bin": "973f846fa973c24d3e87135f54c4b8e00508364359c853867d88ec98305dd819",
+            "kv-2.bin": "7833dc5841a3776f896090ea31e2c327c1ad335bdba9b00995ba20f40489ca65",
+            "logits-1.bin": "263b94750d5e1ec39fe81a7086c5fea3357e8606c44b85f390f885474f1f62e9",
+            "logits-2.bin": "a4932669fd5c37ccf6d86b4a674a858a517a5d6272f6f2ee10cf0ad18fa4b7be"
+          },
+          "consumer": [
+            "02a5c1dd92d6d0a73d498aa0162a6db1018deff56d05f34bf412f7e6bf49dcd5",
+            null
+          ],
+          "hits": [
+            1,
+            0
+          ]
+        },
+        "ssd_store": {
+          "tokens": [
+            187,
+            187
+          ],
+          "tensors": {
+            "kv-1.bin": "973f846fa973c24d3e87135f54c4b8e00508364359c853867d88ec98305dd819",
+            "kv-2.bin": "7833dc5841a3776f896090ea31e2c327c1ad335bdba9b00995ba20f40489ca65",
+            "logits-1.bin": "263b94750d5e1ec39fe81a7086c5fea3357e8606c44b85f390f885474f1f62e9",
+            "logits-2.bin": "a4932669fd5c37ccf6d86b4a674a858a517a5d6272f6f2ee10cf0ad18fa4b7be"
+          },
+          "consumer": [
+            "02a5c1dd92d6d0a73d498aa0162a6db1018deff56d05f34bf412f7e6bf49dcd5",
+            null
+          ],
+          "hits": [
+            1,
+            0
+          ]
+        }
+      },
+      "scope": "selected consumer, complete logits, valid KV and tokens; no whole-model timing claim"
+    }
+  },
+  "pages01": {
+    "run_status": "completed",
+    "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "frontend": "pages",
+      "probe_sha256": "167a9caaf5dab16658ed68f82694897da1e7dc826b076aae28b070ea663797b5",
+      "arrival_source": "observed_fifo_cohorts",
+      "rows": [
+        {
+          "unit": 32,
+          "mode": "ram_store",
+          "requests": 768,
+          "cohorts": 48,
+          "trace_model_end_ps": 2215272000,
+          "data": {
+            "cache_backing": "shared_immutable_extent",
+            "cache_selections": 484,
+            "cache_slots_per_bank": 2,
+            "captured_d2h_bytes": 8192,
+            "data_mode": "ram_store",
+            "delivered_h2d_bytes": 24576,
+            "external_read_bytes": 3145728,
+            "host_failures": 0,
+            "mapped_fragments": 768,
+            "merged_consumers": 282,
+            "model_cache_budget_bytes": 16384,
+            "nand_selections": 2,
+            "outstanding_attempts": 0,
+            "outstanding_tickets": 0,
+            "physical_image_pages": 2,
+            "pinned_before_consumer_mapping": 486,
+            "preload_store_bytes": 8192,
+            "semantics": "immutable_image_v1"
+          }
+        },
+        {
+          "unit": 32,
+          "mode": "ssd_store",
+          "requests": 768,
+          "cohorts": 48,
+          "trace_model_end_ps": 2215266238,
+          "data": {
+            "cache_backing": "shared_immutable_extent",
+            "cache_selections": 487,
+            "cache_slots_per_bank": 2,
+            "captured_d2h_bytes": 8192,
+            "data_mode": "ssd_store",
+            "delivered_h2d_bytes": 24576,
+            "external_read_bytes": 3145728,
+            "host_failures": 0,
+            "mapped_fragments": 768,
+            "merged_consumers": 279,
+            "model_cache_budget_bytes": 16384,
+            "nand_selections": 2,
+            "outstanding_attempts": 0,
+            "outstanding_tickets": 0,
+            "physical_image_pages": 2,
+            "pinned_before_consumer_mapping": 489,
+            "preload_store_bytes": 8192,
+            "semantics": "immutable_image_v1"
+          }
+        },
+        {
+          "unit": 64,
+          "mode": "ram_store",
+          "requests": 384,
+          "cohorts": 24,
+          "trace_model_end_ps": 2215177000,
+          "data": {
+            "cache_backing": "shared_immutable_extent",
+            "cache_selections": 382,
+            "cache_slots_per_bank": 2,
+            "captured_d2h_bytes": 8192,
+            "data_mode": "ram_store",
+            "delivered_h2d_bytes": 24576,
+            "external_read_bytes": 1572864,
+            "host_failures": 0,
+            "mapped_fragments": 384,
+            "merged_consumers": 0,
+            "model_cache_budget_bytes": 16384,
+            "nand_selections": 2,
+            "outstanding_attempts": 0,
+            "outstanding_tickets": 0,
+            "physical_image_pages": 2,
+            "pinned_before_consumer_mapping": 384,
+            "preload_store_bytes": 8192,
+            "semantics": "immutable_image_v1"
+          }
+        },
+        {
+          "unit": 64,
+          "mode": "ssd_store",
+          "requests": 384,
+          "cohorts": 24,
+          "trace_model_end_ps": 2215177000,
+          "data": {
+            "cache_backing": "shared_immutable_extent",
+            "cache_selections": 382,
+            "cache_slots_per_bank": 2,
+            "captured_d2h_bytes": 8192,
+            "data_mode": "ssd_store",
+            "delivered_h2d_bytes": 24576,
+            "external_read_bytes": 1572864,
+            "host_failures": 0,
+            "mapped_fragments": 384,
+            "merged_consumers": 0,
+            "model_cache_budget_bytes": 16384,
+            "nand_selections": 2,
+            "outstanding_attempts": 0,
+            "outstanding_tickets": 0,
+            "physical_image_pages": 2,
+            "pinned_before_consumer_mapping": 384,
+            "preload_store_bytes": 8192,
+            "semantics": "immutable_image_v1"
+          }
+        },
+        {
+          "unit": 4096,
+          "mode": "ram_store",
+          "requests": 6,
+          "cohorts": 3,
+          "trace_model_end_ps": 2230176000,
+          "data": {
+            "cache_backing": "shared_immutable_extent",
+            "cache_selections": 382,
+            "cache_slots_per_bank": 2,
+            "captured_d2h_bytes": 8192,
+            "data_mode": "ram_store",
+            "delivered_h2d_bytes": 24576,
+            "external_read_bytes": 24576,
+            "host_failures": 0,
+            "mapped_fragments": 384,
+            "merged_consumers": 0,
+            "model_cache_budget_bytes": 16384,
+            "nand_selections": 2,
+            "outstanding_attempts": 0,
+            "outstanding_tickets": 0,
+            "physical_image_pages": 2,
+            "pinned_before_consumer_mapping": 384,
+            "preload_store_bytes": 8192,
+            "semantics": "immutable_image_v1"
+          }
+        },
+        {
+          "unit": 4096,
+          "mode": "ssd_store",
+          "requests": 6,
+          "cohorts": 4,
+          "trace_model_end_ps": 2230183000,
+          "data": {
+            "cache_backing": "shared_immutable_extent",
+            "cache_selections": 382,
+            "cache_slots_per_bank": 2,
+            "captured_d2h_bytes": 8192,
+            "data_mode": "ssd_store",
+            "delivered_h2d_bytes": 24576,
+            "external_read_bytes": 24576,
+            "host_failures": 0,
+            "mapped_fragments": 384,
+            "merged_consumers": 0,
+            "model_cache_budget_bytes": 16384,
+            "nand_selections": 2,
+            "outstanding_attempts": 0,
+            "outstanding_tickets": 0,
+            "physical_image_pages": 2,
+            "pinned_before_consumer_mapping": 384,
+            "preload_store_bytes": 8192,
+            "semantics": "immutable_image_v1"
+          }
+        }
+      ]
+    }
+  },
+  "qwen01": {
+    "run_status": "completed",
+    "code_commit": "d29f09341de777afb83f6e6845b7abf67a1625fa",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "tensor": {
+        "tensor": "blk.10.ffn_down.weight",
+        "shape": [
+          3072,
+          1024
+        ],
+        "dtype": "F16",
+        "bytes": 6291456,
+        "file_offset": 691218816
+      },
+      "offset": 0,
+      "selected_bytes": 24576,
+      "image_sha256": "c3b5b26a95e098c287737fa4d46e6fbd7d8d460a4d3a75a295c43081820f38b3",
+      "adapter_sha256": "4b16bf6ac8e93dcf9ba966fb1026ee9a1b971451d4e4c29fe5a8147efbd7f0d3",
+      "conditions": {
+        "native": {
+          "tokens": [
+            12,
+            16
+          ],
+          "kv_positions": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "vocab_size": 151936,
+          "consumer_calls": 2,
+          "logits": [
+            "f118fd15b7205809fed78962bdc03437e48d16f58ed74db6f329d858ec97b833",
+            "e341c1c2e32dac66f0f3d58d1b431e9d6348e4fbb276828420cc93f7675248ef"
+          ],
+          "consumer": [
+            "397dba2a7a77e9746e9c4695ba3110ca4974aaa1bb317a0a35b63045c40326be",
+            "261259540688b2ef57d65ac419e30d51d6c175b87f97c62419535a37c0dba86f"
+          ]
+        },
+        "poison": {
+          "tokens": [
+            374,
+            264
+          ],
+          "kv_positions": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "vocab_size": 151936,
+          "consumer_calls": 2,
+          "logits": [
+            "b5ad6fd8c4949b09a82a906ce5f1b7df9644ce923399aa3cf8b6e561231ee309",
+            "41f24ca6e8701658b202e428662c2ab52cc821b4970aa8a8050f0145ea58042a"
+          ],
+          "consumer": [
+            "1d238f885dd70f9a521fd5b89b822a6174c117b143f055e2d2dd405c9e5a088e",
+            "c0e8607512a24bdfeb58e6df1e0fb5fd593ac824ab0cb494b1f9897b487bd09a"
+          ]
+        },
+        "ram_store": {
+          "tokens": [
+            12,
+            16
+          ],
+          "kv_positions": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "vocab_size": 151936,
+          "consumer_calls": 2,
+          "logits": [
+            "f118fd15b7205809fed78962bdc03437e48d16f58ed74db6f329d858ec97b833",
+            "e341c1c2e32dac66f0f3d58d1b431e9d6348e4fbb276828420cc93f7675248ef"
+          ],
+          "consumer": [
+            "397dba2a7a77e9746e9c4695ba3110ca4974aaa1bb317a0a35b63045c40326be",
+            "261259540688b2ef57d65ac419e30d51d6c175b87f97c62419535a37c0dba86f"
+          ]
+        },
+        "ssd_store": {
+          "tokens": [
+            12,
+            16
+          ],
+          "kv_positions": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "vocab_size": 151936,
+          "consumer_calls": 2,
+          "logits": [
+            "f118fd15b7205809fed78962bdc03437e48d16f58ed74db6f329d858ec97b833",
+            "e341c1c2e32dac66f0f3d58d1b431e9d6348e4fbb276828420cc93f7675248ef"
+          ],
+          "consumer": [
+            "397dba2a7a77e9746e9c4695ba3110ca4974aaa1bb317a0a35b63045c40326be",
+            "261259540688b2ef57d65ac419e30d51d6c175b87f97c62419535a37c0dba86f"
+          ]
+        }
+      }
+    }
+  },
+  "qwen02": {
+    "run_status": "completed",
+    "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "tensor": {
+        "tensor": "blk.10.ffn_down.weight",
+        "shape": [
+          3072,
+          1024
+        ],
+        "dtype": "F16",
+        "bytes": 6291456,
+        "file_offset": 691218816
+      },
+      "offset": 104448,
+      "selected_bytes": 18432,
+      "image_sha256": "7e6db2fa44002b4941c827b9f2c3eb25331f642e657ff45b31a4685efaaa703d",
+      "adapter_sha256": "4b16bf6ac8e93dcf9ba966fb1026ee9a1b971451d4e4c29fe5a8147efbd7f0d3",
+      "conditions": {
+        "native": {
+          "tokens": [
+            12,
+            16
+          ],
+          "kv_positions": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "vocab_size": 151936,
+          "consumer_calls": 2,
+          "logits": [
+            "f118fd15b7205809fed78962bdc03437e48d16f58ed74db6f329d858ec97b833",
+            "e341c1c2e32dac66f0f3d58d1b431e9d6348e4fbb276828420cc93f7675248ef"
+          ],
+          "consumer": [
+            "397dba2a7a77e9746e9c4695ba3110ca4974aaa1bb317a0a35b63045c40326be",
+            "261259540688b2ef57d65ac419e30d51d6c175b87f97c62419535a37c0dba86f"
+          ]
+        },
+        "poison": {
+          "tokens": [
+            374,
+            264
+          ],
+          "kv_positions": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "vocab_size": 151936,
+          "consumer_calls": 2,
+          "logits": [
+            "0a705c3905173dfa49c31b41c27c20c252a56b10eee211babe654e646ae1dad0",
+            "2d2bce806bcfd51ebc3f1198508a5bec40655875c404786e123648c7ed77da57"
+          ],
+          "consumer": [
+            "ccb7534dbbc643f7542a11a52e7dc556b7a329db40cca5fab721203a56b8138e",
+            "d681fc4a917e41d7f8f6ec77d95a14c92bbaca8448da72eef7a3e1e908ff5e20"
+          ]
+        },
+        "ram_store": {
+          "tokens": [
+            12,
+            16
+          ],
+          "kv_positions": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "vocab_size": 151936,
+          "consumer_calls": 2,
+          "logits": [
+            "f118fd15b7205809fed78962bdc03437e48d16f58ed74db6f329d858ec97b833",
+            "e341c1c2e32dac66f0f3d58d1b431e9d6348e4fbb276828420cc93f7675248ef"
+          ],
+          "consumer": [
+            "397dba2a7a77e9746e9c4695ba3110ca4974aaa1bb317a0a35b63045c40326be",
+            "261259540688b2ef57d65ac419e30d51d6c175b87f97c62419535a37c0dba86f"
+          ]
+        },
+        "ssd_store": {
+          "tokens": [
+            12,
+            16
+          ],
+          "kv_positions": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "vocab_size": 151936,
+          "consumer_calls": 2,
+          "logits": [
+            "f118fd15b7205809fed78962bdc03437e48d16f58ed74db6f329d858ec97b833",
+            "e341c1c2e32dac66f0f3d58d1b431e9d6348e4fbb276828420cc93f7675248ef"
+          ],
+          "consumer": [
+            "397dba2a7a77e9746e9c4695ba3110ca4974aaa1bb317a0a35b63045c40326be",
+            "261259540688b2ef57d65ac419e30d51d6c175b87f97c62419535a37c0dba86f"
+          ]
+        }
+      }
+    }
+  },
+  "tiles01": {
+    "run_status": "failed",
+    "code_commit": "c5d04612b5243db57473c579334295c14191668f",
+    "exit_code": 75,
+    "summary": null
+  },
+  "tiny01": {
+    "run_status": "failed",
+    "code_commit": "2ab118223c7e23913e8d70d3ccff790f90a60743",
+    "exit_code": 1,
+    "summary": null
+  },
+  "tiny02": {
+    "run_status": "completed",
+    "code_commit": "a99261dc0638e022629c775d8e4ee9c6e2b70a6a",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "packages": {
+        "vllm": "0.11.2",
+        "torch": "2.9.0",
+        "triton": "3.5.0"
+      },
+      "binding": {
+        "selection": {
+          "kind": "embedding",
+          "module": "model.embed_tokens",
+          "parameter": "weight",
+          "first_row": 100,
+          "rows": 4
+        },
+        "shape": [
+          32000,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "selected_bytes": 16384,
+        "sha256": "66c75410bd46f364bf9e420a423bffe0ee0cbb38df5d3f15f4faf2cadb8edcc9",
+        "device": "cuda:0",
+        "dtype": "torch.float16",
+        "actual_framework": "vllm.model_executor.models.llama",
+        "model_config": "LlamaForCausalLM"
+      },
+      "modes": {
+        "native": {
+          "tokens": [
+            0,
+            29874
+          ],
+          "tensors": {
+            "kv-1.bin": "095067b62ae33819a57020f428323efb88c24733aea06aff0b858cd1e207cfe0",
+            "kv-2.bin": "9ed1b56329d51be22fb1fe087a02fb18c075603ffa927bbf1477163ff6ec0b09",
+            "logits-1.bin": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+            "logits-2.bin": "9c3a54c6e9f04c3ab1e728db42bd98a8d6630f4f46863c88059c61c4efe8456b"
+          },
+          "consumer": [
+            "33d557b5e5c0da7dc3671aa2c1ca5ff1a68a5d72366f55a98ef689e1ff364adf",
+            null
+          ],
+          "hits": [
+            8,
+            0
+          ]
+        },
+        "poison": {
+          "tokens": [
+            29897,
+            13
+          ],
+          "tensors": {
+            "kv-1.bin": "f5d53139d51cadc4848f9f4238ae878feaea4ede26902787dbcd5151a088157a",
+            "kv-2.bin": "aa67ac7b37e638cb598d2e173ac248a905d36aac54bcb86529d62f39e92a7b4d",
+            "logits-1.bin": "3d1c7f770c93d9819c79c36783740bfed443f6a1c17263be152382f2bc331a80",
+            "logits-2.bin": "9465e3a42610ac7651fa0df6cfa2aea606adf929dae1d820fdc2181a8277eb2a"
+          },
+          "consumer": [
+            "95631e332af732dac47b39e69d94481aba92ec0875dfd859bbbcf92706852270",
+            null
+          ],
+          "hits": [
+            8,
+            0
+          ]
+        },
+        "ram_store": {
+          "tokens": [
+            0,
+            29874
+          ],
+          "tensors": {
+            "kv-1.bin": "095067b62ae33819a57020f428323efb88c24733aea06aff0b858cd1e207cfe0",
+            "kv-2.bin": "9ed1b56329d51be22fb1fe087a02fb18c075603ffa927bbf1477163ff6ec0b09",
+            "logits-1.bin": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+            "logits-2.bin": "9c3a54c6e9f04c3ab1e728db42bd98a8d6630f4f46863c88059c61c4efe8456b"
+          },
+          "consumer": [
+            "33d557b5e5c0da7dc3671aa2c1ca5ff1a68a5d72366f55a98ef689e1ff364adf",
+            null
+          ],
+          "hits": [
+            8,
+            0
+          ]
+        },
+        "ssd_store": {
+          "tokens": [
+            0,
+            29874
+          ],
+          "tensors": {
+            "kv-1.bin": "095067b62ae33819a57020f428323efb88c24733aea06aff0b858cd1e207cfe0",
+            "kv-2.bin": "9ed1b56329d51be22fb1fe087a02fb18c075603ffa927bbf1477163ff6ec0b09",
+            "logits-1.bin": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+            "logits-2.bin": "9c3a54c6e9f04c3ab1e728db42bd98a8d6630f4f46863c88059c61c4efe8456b"
+          },
+          "consumer": [
+            "33d557b5e5c0da7dc3671aa2c1ca5ff1a68a5d72366f55a98ef689e1ff364adf",
+            null
+          ],
+          "hits": [
+            8,
+            0
+          ]
+        }
+      },
+      "scope": "selected consumer, complete logits, valid KV and tokens; no whole-model timing claim"
+    }
+  },
+  "weights01": {
+    "run_status": "completed",
+    "code_commit": "ee3df23aca686f91f061b5b36aaeccdabdca366a",
+    "exit_code": 0,
+    "summary": {
+      "status": "passed",
+      "object": "model.layers.0.mlp.experts.30.down_proj.weight",
+      "source_dtype": "BF16",
+      "execution_dtype": "F16",
+      "shape": [
+        2048,
+        1024
+      ],
+      "first_row": 0,
+      "selected_rows": 8,
+      "object_byte_offset": 0,
+      "bytes": 16384,
+      "source_sha256": "d4200628d6651c80d340b741e6f32c6b3fa68548b311190567eccf02567fd4ef",
+      "image_sha256": "239d8f33492d7f57fa3938abe066dd68f0ff7506b48adbdeacdb722ff689e211",
+      "shard_sha256": "5e3cff7e367794685c241169072c940d200918617d5e2813f1c387dff52d845e"
+    }
+  }
+}
