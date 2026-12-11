@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "parameters": {
+    "time_contract": "hbf_target_v1", "arrival_source": "logical_dependencies",
+    "target_ready_boundary": "eventlab_host_completion", "da_transport_role": "execution_only",
+    "data_semantics": "immutable_image_v1", "store_modes": ["ram_store", "ssd_store"],
+    "statistics_output": [true, false], "pages_per_bank": [1, 2, 4], "channels": [2, 16]
+  },
+  "acceptance": {
+    "core": "All configured upstream tests pass, including observed Pending identity and missing-fragment exclusion",
+    "delivery": "Host success and logical and physical readiness; native selected GPU outputs match byte-for-byte",
+    "clock": "No change in logical endpoints under execution hold; added target service propagates to next arrival",
+    "replay": "Same configuration reproduces logical endpoints and selections; alternative configuration gets its own result"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-da-source-001",
+  "title": "Model-selected immutable weights on a real GPU",
+  "purpose": "Bind EventLab read selections to DA versions and verify target time, payload delivery and GPU consumption",
+  "version": "platform",
+  "base_ref": "feat/Platform",
+  "base_commit": "1e37889966f6cfa6e246bb5a27baec7526711afe",
+  "branch": "codex/exp-platform-da-source-001",
+  "source_prefix": ".",
+  "created_utc": "2026-12-11T10:36:20.169879+00:00",
+  "baseline_manifests": [
+    {
+      "path": "provenance/project-layout-manifest.json",
+      "bytes": 929724,
+      "sha256": "d9a3d099f8e4b503535b648e982217dc8ab502ed97bc0063da86d00eb40819e0"
+    },
+    {
+      "path": "DATASETS.json",
+      "bytes": 105486,
+      "sha256": "a1e00bfa829cf3b531f48ead16ba5348385755959246bc118d8b44baee9b2a71"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 #pragma once
+#include "hbf_eventlab/common/read_source.hpp"
 #include "hbf_eventlab/common/host_protocol.hpp"
 #include "hbf_eventlab/common/write_observation.hpp"
 #include "hbf_eventlab/interfaces/execution_policy.hpp"
@@ -50,7 +51,16 @@ struct StatReadWindowReleased {
 enum class ReadServiceKind { Cache, Sense };
 // Actual cache pin / successful sense issue, not an arrival-time prediction.
 struct StatReadServed { TransferAttemptId id; ReadServiceKind kind; std::optional<std::uint64_t> bank_ticket; Tick at; };
-using StatisticsEvent=std::variant<StatGlobalDefined,StatInputRegistered,StatWorkDefined,StatGlobalReleased,
+struct StatReadSourceSelected {
+    CommandKey command;
+    std::uint64_t selection_id;
+    Tick at;
+    std::uint32_t bytes;
+    SourceIdentity source;
+};
+// Successful program completion publishes the immutable physical version.
+struct StatPageProgrammed { DluKey dlu; PhysicalNandAddress physical; std::uint64_t erase_epoch; Tick at; };
+using StatisticsEvent=std::variant<StatReadSourceSelected,StatPageProgrammed,StatGlobalDefined,StatInputRegistered,StatWorkDefined,StatGlobalReleased,
     StatWorkFinished,StatGlobalFinished,StatAttemptStarted,StatAttemptLinked,
     StatAttemptAdvanced,StatAttemptDelivered,StatAttemptAssessed,StatPendingInitialized,StatDluObserved,StatBankOperationStarted,StatBankOperationFinished,
     StatReadWindowEntered,StatReadWindowRemoved,StatReadWindowReleased,StatReadServed>;

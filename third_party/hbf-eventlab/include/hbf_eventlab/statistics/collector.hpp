@@ -125,6 +125,9 @@ private:
     void write_bank_json(std::ostream&,Tick) const;
     void record(const StatReadWindowEntered&); void record(const StatReadWindowRemoved&);
     void record(const StatReadWindowReleased&); void record(const StatReadServed&);
+    // Source identities do not contribute another service or bank operation.
+    void record(const StatReadSourceSelected&) {}
+    void record(const StatPageProgrammed&) {}
     void write_read_json(std::ostream&) const;
     std::map<TransferAttemptId,ReadTiming> read_paths_;
     std::vector<StatReadWindowReleased> read_window_releases_;
