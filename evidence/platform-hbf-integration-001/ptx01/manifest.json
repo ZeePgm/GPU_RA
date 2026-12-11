@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-hbf-integration-001",
+  "run_id": "ptx01",
+  "version": "platform",
+  "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+  "code_tree": "9cf3823a37d5508717dacba284794d0d59539b7f",
+  "base_commit": "87d5bbedb8f764b214261b01d6119167435a789c",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-hbf-integration-001/ptx01"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 2301,
+      "sha256": "c639697ae8bcc48d382f760112c13677674eda659f5bbbbee05f19d4f4e5d6bd"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 900,
+      "sha256": "12d024571ee62c5877b1b3ddc2e3dad290d25affc270614011ec888d7c7758d2"
+    },
+    {
+      "path": "run.json",
+      "bytes": 2535,
+      "sha256": "2cbac6f5b6edb1fd7ec3c3e98c77bd927a81a531ca24565757e655b7d72bebc7"
+    }
+  ],
+  "file_count": 3,
+  "total_bytes": 5736,
+  "input_objects": [
+    {
+      "storage_path": "inputs/bdb7c263ea8b9ce56bfa09ef4f010ad07be24be776a5679376e1ed2e7ded7bac",
+      "bytes": 2088424,
+      "sha256": "bdb7c263ea8b9ce56bfa09ef4f010ad07be24be776a5679376e1ed2e7ded7bac"
+    }
+  ]
+}

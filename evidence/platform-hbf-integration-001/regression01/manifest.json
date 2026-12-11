@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-hbf-integration-001",
+  "run_id": "regression01",
+  "version": "platform",
+  "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+  "code_tree": "9cf3823a37d5508717dacba284794d0d59539b7f",
+  "base_commit": "87d5bbedb8f764b214261b01d6119167435a789c",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-hbf-integration-001/regression01"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 2301,
+      "sha256": "c639697ae8bcc48d382f760112c13677674eda659f5bbbbee05f19d4f4e5d6bd"
+    },
+    {
+      "path": "data/ctest.log",
+      "bytes": 70782,
+      "sha256": "6769ac44f7c906efb9c9a86bf485db289a799959a32d73824464f113635f2f2b"
+    },
+    {
+      "path": "data/ptx-address.log",
+      "bytes": 101,
+      "sha256": "4dd1b1e8f95b8d448ca7cf0c5542d3beaa6d56203cab6f3b25e5060b41917970"
+    },
+    {
+      "path": "data/region-record.json",
+      "bytes": 1182,
+      "sha256": "4f32af01bd8c1aa5aafebcb9ebdebba2dd83f1adf113a0aaba2b008aafae4fff"
+    },
+    {
+      "path": "data/region-replay.json",
+      "bytes": 691,
+      "sha256": "9e96f4829ed809853320a70a2649fb2a7bb2b444e165910f66dffc41026e6218"
+    },
+    {
+      "path": "data/region-trace/events-0.jsonl",
+      "bytes": 1121,
+      "sha256": "42ae4de7664d832b0e24521d7532f8bf1402f9acb74d162e7484e0d32a35e4d6"
+    },
+    {
+      "path": "data/region-trace/events-1.jsonl",
+      "bytes": 1373,
+      "sha256": "3c93d8abd248546bf1f61745e357d19ea0487f44dc681316e4af1e6d277c57f3"
+    },
+    {
+      "path": "data/region-trace/events-2.jsonl",
+      "bytes": 357,
+      "sha256": "20612171c28e4d2301e4e37f0f4b6aac7f75cb7b6179db614b1e2b564433e057"
+    },
+    {
+      "path": "data/region-trace/footer.json",
+      "bytes": 1486,
+      "sha256": "4dbbaa951927450fe9fabd4b8ed301a9667b9aedd6edafde183ea66ca4bff0df"
+    },
+    {
+      "path": "data/region-trace/header.json",
+      "bytes": 3202,
+      "sha256": "b5c262653a6e7bffc6e08eba2d0a33e48dcb1a357f1ced78a304fff977a7b052"
+    },
+    {
+      "path": "data/summary.json",
+      "bytes": 129,
+      "sha256": "6e1d99d7adda0a844d1207f017573be56f9c7abcbe8c1b2a8ec8b1423bc33c50"
+    },
+    {
+      "path": "data/tile-record.json",
+      "bytes": 583,
+      "sha256": "f34cc81d81568ebb17267e93776813d8515a1b0d65ad9a0727620d98807d7198"
+    },
+    {
+      "path": "data/tile-replay.json",
+      "bytes": 691,
+      "sha256": "6601ac592b4d808d5d82736a6a6c16107e8c4c14e158b6a23f816f09a4ca159e"
+    },
+    {
+      "path": "data/tile-trace/events-0.jsonl",
+      "bytes": 3057,
+      "sha256": "2ca5f952d9d052b249c0a13267caa2a102c9e8c95937eb806752ebd2135560f7"
+    },
+    {
+      "path": "data/tile-trace/events-1.jsonl",
+      "bytes": 3357,
+      "sha256": "8632bab14dd3eb4607e406afd68f1af8306a15c3c18ee05720370d891ca31a03"
+    },
+    {
+      "path": "data/tile-trace/events-2.jsonl",
+      "bytes": 3253,
+      "sha256": "3980822312d3194e490e206f7ed1260a5993036e29ac02661e188b7b7de88157"
+    },
+    {
+      "path": "data/tile-trace/events-3.jsonl",
+      "bytes": 3608,
+      "sha256": "8036ed7048fbf18aa290a1c3e4e8051af2a4acf9b87b8052da5b15eb9d2996bc"
+    },
+    {
+      "path": "data/tile-trace/events-4.jsonl",
+      "bytes": 3402,
+      "sha256": "b7f27a204236530b6eaf416aac87e62d76dc92292753292578207de4c1d2f4de"
+    },
+    {
+      "path": "data/tile-trace/events-5.jsonl",
+      "bytes": 2704,
+      "sha256": "c95f9835bafdcc4c90dcfc092a1fceb4e850721ff6ebd0a53f4d71568b58acb5"
+    },
+    {
+      "path": "data/tile-trace/events-6.jsonl",
+      "bytes": 3521,
+      "sha256": "696eac99c640201bf99ed62c8c3a413e6a43ad23531139de55ca43170772319b"
+    },
+    {
+      "path": "data/tile-trace/events-7.jsonl",
+      "bytes": 2113,
+      "sha256": "f8c8d18077e7371b490664df98712b61f8a5f72b5263f70ae4dada8938562202"
+    },
+    {
+      "path": "data/tile-trace/footer.json",
+      "bytes": 2473,
+      "sha256": "1345911634efce08a29499fbf9489cdb60ef3c61feb8428f6c1db80b79d26771"
+    },
+    {
+      "path": "data/tile-trace/header.json",
+      "bytes": 3184,
+      "sha256": "df5c385c3418bb0b5f86cac304d54274b99e3885d32b5d250173de891a76fc7b"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 454,
+      "sha256": "578576e109ceb68304a4c23bfe3f76d9a74830de4524d8df8972429d815df564"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 900,
+      "sha256": "12d024571ee62c5877b1b3ddc2e3dad290d25affc270614011ec888d7c7758d2"
+    },
+    {
+      "path": "job.json",
+      "bytes": 142,
+      "sha256": "71a89b04d4feace159f81cfeadb1133742e8ae62024d9457acf8c2173392eebb"
+    },
+    {
+      "path": "launch.lock",
+      "bytes": 103,
+      "sha256": "55132b1c7d93d8b18164ae3bd0909e47fae05c4f6c0184bd1bff17bf0f0f3335"
+    },
+    {
+      "path": "launch.ps1",
+      "bytes": 3710,
+      "sha256": "a532ba139a57f32d193b42971a416316cd257755ea5900e644e32ea7679237da"
+    },
+    {
+      "path": "run-job-linux",
+      "bytes": 16984,
+      "sha256": "34d8c4fc20f19b53c57fea21e9958efe1c7cfe4cfff910f0f3ab79009ab9ddff"
+    },
+    {
+      "path": "run.json",
+      "bytes": 3818,
+      "sha256": "c30d995fd2fa0641bbda172be66239ed5fd95c142e23c1ddaec9354d81d7b617"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "file_count": 32,
+  "total_bytes": 140782,
+  "input_objects": [
+    {
+      "storage_path": "inputs/f09b12fedfb3d98c37ce6d3f5b3def210d2dd9b39f99e06034c5694461886d7c",
+      "bytes": 2346208,
+      "sha256": "f09b12fedfb3d98c37ce6d3f5b3def210d2dd9b39f99e06034c5694461886d7c"
+    },
+    {
+      "storage_path": "inputs/da159087fefcab0f16d806b2ec6f0efb96249d949fd410f39eee4147b1dd5500",
+      "bytes": 1050160,
+      "sha256": "da159087fefcab0f16d806b2ec6f0efb96249d949fd410f39eee4147b1dd5500"
+    }
+  ]
+}

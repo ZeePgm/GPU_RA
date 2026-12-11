@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-hbf-integration-001",
+  "run_id": "inference01",
+  "version": "platform",
+  "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+  "code_tree": "9cf3823a37d5508717dacba284794d0d59539b7f",
+  "base_commit": "87d5bbedb8f764b214261b01d6119167435a789c",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "Qwen3-0.6B 的四种模式生成相同 token 12 和 607744 字节 logits。RAM 和 SSD 各向 GPU 交付 18874368 字节真实权重。",
+  "manifest": "evidence/platform-hbf-integration-001/inference01/manifest.json",
+  "manifest_sha256": "28f7b0d5479e208fbbf5423b1a145904e9fc9b514c236477d9d5c92ec33b83ee",
+  "created_utc": "2026-12-11T10:00:15.586574+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

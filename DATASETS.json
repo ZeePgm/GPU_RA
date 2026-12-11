@@ -2677,6 +2677,158 @@
         "relative_to": "data_root.parent",
         "path": "runs/platform-moe-001/ali-cost-replay-002"
       }
+    },
+    {
+      "experiment_id": "platform-hbf-integration-001",
+      "run_id": "cpu02",
+      "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+      "manifest": {
+        "path": "evidence/platform-hbf-integration-001/cpu02/manifest.json",
+        "bytes": 58241,
+        "sha256": "2300f61842302fb621aa2f98ad1b02086d81477fbaa74797668dd4aadc6373ed"
+      },
+      "report": {
+        "path": "reports/platform-hbf-integration-001/cpu02.json",
+        "bytes": 878,
+        "sha256": "8399552290fd619c5db37f47e7f27eb25b71db436818635e3bc5ea4b9ca75c8a"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-hbf-integration-001/cpu02"
+      }
+    },
+    {
+      "experiment_id": "platform-hbf-integration-001",
+      "run_id": "regression01",
+      "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+      "manifest": {
+        "path": "evidence/platform-hbf-integration-001/regression01/manifest.json",
+        "bytes": 5984,
+        "sha256": "519ba258dc96d31f2f26498481a3fdc5ffbf6cb38bc9683c353bf9b1b9df7ec4"
+      },
+      "report": {
+        "path": "reports/platform-hbf-integration-001/regression01.json",
+        "bytes": 815,
+        "sha256": "dee0d27c40209beb6572edf883a4203f4f32c990dc701879538a7bb24d5809c3"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-hbf-integration-001/regression01"
+      }
+    },
+    {
+      "experiment_id": "platform-hbf-integration-001",
+      "run_id": "ptx03",
+      "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+      "manifest": {
+        "path": "evidence/platform-hbf-integration-001/ptx03/manifest.json",
+        "bytes": 101954,
+        "sha256": "88a09f41ea4942352dd7c6566e11d369d61913c96b288f290a94b1b059bd6bbe"
+      },
+      "report": {
+        "path": "reports/platform-hbf-integration-001/ptx03.json",
+        "bytes": 863,
+        "sha256": "f5d189b2081797b4b85f46689b222677a03aa855d4ba4ef20531bccdcc40927a"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-hbf-integration-001/ptx03"
+      }
+    },
+    {
+      "experiment_id": "platform-hbf-integration-001",
+      "run_id": "tiles01",
+      "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+      "manifest": {
+        "path": "evidence/platform-hbf-integration-001/tiles01/manifest.json",
+        "bytes": 11336,
+        "sha256": "3b26e60db9bc3ee0127360201f5a38bd9a478a999b33d97166d4d081827151a9"
+      },
+      "report": {
+        "path": "reports/platform-hbf-integration-001/tiles01.json",
+        "bytes": 877,
+        "sha256": "d633f57d8e1f028871ad64daddb5b417bd016a4527daec9e3eb4da1a9422a43e"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-hbf-integration-001/tiles01"
+      }
+    },
+    {
+      "experiment_id": "platform-hbf-integration-001",
+      "run_id": "inference01",
+      "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+      "manifest": {
+        "path": "evidence/platform-hbf-integration-001/inference01/manifest.json",
+        "bytes": 8040,
+        "sha256": "28f7b0d5479e208fbbf5423b1a145904e9fc9b514c236477d9d5c92ec33b83ee"
+      },
+      "report": {
+        "path": "reports/platform-hbf-integration-001/inference01.json",
+        "bytes": 870,
+        "sha256": "e759c1d0b1197a4da68ed2f93dfb42634ff8c797f9dae580be419aca618e9a02"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-hbf-integration-001/inference01"
+      }
+    },
+    {
+      "experiment_id": "platform-hbf-integration-001",
+      "run_id": "cpu01",
+      "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+      "manifest": {
+        "path": "evidence/platform-hbf-integration-001/cpu01/manifest.json",
+        "bytes": 1621,
+        "sha256": "cfad11d8d60cf1990806f00cf9d7ddeeab0094a732255fccedddbf18f9814e68"
+      },
+      "report": {
+        "path": "reports/platform-hbf-integration-001/cpu01.json",
+        "bytes": 843,
+        "sha256": "814ee506a3052d0b5fbe91fcae8a4da68caf952bbffee3fc309b357f5633c0d5"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-hbf-integration-001/cpu01"
+      }
+    },
+    {
+      "experiment_id": "platform-hbf-integration-001",
+      "run_id": "ptx01",
+      "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+      "manifest": {
+        "path": "evidence/platform-hbf-integration-001/ptx01/manifest.json",
+        "bytes": 1185,
+        "sha256": "864274f78fe5049bb0ccedbcaba2cec5c9978973a17f97cc1639ae5747fddafe"
+      },
+      "report": {
+        "path": "reports/platform-hbf-integration-001/ptx01.json",
+        "bytes": 844,
+        "sha256": "71061a33f75e4c6d1fb0982481ae4f058f9ccfabe078d08fb14b04ec6be27b90"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-hbf-integration-001/ptx01"
+      }
+    },
+    {
+      "experiment_id": "platform-hbf-integration-001",
+      "run_id": "ptx02",
+      "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+      "manifest": {
+        "path": "evidence/platform-hbf-integration-001/ptx02/manifest.json",
+        "bytes": 1835,
+        "sha256": "c18d66a2aa49e5cedfbce6e58ba5ca4cec5471402e7f37975c3ab0f7be896055"
+      },
+      "report": {
+        "path": "reports/platform-hbf-integration-001/ptx02.json",
+        "bytes": 840,
+        "sha256": "eddabdcda5f78fb9153856a3397f46c86375599ebbb1dc75186fdee0ee79254e"
+      },
+      "storage": {
+        "relative_to": "data_root.parent",
+        "path": "runs/platform-hbf-integration-001/ptx02"
+      }
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-hbf-integration-001",
+  "run_id": "ptx03",
+  "version": "platform",
+  "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+  "code_tree": "9cf3823a37d5508717dacba284794d0d59539b7f",
+  "base_commit": "87d5bbedb8f764b214261b01d6119167435a789c",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "真实 CUDA 在 4 KiB、64 B、32 B 门控下录制 6、384、768 个请求。隐藏 GPU 的回放逐条匹配并达到相同完成时刻。",
+  "manifest": "evidence/platform-hbf-integration-001/ptx03/manifest.json",
+  "manifest_sha256": "88a09f41ea4942352dd7c6566e11d369d61913c96b288f290a94b1b059bd6bbe",
+  "created_utc": "2026-12-11T10:00:13.725439+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

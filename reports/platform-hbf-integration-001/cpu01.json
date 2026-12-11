@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-hbf-integration-001",
+  "run_id": "cpu01",
+  "version": "platform",
+  "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+  "code_tree": "9cf3823a37d5508717dacba284794d0d59539b7f",
+  "base_commit": "87d5bbedb8f764b214261b01d6119167435a789c",
+  "run_status": "launch_failed",
+  "exit_code": 1,
+  "verdict": "inconclusive",
+  "conclusion": "启动前登记因 Python 路径为符号链接结束。cpu02 使用普通文件路径后完成正式运行。",
+  "manifest": "evidence/platform-hbf-integration-001/cpu01/manifest.json",
+  "manifest_sha256": "cfad11d8d60cf1990806f00cf9d7ddeeab0094a732255fccedddbf18f9814e68",
+  "created_utc": "2026-12-11T10:00:19.431898+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

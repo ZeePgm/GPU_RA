@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-hbf-integration-001",
+  "run_id": "tiles01",
+  "version": "platform",
+  "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+  "code_tree": "9cf3823a37d5508717dacba284794d0d59539b7f",
+  "base_commit": "87d5bbedb8f764b214261b01d6119167435a789c",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "192 个 Tile、6144 次真实 F16 加载和 128 次 64 B 首次触碰得到预期结果，三种模式输出与原生整行和切片逐字节相同。",
+  "manifest": "evidence/platform-hbf-integration-001/tiles01/manifest.json",
+  "manifest_sha256": "3b26e60db9bc3ee0127360201f5a38bd9a478a999b33d97166d4d081827151a9",
+  "created_utc": "2026-12-11T10:00:13.969687+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

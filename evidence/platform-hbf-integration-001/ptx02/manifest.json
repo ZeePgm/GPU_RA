@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-hbf-integration-001",
+  "run_id": "ptx02",
+  "version": "platform",
+  "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+  "code_tree": "9cf3823a37d5508717dacba284794d0d59539b7f",
+  "base_commit": "87d5bbedb8f764b214261b01d6119167435a789c",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-hbf-integration-001/ptx02"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 2301,
+      "sha256": "c639697ae8bcc48d382f760112c13677674eda659f5bbbbee05f19d4f4e5d6bd"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 900,
+      "sha256": "12d024571ee62c5877b1b3ddc2e3dad290d25affc270614011ec888d7c7758d2"
+    },
+    {
+      "path": "run.json",
+      "bytes": 3497,
+      "sha256": "79637a96e4869b6c80c4c0bfba6af82b9aa896105c2f727dd379c56cfc80e51b"
+    }
+  ],
+  "file_count": 3,
+  "total_bytes": 6698,
+  "input_objects": [
+    {
+      "storage_path": "inputs/bdb7c263ea8b9ce56bfa09ef4f010ad07be24be776a5679376e1ed2e7ded7bac",
+      "bytes": 2088424,
+      "sha256": "bdb7c263ea8b9ce56bfa09ef4f010ad07be24be776a5679376e1ed2e7ded7bac"
+    },
+    {
+      "storage_path": "inputs/a49b0ea438b4999fac622672a1c5a9deaad73dbfcdf9fb33d37ab7aab579d532",
+      "bytes": 42947336,
+      "sha256": "a49b0ea438b4999fac622672a1c5a9deaad73dbfcdf9fb33d37ab7aab579d532"
+    },
+    {
+      "storage_path": "inputs/5346016879883ef160b1e8bf039b8640a219a42f6c4dbff24bb36e3da96cb7ef",
+      "bytes": 1350672,
+      "sha256": "5346016879883ef160b1e8bf039b8640a219a42f6c4dbff24bb36e3da96cb7ef"
+    },
+    {
+      "storage_path": "inputs/28ae5a8dc360488581f0aaa53924092cbcefa505758df2310b936ef805df125f",
+      "bytes": 96256,
+      "sha256": "28ae5a8dc360488581f0aaa53924092cbcefa505758df2310b936ef805df125f"
+    }
+  ]
+}

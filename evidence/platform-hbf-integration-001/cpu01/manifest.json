@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "kind": "external-experiment-run",
+  "experiment_id": "platform-hbf-integration-001",
+  "run_id": "cpu01",
+  "version": "platform",
+  "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+  "code_tree": "9cf3823a37d5508717dacba284794d0d59539b7f",
+  "base_commit": "87d5bbedb8f764b214261b01d6119167435a789c",
+  "storage": {
+    "relative_to": "data_root.parent",
+    "path": "runs/platform-hbf-integration-001/cpu01"
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "bytes": 2301,
+      "sha256": "c639697ae8bcc48d382f760112c13677674eda659f5bbbbee05f19d4f4e5d6bd"
+    },
+    {
+      "path": "experiment.json",
+      "bytes": 900,
+      "sha256": "12d024571ee62c5877b1b3ddc2e3dad290d25affc270614011ec888d7c7758d2"
+    },
+    {
+      "path": "run.json",
+      "bytes": 3334,
+      "sha256": "5aee7856f27bb7d2dcb742d03ce438d0ef18105beac9393a35b15215d448b723"
+    }
+  ],
+  "file_count": 3,
+  "total_bytes": 6535,
+  "input_objects": [
+    {
+      "storage_path": "inputs/f09b12fedfb3d98c37ce6d3f5b3def210d2dd9b39f99e06034c5694461886d7c",
+      "bytes": 2346208,
+      "sha256": "f09b12fedfb3d98c37ce6d3f5b3def210d2dd9b39f99e06034c5694461886d7c"
+    },
+    {
+      "storage_path": "inputs/b9074a42e8fd7a3a6d1f4a3d74611541efc00f8c65f85f27d9b9a6dc7fd6d32f",
+      "bytes": 273688,
+      "sha256": "b9074a42e8fd7a3a6d1f4a3d74611541efc00f8c65f85f27d9b9a6dc7fd6d32f"
+    },
+    {
+      "storage_path": "inputs/f116fb8bb3237b7ee6acb2ea5058f4459ec6eb83f9bdbc890035935d45086a72",
+      "bytes": 4069679200,
+      "sha256": "f116fb8bb3237b7ee6acb2ea5058f4459ec6eb83f9bdbc890035935d45086a72"
+    }
+  ]
+}

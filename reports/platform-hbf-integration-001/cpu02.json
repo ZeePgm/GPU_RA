@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-hbf-integration-001",
+  "run_id": "cpu02",
+  "version": "platform",
+  "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+  "code_tree": "9cf3823a37d5508717dacba284794d0d59539b7f",
+  "base_commit": "87d5bbedb8f764b214261b01d6119167435a789c",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "74 组确定性配置逐父请求与统计精确回放，通过 16 通道映射、动态缓存、信用、字节往返及标准 Region/Tile 回放验收。",
+  "manifest": "evidence/platform-hbf-integration-001/cpu02/manifest.json",
+  "manifest_sha256": "2300f61842302fb621aa2f98ad1b02086d81477fbaa74797668dd4aadc6373ed",
+  "created_utc": "2026-12-11T10:00:13.219008+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}

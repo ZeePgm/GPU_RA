@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-hbf-integration-001",
+  "run_id": "regression01",
+  "version": "platform",
+  "code_commit": "8ec1fcdc022f0454d4346fe901bfc5de5738e133",
+  "code_tree": "9cf3823a37d5508717dacba284794d0d59539b7f",
+  "base_commit": "87d5bbedb8f764b214261b01d6119167435a789c",
+  "run_status": "completed",
+  "exit_code": 0,
+  "verdict": "passed",
+  "conclusion": "542 项 CTest、3 项 PTX 地址单测和旧格式 Region/Tile 回放通过。",
+  "manifest": "evidence/platform-hbf-integration-001/regression01/manifest.json",
+  "manifest_sha256": "519ba258dc96d31f2f26498481a3fdc5ffbf6cb38bc9683c353bf9b1b9df7ec4",
+  "created_utc": "2026-12-11T10:00:13.364877+00:00",
+  "verification_scope": "Run identity and data integrity; scientific acceptance is supplied by the experiment author."
+}
