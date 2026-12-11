@@ -12,6 +12,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--lib", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--reuse-check", type=Path)
     a = parser.parse_args()
     a.out.mkdir(parents=True, exist_ok=False)
     image = bytes(((i*37)^(i>>4)^(i>>9)^(i>>13)) & 255 for i in range(80*4096))
@@ -95,7 +96,25 @@ def main():
     try: replay("verify",mutated,a.lib,image,a.out/"one-ps-mutation")
     except ValueError as e: assert "semantic replay mismatch" in str(e)
     else: raise ValueError("modified target endpoint verified")
-    put(a.out/"summary.json",{"status":"passed","library_sha256":identity(a.lib),"cases":rows,
+    edge={}
+    if a.reuse_check:
+        import json
+        import subprocess
+        for mode in ("ram_store","ssd_store"):
+            d=a.out/("reuse-"+mode);d.mkdir()
+            put(d/"session.json",case(image,d/"bytes",slots=1,mode=mode))
+            run=subprocess.run([a.reuse_check,d/"session.json"],check=True,capture_output=True,text=True)
+            value=json.loads(run.stdout);put(d/"result.json",value);edge[mode]=value["status"]
+        d=a.out/"full-sectors";d.mkdir()
+        cfg={**baseline,"sector_requests":False};put(d/"session.json",cfg)
+        with Session(a.lib,d/"session.json",image) as session:
+            try: session.submit(63,65)
+            except RuntimeError as error: assert "partial demand" in str(error)
+            else: raise AssertionError("unsupported partial parent acquired by controller")
+            ticket=session.submit(64,64)
+            assert session.resolve(ticket,64)[2]==image[64:128] and session.stats()["pending_parents"]==0
+        edge["invalid_parent_rolled_back"]=True
+    put(a.out/"summary.json",{"status":"passed","library_sha256":identity(a.lib),"cases":rows,"additional_boundaries":edge,
         "host_failure_held":True,"cancelled_and_late_held":True,"bounded_admission":True,
         "one_ps_mutation_rejected":True,"counterfactual_target_ps":simulation["logical"]["target_elapsed_ps"]})
 
