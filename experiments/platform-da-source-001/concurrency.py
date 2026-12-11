@@ -28,7 +28,7 @@ def main():
         subprocess.run([a.bench,"--mode",mode,"--metadata",native,"--steps",str(a.steps),"--compute-iters","8192"],check=True)
         reference=json.loads(native.read_text())
         assert reference["correct"] and reference["binary_version"]==80
-        for mshrs,mocs in [(2,32),(16,32),(16,1)]:
+        for mshrs,mocs in [(2,256),(16,256),(16,1)]:
             dest=a.out/f"{mode}-mshr{mshrs}-mocs{mocs}";dest.mkdir()
             cfg=case(image,dest/"bytes",channels=2,name="upstream-latency-nodes",record=False)
             cfg.update(gpu_mshrs=mshrs,gpu_max_outstanding=32,ticket_limit=32)
