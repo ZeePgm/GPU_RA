@@ -34,10 +34,11 @@ struct Live {
         if(epoch) emit(Event::EpochEnd);
         epoch=e;emit(Event::EpochBegin);
     }
+    U64 unit=4096;
     void input(const MediaRecord& r){
-        if(r.request!=++parents || r.batch!=batches || r.bytes!=4096 || r.logical%4096) fail("UNEXPECTED_PTX_REQUEST",6);
+        if(r.request!=++parents || r.batch!=batches || r.bytes!=unit || r.logical%unit) fail("UNEXPECTED_PTX_REQUEST",6);
         emit(Event::ReadSubmitted,{{"parent_id",std::to_string(r.request)},{"batch",std::to_string(r.batch)},{"slot",std::to_string(r.slot)},
-            {"logical",std::to_string(r.logical)},{"bytes","4096"},{"offered_ps",std::to_string(r.arrival)}});
+            {"logical",std::to_string(r.logical)},{"bytes",std::to_string(unit)},{"offered_ps",std::to_string(r.arrival)}});
     }
     void completion(const MediaRecord& r){
         if(r.status!=static_cast<U64>(hbflab::Status::Ok)) fail("MISSING_COMPLETION",6);
@@ -60,12 +61,13 @@ Json write_live(const std::filesystem::path& dir,TraceOptions opt){
     const auto hraw=contents(dir/"header.json",16*1024*1024);const auto hdr=parse(hraw),footer=parse(contents(dir/"status.json",65536));
     if(hdr.at("schema")!="gpu-ra.media.v1" || !footer.at("complete").get<bool>() || hdr.at("record_bytes")!=sizeof(MediaRecord)) fail("TRACE_TRUNCATED",9);
     auto& h=opt.header;h["clock"]="live_ptx_wall";h["access_semantics"]="page_first_touch_per_epoch_v1";
+    if(hdr.contains("effective_ini")) h.update(media_evidence_header(read_media_settings(hdr)));
     h["media"]=Json::object();h["ranges"]=Json::array();
     for(const auto* k:{"pages_per_block","blocks_per_bank","max_events_per_batch"})h["media"][k]=std::to_string(hdr.at("media").at(k).get<U64>());
     for(const auto& p:hdr.at("ranges")) h["ranges"].push_back({{"storage",p.at("name")},{"logical",std::to_string(p.at("logical").get<U64>())},{"valid",std::to_string(p.at("bytes").get<U64>())}});
     h["capture_schema"]=hdr.at("schema");h["capture_sha256"]=footer.at("chain");
     const auto limit=hdr.at("chunk_records").get<U64>();if(!limit || limit>8192) fail("TRACE_TRUNCATED",9);
-    Live obj(std::move(opt));obj.emit(Event::Initialization);
+    Live obj(std::move(opt));obj.unit=hdr.value("gpu_request_bytes",4096u);obj.emit(Event::Initialization);
     std::string chain=hbflab::sha256(hraw);std::vector<MediaRecord> cohort;U64 bytes=0;
     auto flush=[&]{
         if(cohort.empty()) return;obj.advance(cohort.front().epoch+1);
@@ -93,10 +95,11 @@ Json write_live(const std::filesystem::path& dir,TraceOptions opt){
 Json replay_live(const Recorded& r){
     const auto& h=r.header;const auto& m=h.at("media");
     auto opts=gpu_ra::backend_options({static_cast<unsigned>(number(m.at("pages_per_block"))),static_cast<unsigned>(number(m.at("blocks_per_bank"))),number(m.at("max_events_per_batch"))});
+    if(h.contains("effective_ini")) configure_backend(opts,h);
     hbflab::TimingBackend backend(opts);std::vector<std::pair<U64,U64>> layout;
     for(const auto& s:h.at("ranges")) layout.emplace_back(number(s.at("logical")),number(s.at("valid")));
     gpu_ra::reserve_layout(backend,opts,layout);
-    Live obj({},&r);obj.emit(Event::Initialization);std::set<U64> pages;
+    Live obj({},&r);obj.unit=opts.media.configured()?opts.media.request_bytes:4096u;obj.emit(Event::Initialization);std::set<U64> pages;
     while(obj.seq<r.events.size() && (r.events.at(obj.seq).at("event")==name(Event::EpochBegin) ||
           r.events.at(obj.seq).at("event")==name(Event::ReadSubmitted) || r.events.at(obj.seq).at("event")==name(Event::EpochEnd))){
         if(r.events.at(obj.seq).at("event")==name(Event::EpochEnd) && obj.seq+1<r.events.size() && r.events.at(obj.seq+1).at("event")==name(Event::RunEnd)) break;
@@ -106,8 +109,8 @@ Json replay_live(const Recorded& r){
             const auto& e=r.events.at(obj.seq);const auto logical=number(e.at("logical"));
             const auto range=std::find_if(layout.begin(),layout.end(),[&](auto p){return logical>=p.first && logical-p.first<p.second;});
             if(rows.size()>=16 || range==layout.end() || !pages.insert(logical).second) fail("UNEXPECTED_PTX_REQUEST",6);
-            MediaRecord row{};row.epoch=obj.epoch-1;row.batch=obj.batches;row.request=obj.parents+1;row.slot=rows.size();row.logical=logical;row.bytes=4096;row.arrival=arrival;
-            obj.input(row);rows.push_back(row);reads.push_back({arrival,{{logical,4096}}});
+            MediaRecord row{};row.epoch=obj.epoch-1;row.batch=obj.batches;row.request=obj.parents+1;row.slot=rows.size();row.logical=logical;row.bytes=obj.unit;row.arrival=arrival;
+            obj.input(row);rows.push_back(row);reads.push_back({arrival,{{logical,static_cast<unsigned>(obj.unit)}}});
         }
         if(rows.empty())fail("MISSING_COMPLETION",6);
         U64 rank=0;gpu_ra::service_cohort(backend,reads,[&](size_t i,const hbflab::ReadResult& result){

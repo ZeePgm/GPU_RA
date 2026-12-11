@@ -17,8 +17,9 @@ COMPARE = {"eq": operator.eq, "ne": operator.ne, "lt": operator.lt, "gt": operat
 MASK = 2**64 - 1
 
 
-def evaluate(code, indirect_base, predicate=True):
-    memory = {"gpu_ra_page_state_convert": 0x1000, 0x1000: 0x2000, 0x1008: len(RANGES), 0x1050: 0x4000}
+def evaluate(code, indirect_base, predicate=True, gate_bytes=4096):
+    memory = {"gpu_ra_page_state_convert": 0x1000, 0x1000: 0x2000, 0x1008: len(RANGES), 0x1050: 0x4000,
+              0x1058: gate_bytes-1, 0x1060: gate_bytes.bit_length()-1}
     for index, (base, size, first_page) in enumerate(RANGES):
         entry = 0x2000 + 64 * index
         memory.update({entry: base, entry+8: size, entry+16: first_page, entry+32: index})
@@ -89,6 +90,13 @@ class RangeTests(unittest.TestCase):
                             with self.subTest(width=width, address=address, delta=delta, detail=detailed):
                                 self.assertEqual(evaluate(code, address-delta), expected)
                                 self.assertEqual(evaluate(code, address-delta, False), ("native",))
+
+    def test_sector_offsets(self):
+        line = "ld.global.u32 %r1, [%rd];"
+        code = instrument_load(line, "convert", 0, LOAD.match(line), 4, False)
+        for width in (32, 64):
+            self.assertEqual(evaluate(code, RANGES[0][0]+width+4, gate_bytes=width), ("gate", 0, 8, 4))
+            self.assertEqual(evaluate(code, RANGES[0][0]+width-2, gate_bytes=width), ("error",))
 
     def test_other_memory_operands(self):
         for line in ("@%p st.global.u32 [%rd], %r0;", "@%p atom.global.add.u32 %r0,[%rd],%r1;",

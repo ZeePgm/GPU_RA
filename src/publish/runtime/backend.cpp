@@ -1,4 +1,5 @@
 #include "hbflab/backend.hpp"
+#include "configured_reads.hpp"
 #include <algorithm>
 #include <map>
 #include <set>
@@ -10,12 +11,14 @@ void require(bool okay, const char *why) {
     throw std::runtime_error(why);
 }
 ResolvedSimulationConfiguration configuration(const BackendOptions &o) {
-  if (o.geometry.host_channels != 1 || o.resident_fragments < 64 ||
+  if (o.media.configured()) return gpu_ra::resolved_media(o.media);
+  if (o.resident_fragments < 64 ||
       !o.max_events_per_batch)
-    throw std::invalid_argument("one channel, at least 64 resident fragments "
+    throw std::invalid_argument("at least 64 resident fragments "
                                 "and a positive event budget required");
   SimulationConfiguration c;
   c.device.geometry = o.geometry;
+  if(o.geometry.host_channels>1) c.address.interleave_bytes=4096;
   c.device.capabilities = {256, 4, false, true};
   c.device.selected = {o.outstanding, Tick{10000000},
                        o.geometry.block_group_dlus()};
@@ -350,10 +353,22 @@ struct TimingBackend::Impl {
   }
 };
 TimingBackend::TimingBackend(BackendOptions o)
-    : impl_(std::make_unique<Impl>(o)) {}
+    {
+  if (!o.media.configured() && o.geometry.host_channels>1) {
+    std::ostringstream ini;
+    write_effective_configuration(ini,configuration(o));
+    o.media=gpu_ra::read_media_settings({{"effective_ini",ini.str()}});
+  }
+  if (o.media.configured()) configured_=std::make_unique<gpu_ra::ConfiguredReads>(o.media);
+  else impl_=std::make_unique<Impl>(o);
+}
 TimingBackend::~TimingBackend() = default;
-std::uint64_t TimingBackend::now_ps() const { return impl_->now(); }
+std::uint64_t TimingBackend::now_ps() const {
+  if (configured_) return configured_->now();
+ return impl_->now(); }
 bool TimingBackend::drained() const {
+  if (configured_) return configured_->drained();
+
   const auto &s = *impl_;
   return !s.poisoned && s.parents.empty() && s.globals.empty() &&
          s.session->host().activity().drained() &&
@@ -361,15 +376,21 @@ bool TimingBackend::drained() const {
          !s.session->next_event_time();
 }
 BackendStats TimingBackend::statistics() const {
+  if (configured_) return configured_->stats();
+
   auto out = impl_->stats;
   out.device = impl_->session->device().statistics();
   out.host = impl_->session->host().statistics();
   return out;
 }
 std::uint64_t TimingBackend::reserve_at(std::uint64_t base,std::uint64_t bytes) {
+  if (configured_) return configured_->reserve_at(base,bytes);
+
  auto& s=*impl_;require(!s.streaming && !s.poisoned && !s.stats.input_closed,"sparse reserve lifecycle");require(base>=s.allocated && base%4096==0 && bytes && bytes%4096==0 && base<=s.options.geometry.channel_bytes() && bytes<=s.options.geometry.channel_bytes()-base,"sparse reserve bounds");s.contents.resize(base/4096);s.allocated=base;return reserve(bytes);
 }
 std::uint64_t TimingBackend::reserve(std::uint64_t bytes) {
+  if (configured_) return configured_->reserve(bytes);
+
   auto &s = *impl_;
   require(!s.streaming && !s.poisoned && !s.stats.input_closed,
           "backend unavailable for reservation");
@@ -408,6 +429,8 @@ std::uint64_t TimingBackend::reserve(std::uint64_t bytes) {
 }
 std::vector<ReadResult>
 TimingBackend::read_batch(const std::vector<TimedRead> &inputs) {
+  if (configured_) return configured_->batch(inputs);
+
   auto &s = *impl_;
   require(!s.streaming && !s.poisoned && !s.stats.input_closed,
           "backend unavailable for synchronous reads");
@@ -453,6 +476,8 @@ TimingBackend::write_page(std::uint64_t logical,
   return write_pages({{logical,tokens}});
 }
 WriteResult TimingBackend::write_pages(const std::vector<PageWrite>& updates) {
+  if (configured_) throw std::logic_error("configured weight images are read-only");
+
   auto &s = *impl_;s.validate_updates(updates);
   const auto logical=updates.front().logical;const auto& tokens=updates.front().tokens;
   require(!s.streaming && !s.poisoned && !s.stats.input_closed,
@@ -482,6 +507,8 @@ WriteResult TimingBackend::write_pages(const std::vector<PageWrite>& updates) {
   return result;
 }
 void TimingBackend::begin_stream(std::size_t limit) {
+  if (configured_) return configured_->begin(limit);
+
   auto &s = *impl_;
   require(!s.streaming && drained() && !s.stats.input_closed,
           "stream requires drained backend");
@@ -493,6 +520,8 @@ void TimingBackend::begin_stream(std::size_t limit) {
   s.last_arrival = now_ps();
 }
 void TimingBackend::submit_read(std::uint64_t id, const TimedRead &input) {
+  if (configured_) return configured_->submit_stream(id,input);
+
   auto &s = *impl_;
   require(s.streaming && !s.poisoned, "no valid stream");
   if (!id || s.parents.count(id) || s.parents.size() >= s.parent_limit ||
@@ -509,6 +538,8 @@ void TimingBackend::submit_write(std::uint64_t id, std::uint64_t arrival,
   submit_write_batch(id,arrival,{{logical,tokens}});
 }
 void TimingBackend::submit_write_batch(std::uint64_t id,std::uint64_t arrival,const std::vector<PageWrite>& updates) {
+  if (configured_) throw std::logic_error("configured weight images are read-only");
+
   if(updates.empty())throw std::invalid_argument("empty batch");
   const auto logical=updates.front().logical;const auto& tokens=updates.front().tokens;
   auto &s = *impl_;
@@ -531,10 +562,14 @@ void TimingBackend::submit_write_batch(std::uint64_t id,std::uint64_t arrival,co
   s.last_arrival = arrival;
 }
 bool TimingBackend::advance_before(std::uint64_t bound) {
+  if (configured_) return configured_->advance(bound);
+
   require(impl_->streaming, "no stream");
   return impl_->advance(bound);
 }
 std::vector<StreamReadResult> TimingBackend::take_completed() {
+  if (configured_) return configured_->completed();
+
   auto &s = *impl_;
   require(s.streaming && !s.poisoned, "no valid stream");
   std::vector<StreamReadResult> out;
@@ -547,6 +582,8 @@ std::vector<StreamReadResult> TimingBackend::take_completed() {
   return out;
 }
 std::vector<StreamWriteResult> TimingBackend::take_completed_writes() {
+  if (configured_) return {};
+
   auto &s = *impl_;
   require(s.streaming && !s.poisoned, "no valid stream");
   std::vector<StreamWriteResult> out;
@@ -563,11 +600,15 @@ std::vector<StreamWriteResult> TimingBackend::take_completed_writes() {
   return out;
 }
 void TimingBackend::end_stream() {
+  if (configured_) return configured_->end();
+
   auto &s = *impl_;
   require(s.streaming && drained(), "stream has unfinished work/results");
   s.streaming = false;
 }
 void TimingBackend::finish() {
+  if (configured_) return configured_->finish();
+
   auto &s = *impl_;
   require(!s.streaming && drained(),
           "finish requires drained producers and media");

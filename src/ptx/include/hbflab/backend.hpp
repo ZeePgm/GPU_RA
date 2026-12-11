@@ -2,7 +2,10 @@
 #include "hbflab/protocol.hpp"
 #include "hbf_eventlab/runtime/simulation_session.hpp"
 #include <memory>
+#include "configured_media.hpp"
+namespace gpu_ra { class ConfiguredReads; }
 #include <array>
+#include <chrono>
 #include <limits>
 #include <vector>
 #include <optional>
@@ -15,6 +18,7 @@ struct BudgetInterval {
     std::uint64_t id=0,start=0,end=0,ceiling=0,peak_events=0,peak_rounds=0,wall_ns=0,globals=0,fragments=0,attempts=0;
 };
 struct BackendOptions {
+    gpu_ra::MediaSettings media;
     hbf_eventlab::Geometry geometry{1, 1, 2, 16, 64, 1};
     hbf_eventlab::ExecutionConfiguration timing{};
     std::uint32_t outstanding = 256;
@@ -52,6 +56,7 @@ struct TargetFrontier {
     bool open_floor,causal_continuation,host_drained,device_drained;
 };
 struct BackendStats {
+    nlohmann::json configured_result;
     std::uint64_t capacity_feedback_calls = 0, capacity_feedback_elided = 0;
     std::uint64_t requests = 0, sectors = 0, backpressure = 0;
     std::uint64_t writebacks = 0, replayed_pages = 0;
@@ -122,6 +127,11 @@ public:
     BackendStats statistics() const;
     bool drained() const;
 private:
+    std::function<void(const BudgetInterval&)> configured_observer_;
+    std::uint64_t configured_budget_=0, interval_start_=0, interval_id_=0;
+    std::uint64_t prior_globals_=0, prior_fragments_=0, prior_attempts_=0;
+    void close_configured_interval(const char* reason,std::chrono::steady_clock::time_point start);
+    std::unique_ptr<gpu_ra::ConfiguredReads> configured_;
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };

@@ -1,4 +1,5 @@
 #include "tile_consumer.hpp"
+#include "media_backend.hpp"
 #include "calibration.hpp"
 #include "platform_support.hpp"
 #include "sha256.hpp"
@@ -163,7 +164,10 @@ core::Json tile_probe(int argc,char** argv) {
     const auto table=fs::u8path(argv[8]);if(file_sha256(table)!=saved.at("table_sha256")) core::fail("PROFILE_IDENTITY_MISMATCH",5);
     const auto profile=profiling::acquire_profile(pair.identity,table,{},{});
     std::vector<core::CostRow> rows;for(const auto& r:profile.at("rows")) rows.push_back({r.at("boundary"),core::number(r.at("duration_ps")),true});
-    const J cfg=read_json(media);page_service::PlatformConfig config{cfg.at("pages_per_block"),cfg.at("blocks_per_bank"),cfg.at("max_events_per_batch")};
+    const J cfg=read_json(media);
+    page_service::PlatformConfig config{4,65536,2000000000};
+    if(has_media_ini(cfg)) config.session_file=media.c_str();
+    else config={cfg.at("pages_per_block"),cfg.at("blocks_per_bank"),cfg.at("max_events_per_batch")};
     const std::string mutation=cmd=="tile-fault"?argv[9]:"";
     const U hold=mutation.empty()?core::number(std::string(argv[9])):0;
     TileOwner owner(input.data,input.valid,0,c.storage,config,std::move(rows),pair.site,hold,true,out);
@@ -184,8 +188,15 @@ core::Json tile_probe(int argc,char** argv) {
     owner.end();auto result=owner.finish();
     assert_same(witness,profile.at("warmup").at("witness"));
     assert_same(result.at("tiles"),f.at("expected_derived").at("tiles"));
-    assert_same(result.at("target").at("parent_reads_completed"),f.at("expected_derived").at("first_touch_parent_reads"));
-    assert_same(result.at("target").at("ready_reuses"),f.at("expected_derived").at("same_epoch_page_reuses"));
+    if(has_media_ini(cfg)) {
+        std::set<std::string> demands;
+        for(const auto& t:c.plan) demands.insert(core::tile_read(t,true).key);
+        assert_same(result.at("target").at("parent_reads_completed"),std::to_string(demands.size()));
+        assert_same(result.at("target").at("ready_reuses"),std::to_string(c.plan.size()-demands.size()));
+    }else{
+        assert_same(result.at("target").at("parent_reads_completed"),f.at("expected_derived").at("first_touch_parent_reads"));
+        assert_same(result.at("target").at("ready_reuses"),f.at("expected_derived").at("same_epoch_page_reuses"));
+    }
     result.update(J{{"status","passed"},{"witness_sha256",witness},{"model_phase_wall_ns",std::to_string(wall)},
         {"target_valid",true},{"execution_model","serial_getrows_tile_prefix_folded_v1"},{"target_metric","gpu_activity_plus_ptx_page_service"}});
     write_json(out/"result.json",result);

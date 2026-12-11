@@ -44,7 +44,10 @@ void HostDriver::enqueue(Unit& u,Tick at) {
     if(u.stage!=UnitStage::Queued)throw std::logic_error("enqueue of nonqueued Host unit");
     next_enqueue_=checked_add(next_enqueue_,1);
     u.enqueue_sequence=next_enqueue_;u.queued_at=at;
-    channels_[u.fragments.front().address.channel].queue.insert(u.id);
+    auto& channel=channels_[u.fragments.front().address.channel];
+    if(!(channel.last_enqueued<u.id))channel.enqueue_order_matches_id=false;
+    channel.last_enqueued=u.id;
+    channel.queue.insert(u.id);
 }
 void HostDriver::release_units(Tick now) {
     while(!initial_enqueues_.empty() && !(now<initial_enqueues_.begin()->first)) {
@@ -125,18 +128,38 @@ void HostDriver::pump(ChannelId ch) {
             waits.insert(waits.end(),blockers.begin(),blockers.end());
             break;
         }
+        std::optional<SendUnitId> candidate;
         std::vector<HostSendCandidate> candidates;
-        for(auto uid:channel.queue) {
-            if(profile_)profile_->add(RuntimeCounter::PumpQueueVisits);
-            const auto& u=units_.at(uid);if(tried.count(uid)||!eligible(u))continue;
-            const bool open=u.content && channel.open.count({*u.content,u.fragments.front().logical.page});
-            candidates.push_back({uid,open,u.replay,u.enqueue_sequence});
+        // Read-order tracing needs every eligible candidate after handoff.
+        if(config_.send_policy=="fcfs" && channel.enqueue_order_matches_id && !read_order_out_) {
+            // With monotonic enqueue IDs the first eligible unit also has the
+            // earliest enqueue sequence. Delayed releases and retries can
+            // break that invariant and use the general policy path below.
+            for(auto uid:channel.queue) {
+                if(profile_)profile_->add(RuntimeCounter::PumpQueueVisits);
+                if(tried.count(uid)||!eligible(units_.at(uid)))continue;
+                candidate=uid;
+                if(profile_)profile_->add(RuntimeCounter::PumpCandidates);
+                break;
+            }
+        } else {
+            for(auto uid:channel.queue) {
+                if(profile_)profile_->add(RuntimeCounter::PumpQueueVisits);
+                const auto& u=units_.at(uid);if(tried.count(uid)||!eligible(u))continue;
+                const bool open=u.content && channel.open.count({*u.content,u.fragments.front().logical.page});
+                const bool same=u.op==Op::Read && channel.last_read_page &&
+                  channel.last_read_page->value==u.fragments.front().address.local.value/dlu_bytes;
+                candidates.push_back({uid,open,u.replay,u.enqueue_sequence,same});
+            }
+            if(!candidates.empty()) {
+                if(profile_)profile_->add(RuntimeCounter::PumpCandidates,candidates.size());
+                candidate=policy_->select(candidates);
+                if(std::none_of(candidates.begin(),candidates.end(),[&](const auto& c){return c.id==*candidate;}))
+                    throw std::logic_error("Host policy selected a noncandidate");
+            }
         }
-        if(candidates.empty())break;
-        if(profile_)profile_->add(RuntimeCounter::PumpCandidates,candidates.size());
-        const auto chosen=policy_->select(candidates);
-        if(std::none_of(candidates.begin(),candidates.end(),[&](const auto& c){return c.id==chosen;}))
-            throw std::logic_error("Host policy selected a noncandidate");
+        if(!candidate)break;
+        const auto chosen=*candidate;
         auto& u=units_.at(chosen);const auto& f=u.fragments.front();
         if(!u.command)u.command=CommandId{checked_add(next_command_,1)},next_command_=u.command->value;
         const auto command=*u.command;
@@ -157,6 +180,17 @@ void HostDriver::pump(ChannelId ch) {
         }
         if(!handoff.attempt)throw std::logic_error("Taken without attempt identity");
         if(profile_)profile_->add(RuntimeCounter::HandoffTaken);
+        if(u.op==Op::Read) {
+            channel.last_read_page=LocalDlu{f.address.local.value/dlu_bytes};
+            if(read_order_out_)for(const auto& candidate:candidates) {
+                const auto& alternative=units_.at(candidate.id);
+                if(alternative.op!=Op::Read)continue;
+                const auto& frag=alternative.fragments.front();
+                *read_order_out_<<"host-read-option "<<events_.now().value<<" "<<handoff.attempt->value
+                    <<" "<<ch<<" "<<chosen.value<<" "<<candidate.id.value<<" "<<frag.parent.value
+                    <<" "<<frag.address.local.value<<"\n";
+            }
+        }
         u.capacity_at_handoff=capacity_progress_[ch];u.order_retry_allowed=false;
         if(u.retry==RetryKind::PendingLimit) {++u.pending_retries;++stats_.pending_retry_commands;}
         else if(u.retry==RetryKind::Timeout && u.handoffs)++stats_.timeout_retry_commands;
@@ -233,6 +267,7 @@ void HostDriver::finish_work(LogicalWorkId id,bool success,const std::string& re
 void HostDriver::cancel_unit(Unit& u,const std::string& reason) {
     if(u.stage!=UnitStage::Queued)return;
     channels_[u.fragments.front().address.channel].queue.erase(u.id);u.stage=UnitStage::Cancelled;
+    if(incremental_)reclaimable_units_.insert(u.id);
     update_read_indices(u);
     if(!u.replay)for(const auto& f:u.fragments)finish_work(f.id,false,reason);
 }
@@ -307,6 +342,7 @@ void HostDriver::receive(CommandId id,const DeliveredResponse& response) {
     if(statistics_sink_)statistics_sink_->observe(StatAttemptAssessed{response.attempt,events_.now(),success});
     ++stats_.responses;if(!success)++stats_.attempt_errors;
     u.stage=UnitStage::Done;u.successful=success;
+    if(incremental_)reclaimable_units_.insert(u.id);
     update_read_indices(u);update_pending_retry_index(u);
     if(u.content) {
         auto& open=channels_[block.channel].open;const PageKey page{*u.content,u.fragments.front().logical.page};
@@ -361,6 +397,7 @@ bool HostDriver::advance_recovery(ContentKey key,RecoveryTask& t) {
             }
             if(u.stage==UnitStage::Queued) {
                 channels_[key.block.channel].queue.erase(uid);u.stage=UnitStage::Done;
+                if(incremental_)reclaimable_units_.insert(uid);
                 update_pending_retry_index(u);
             }
         } else if(u.stage==UnitStage::Done&&!u.successful) {
@@ -386,7 +423,9 @@ void HostDriver::advance() {
         if(write_error_seen_)for(auto& item:versions_)if(auto* task=recovery_.active(item.first))
             changed=advance_recovery(item.first,*task)||changed;
         changed=advance_write_retries()||changed;
-        for(auto& item:units_) {
+        // Only failure can invalidate a dependency. In a clean read-heavy
+        // workload, this otherwise scans all queued fragments at every event.
+        if(failed_globals_)for(auto& item:units_) {
             auto& u=item.second;if(u.op!=Op::Read||u.stage!=UnitStage::Queued)continue;
             for(auto dep:requests_.at(u.fragments.front().parent).after)
                 if(results_.at(dep).state==LogicalResult::Failed) {cancel_unit(u,"DependencyFailed");changed=true;break;}

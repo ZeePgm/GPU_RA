@@ -3,12 +3,12 @@
 | Component | Pinned upstream source | License |
 | --- | --- | --- |
 | llama.cpp and ggml | [ggml-org/llama.cpp, b3fa699](https://github.com/ggml-org/llama.cpp/tree/b3fa69955ea81c3b60e77e3c1e2224c4a826ffb9) | [MIT](licenses/llama.cpp.txt). Additional notices accompany the fetched upstream tree. |
-| HBF-EventLab | [sjtu-epcc/HBF-EventLab, 8ccb1f3](https://github.com/sjtu-epcc/HBF-EventLab/tree/8ccb1f353630f893f761b017d621812b7b9d5bf2) | [Apache License 2.0](third_party/hbf-eventlab/LICENSE) |
+| HBF-EventLab | [sjtu-epcc/HBF-EventLab, c153b95](https://github.com/sjtu-epcc/HBF-EventLab/tree/c153b95b6f2ec233b057d437a6ff1a503a03a875) | [Apache License 2.0](third_party/hbf-eventlab/LICENSE) |
 | vLLM, installed separately | [Linux v0.11.2](https://github.com/vllm-project/vllm/tree/275de34170654274616082721348b7edd9741d32) · [Windows build v0.21.0](https://github.com/SystemPanic/vllm-windows/releases/tag/v0.21.0) | [Upstream Apache License 2.0](https://github.com/vllm-project/vllm/blob/v0.11.2/LICENSE). The measured Windows wheel includes the Apache 2.0 text in `vllm-0.21.0+cu132.dist-info/licenses/LICENSE`. |
 
 GPU_RA fetches llama.cpp at the commit above. Its patch exposes read-only lookup of loaded tensors, selects a token-only input graph, and tiles conversion and matrix-vector launches on the PTX path. The patch is included for inspection. [llama.cpp changes](patches/llama-cuda.patch)
 
-This distribution includes HBF-EventLab's core and tensor bridge. GPU_RA adapts their CMake targets and modifies the device driver and simulation session to support indexed active transaction lookup while preserving attempt order. The four modified runtime files carry a change notice. [Included HBF-EventLab source](third_party/hbf-eventlab)
+This distribution includes the complete upstream HBF-EventLab tree. GPU_RA retains interval counters for the historical TargetClock and adds C12 address remapping, inverse image lookup, and a drained transition from preload to measured controller statistics. The external ByteStore, RamStore and SsdStore sources are from [EventLab-Data-Access](https://github.com/ZeePgm/EventLab-Data-Access/tree/b56c589) and reside under src/byte_store. [Included HBF-EventLab source](third_party/hbf-eventlab)
 
 Qwen3 weights are obtained separately under the model publisher's terms. CUDA, CUPTI and the Visual Studio toolchain are supplied by their respective vendors. [Qwen model and license](https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca)
 

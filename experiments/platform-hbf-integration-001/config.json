@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-hbf-integration-001",
+  "parameters": {
+    "platform_base": "87d5bbedb8f764b214261b01d6119167435a789c",
+    "eventlab_upstream": "c153b95b6f2ec233b057d437a6ff1a503a03a875",
+    "byte_store_source": "b56c58989ee1e04e4981ac2670ce718f2cf0e385",
+    "host_channels": 16,
+    "read_order": "ready_round",
+    "cpu_matrix": {
+      "model": "Qwen3-1.7B-f16-pinned.gguf",
+      "tensor": "blk.10.ffn_down.weight",
+      "address_origin": "tensor-relative byte 0",
+      "sampled_pages": 48,
+      "sector_bytes": 32,
+      "cache_total_banks_and_pages": [
+        [
+          512,
+          4
+        ],
+        [
+          1024,
+          2
+        ],
+        [
+          2048,
+          1
+        ],
+        [
+          1024,
+          4
+        ],
+        [
+          2048,
+          2
+        ]
+      ],
+      "workloads": [
+        "sample",
+        "pressure"
+      ]
+    },
+    "gpu_inference": {
+      "model": "Qwen3-0.6B-F16.gguf",
+      "prompt": "HBF",
+      "max_new_tokens": 1,
+      "modes": [
+        "native",
+        "timing_only",
+        "ram_store",
+        "ssd_store"
+      ]
+    },
+    "ptx_protocol": {
+      "fixture": "8192 bytes F16, CUDA F16-to-F32 conversion",
+      "epochs": 3,
+      "conversions_per_epoch": 2,
+      "gate_bytes": [
+        4096,
+        64,
+        32
+      ]
+    },
+    "cuda_tiles": {
+      "dtype": "F16",
+      "source_bytes": 8192,
+      "rows": [
+        0,
+        0,
+        1
+      ],
+      "columns": 2048,
+      "modes": [
+        "timing_only",
+        "ram_store",
+        "ssd_store"
+      ]
+    }
+  },
+  "acceptance": {
+    "cpu_matrix": "74 cases, zero failed completions, identical recorded and replayed statistics and parent ticks; channel coverage and cache tests",
+    "gpu_inference": "every emitted token and every FP32 logit byte matches the resident native reference; positive external RAM/SSD reads, writes and CUDA transfers",
+    "ptx_protocol": "real GPU conversions match FP32 reference and hidden-GPU replay matches every recorded completion",
+    "eventlab_regression": "all upstream CTest cases pass before and after integration",
+    "cuda_tiles": "All 192 tiles equal native sliced and unsliced FP32 output, all 6144 loads accounted for, 128 first-touch 64-byte reads."
+  }
+}

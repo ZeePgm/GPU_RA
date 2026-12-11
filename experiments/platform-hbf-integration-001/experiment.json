@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "experiment_id": "platform-hbf-integration-001",
+  "title": "Configured multi-channel HBF and external weight delivery",
+  "purpose": "Compare stripe, remap, cache and credit settings with deterministic CPU replay and check gated RAM/SSD projection against resident weights.",
+  "version": "platform",
+  "base_ref": "feat/Platform",
+  "base_commit": "87d5bbedb8f764b214261b01d6119167435a789c",
+  "branch": "codex/exp-platform-hbf-integration-001",
+  "source_prefix": ".",
+  "created_utc": "2026-12-11T09:13:33.111856+00:00",
+  "baseline_manifests": [
+    {
+      "path": "provenance/project-layout-manifest.json",
+      "bytes": 929724,
+      "sha256": "d9a3d099f8e4b503535b648e982217dc8ab502ed97bc0063da86d00eb40819e0"
+    },
+    {
+      "path": "DATASETS.json",
+      "bytes": 99814,
+      "sha256": "f68b845e66b27553106656ae3a3520cfde344b244d9e0271394c3d9a29c3256d"
+    }
+  ]
+}

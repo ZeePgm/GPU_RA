@@ -1,4 +1,5 @@
 #include "page_service.hpp"
+#include "cuda_weight_image.hpp"
 #include "convert.cuh"
 #include "media_trace.hpp"
 #include "media_backend.hpp"
@@ -59,13 +60,15 @@ struct Root {
     U64* errors;
     Fault* fault;
     Gate* gates;
+    U64 gate_mask=4095;
+    U32 gate_shift=12;
 };
 static_assert(offsetof(GpuRange, counts) == 24);
 static_assert(sizeof(Page) == 64 && offsetof(Page, status) == 16 && offsetof(Page, released_base) == 24);
 static_assert(sizeof(Audit) == 64 && offsetof(Audit, claim) == 40);
 static_assert(sizeof(Fault) == 32 && offsetof(Fault, address) == 8 && offsetof(Fault, page_index) == 16 &&
               offsetof(Fault, time_ns) == 24);
-static_assert(sizeof(Root) == 88 && offsetof(Root, gates) == 80 && offsetof(Root, count) == 8 && offsetof(Root, audits) == 24 &&
+static_assert(offsetof(Root, gate_mask)==88 && offsetof(Root, gate_shift)==96 && offsetof(Root, gates) == 80 && offsetof(Root, count) == 8 && offsetof(Root, audits) == 24 &&
               offsetof(Root, queue) == 48 && offsetof(Root, errors) == 64 && offsetof(Root, fault) == 72);
 using Receipt = std::array<U64, 10>;
 using Bind = cudaError_t (*)(void*);
@@ -112,14 +115,18 @@ struct Session {
     std::vector<RangeSpec> specs;
     std::vector<GpuRange> ranges;
     std::vector<unsigned> owners;
+    std::vector<size_t> image_base;
+    unsigned gate_bytes=4096;
     std::vector<Receipt> receipts;
     std::unique_ptr<hbflab::TimingBackend> backend;
+    std::unique_ptr<gpu_ra::CudaWeightImage> external;
     std::unique_ptr<gpu_ra::BudgetLog> budget;
     std::thread worker;
     std::atomic<bool> stop{false};
     bool worker_failed = false, bound = false, phase_failed = false, cleaned = false, fault_reported = false;
     unsigned steps = 0;
     std::size_t consumed = 0;
+    U64 resident_limit=256;
     U64 total_requests = 0, observation_bytes = 0, observation_copy_bytes = 0;
     std::unique_ptr<gpu_ra::MediaTrace> trace;
     uint64_t batch_number = 0;
@@ -137,6 +144,9 @@ struct Session {
 
     void init(const RangeSpec* input, std::size_t count) {
         need(input && (all_media ? count > 0 && count < UINT32_MAX : count == 5), "invalid registered weight count");
+        auto opts=gpu_ra::backend_options(config);
+        gate_bytes=opts.media.configured()?opts.media.request_bytes:page_bytes;
+        root.gate_mask=gate_bytes-1;root.gate_shift=gate_bytes==32?5:gate_bytes==64?6:12;
         specs.assign(input, input + count);
         root.count = count;
         for (const auto& s : specs) {
@@ -148,10 +158,10 @@ struct Session {
             for (const auto& r : ranges)
                 need(base >= r.base+r.bytes || r.base >= base+s.bytes, "registered GPU allocations overlap");
             ranges.push_back({base, s.bytes, owners.size(), nullptr});
-            const auto pages = page_count(s.bytes);
+            const auto pages = (s.bytes-1)/gate_bytes+1;
             need(pages < UINT32_MAX-owners.size(), "too many registered pages");
             owners.insert(owners.end(), pages, unsigned(ranges.size()-1));
-            if (detailed && s.retain_words) alloc_observation(ranges.back().counts, pages*halfs);
+            if (detailed && s.retain_words) alloc_observation(ranges.back().counts, pages*(gate_bytes/2));
         }
         const auto pages = owners.size();
         need(pages && pages < UINT32_MAX, "invalid demand queue capacity");
@@ -184,6 +194,17 @@ struct Session {
         std::fprintf(stderr, "weight page service init_begin ranges=%zu registered_pages=%zu\n", specs.size(), owners.size());
         std::fflush(stderr);
         auto options=gpu_ra::backend_options(config);
+        if(options.media.configured()) resident_limit=gpu_ra::resolved_media(options.media).values().host.max_resident_fragments;
+        if(options.media.data_mode!="timing_only") {
+            std::size_t pages=0;
+            for(const auto& r:specs) {image_base.push_back(pages);pages+=page_count(r.bytes);}
+            external=std::make_unique<gpu_ra::CudaWeightImage>(options.media.data_mode,
+                gpu_ra::CudaWeightImage::path_for(options.media.store_path,"ptx"),pages);
+            for(std::size_t rid=0;rid<specs.size();++rid) for(U64 offset=0;offset<specs[rid].bytes;offset+=page_bytes) {
+                external->capture(image_base[rid]+offset/page_bytes,static_cast<const unsigned char*>(specs[rid].base)+offset,
+                                  std::min<uint64_t>(page_bytes,specs[rid].bytes-offset));
+            }
+        }
         if(budget) options.budget_observer=[this](const hbflab::BudgetInterval& e) { budget->observe(e); };
         backend=std::make_unique<hbflab::TimingBackend>(options);
         std::vector<std::pair<uint64_t,uint64_t>> layout;
@@ -198,7 +219,7 @@ struct Session {
     U64 address(std::size_t page, bool logical) const {
         const auto owner = owners.at(page);
         return (logical ? specs[owner].logical : ranges[owner].base) +
-               (page - ranges[owner].first_page)*page_bytes;
+               (page - ranges[owner].first_page)*gate_bytes;
     }
 
     void progress(const char* event, double elapsed, double last_batch_seconds) const {
@@ -249,17 +270,22 @@ struct Session {
                     need(acquire(host_pages[page].status) == requested && host_pages[page].request_ns,
                          "demand queue references unpublished request");
                     indices.push_back(page);
-                    reads.push_back({arrival, {{address(page, true), page_bytes}}});
+                    reads.push_back({arrival, {{address(page, true), gate_bytes}}});
                 }
                 if (reads.empty()) { std::this_thread::yield(); continue; }
                 const auto batch_start = Clock::now();
                 auto publish = [&](std::size_t page, const hbflab::ReadResult& result) {
-                    need(result.status == hbflab::Status::Ok && result.sectors == 64 && result.end_ps > result.begin_ps,
+                    need(result.status == hbflab::Status::Ok && result.sectors == (gate_bytes+63)/64 && result.end_ps > result.begin_ps,
                          "EventLab page read failed");
                     const auto duration = result.end_ps-result.begin_ps;
                     const auto delay = duration/1000 + (duration%1000 != 0);
                     need(delay < 1000000000 && acquire(host_pages[page].status) == requested, "invalid page deadline or ownership");
                     const auto backing = address(page, false);
+                    if(external) {
+                        const auto rid=owners.at(page);
+                        const auto offset=(page-ranges[rid].first_page)*gate_bytes;
+                        external->deliver(image_base[rid]+offset/page_bytes,reinterpret_cast<void*>(backing),std::min<uint64_t>(gate_bytes,specs[rid].bytes-offset),offset%page_bytes);
+                    }
                     ++consumed;
                     if (detailed) receipts[page] = {page, address(page, true), backing, host_pages[page].request_ns, result.begin_ps,
                                       result.end_ps, delay, result.sectors, consumed, ready};
@@ -277,7 +303,7 @@ struct Session {
                     gpu_ra::service_cohort(*backend,reads,[&](size_t slot,const hbflab::ReadResult& result) {
                         publish(indices[slot],result);
                         if(record) trace->row(slot) = {steps,batch_number,batch_number?batch_number-1:UINT64_MAX,
-                            first_request+slot,slot,reads[slot].spans.front().logical,page_bytes,arrival,++rank,
+                            first_request+slot,slot,reads[slot].spans.front().logical,gate_bytes,arrival,++rank,
                             result.begin_ps,result.end_ps,result.sectors,uint64_t(result.status)};
                     });
                     if(record) {trace->append(indices.size());++batch_number;}
@@ -318,7 +344,7 @@ struct Session {
         if (root.gates) clear(root.gates, pages);
         if (detailed) {
             std::fill(receipts.begin(), receipts.end(), Receipt{});
-            for (const auto& r : ranges) if (r.counts) clear(r.counts, page_count(r.bytes)*halfs);
+            for (const auto& r : ranges) if (r.counts) clear(r.counts, ((r.bytes-1)/gate_bytes+1)*(gate_bytes/2));
             initialize_audits<<<unsigned((pages+255)/256),256>>>(root.audits, pages);
             check(cudaGetLastError());
             clear(root.coverage, pages*mask_words);
@@ -342,7 +368,7 @@ struct Session {
     void dump(const std::filesystem::path& dir, unsigned step) {
         const auto pages = owners.size();
         std::vector<Audit> audits(pages);
-        std::vector<U32> masks(pages*mask_words), repeat(halfs);
+        std::vector<U32> masks(pages*mask_words), repeat(gate_bytes/2);
         std::vector<U64> sites((all_media ? 1 : root.count)*sites_per_range);
         read_observation(audits.data(), root.audits, pages);
         read_observation(masks.data(), root.coverage, masks.size());
@@ -369,7 +395,7 @@ struct Session {
             write_values(mask_file, mask, mask_words);
             const auto& range = ranges[owners[page]];
             if (range.counts) {
-                read_observation(repeat.data(), range.counts+(page-range.first_page)*halfs, halfs);
+                read_observation(repeat.data(), range.counts+(page-range.first_page)*(gate_bytes/2), gate_bytes/2);
                 write_values(repeat_file, repeat.data(), repeat.size());
             }
             ++written;
@@ -427,8 +453,8 @@ struct Session {
         backend->finish();
         const auto stats = backend->statistics();
         need(backend->drained() && stats.input_closed && !stats.host.logical_failed &&
-             stats.requests == total_requests && stats.sectors == total_requests*64 &&
-             stats.registered_globals == stats.completed_globals && stats.peak_resident_fragments <= 256,
+             stats.requests == total_requests && stats.sectors == total_requests*((gate_bytes+63)/64) &&
+             stats.registered_globals == stats.completed_globals && (!resident_limit || stats.peak_resident_fragments <= resident_limit),
              "weight page service backend failed to drain or conserved resources exceeded");
     }
     cudaError_t cleanup() {
@@ -502,6 +528,15 @@ extern "C" int gpu_ra_media_begin(const RangeSpec* specs, std::size_t count, pag
         if(trace) s->trace=std::make_unique<gpu_ra::MediaTrace>(*trace,cfg,specs,count);
         s->init(specs,count);
         session=std::move(s);
+    });
+}
+extern "C" int gpu_ra_media_statistics(const page_service::PathChar* output) {
+    if(!session || !session->backend || !output) return cudaErrorInvalidValue;
+    return call([&]{
+        auto data=session->backend->statistics().configured_result;
+        if(session->external) data["data_delivery"]=session->external->statistics();
+        std::ofstream out(std::filesystem::path(output),std::ios::binary);
+        out.exceptions(std::ios::badbit|std::ios::failbit);out<<data.dump(2);
     });
 }
 extern "C" int gpu_ra_media_finish(page_service::TraceResult* output) {

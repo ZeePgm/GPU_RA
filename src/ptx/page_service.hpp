@@ -16,6 +16,8 @@ using PathChar = std::filesystem::path::value_type;
 struct PlatformConfig {
     unsigned pages_per_block, blocks_per_bank;
     std::uint64_t max_events;
+    const PathChar* session_file=nullptr;
+    const char* session_text=nullptr;
 };
 struct TraceOptions {
     const PathChar* directory;
@@ -41,6 +43,7 @@ struct RangeSpec {
 
 extern "C" {
 GPU_RA_DEVICE_API int gpu_ra_media_begin(const page_service::RangeSpec*, std::size_t, page_service::PlatformConfig, const page_service::TraceOptions* = nullptr);
+GPU_RA_DEVICE_API int gpu_ra_media_statistics(const page_service::PathChar* output);
 GPU_RA_DEVICE_API int gpu_ra_media_finish(page_service::TraceResult*);
 GPU_RA_DEVICE_API int gpu_ra_media_observe_budget(const page_service::PathChar*);
 GPU_RA_DEVICE_API int gpu_ra_media_end(unsigned step, const page_service::PathChar* detail_directory,

@@ -215,13 +215,13 @@ Json Epoch::status() const {
     if(ready_.empty()) return {{"scope_status","UNEXERCISED"},{"exercise_status","NONE"},{"parent_reads_completed","0"},{"required_model_case_may_pass",false}};
     return {{"scope_status","COMPLETE_FOR_EXECUTED_SCOPE"},{"parent_reads_completed",std::to_string(completions_)}};
 }
-std::set<U64> row_pages(U64 offset,U64 stride,U64 bytes,U64 valid,const std::vector<U64>& rows) {
+std::set<U64> row_pages(U64 offset,U64 stride,U64 bytes,U64 valid,const std::vector<U64>& rows,U64 unit) {
     std::set<U64> pages;
-    if(!bytes || bytes>stride) fail("NONCANONICAL_OR_INVALID_FIELD",2);
+    if(!unit || !bytes || bytes>stride) fail("NONCANONICAL_OR_INVALID_FIELD",2);
     for(U64 row:rows) {
         const U64 begin=add(offset,multiply(row,stride)), end=add(begin,bytes);
         if(end>valid) fail("INVALID_READ_FOOTPRINT",6);
-        for(U64 p=begin/4096;p<=(end-1)/4096;++p) pages.insert(p);
+        for(U64 p=begin/unit;p<=(end-1)/unit;++p) pages.insert(p);
     }
     return pages;
 }

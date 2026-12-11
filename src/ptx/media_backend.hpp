@@ -9,20 +9,32 @@
 namespace gpu_ra {
 enum class ReservationLayout { block_groups, selected_pages };
 inline constexpr char selected_page_layout[] = "selected_pages_v1";
+inline bool has_media_ini(const nlohmann::json& j) {
+    return j.contains("eventlab_ini") || j.contains("eventlab_ini_text") || j.contains("effective_ini");
+}
+inline void configure_backend(hbflab::BackendOptions& options,const nlohmann::json& j,const std::filesystem::path& directory={}) {
+    options.media=read_media_settings(j,directory);
+    options.geometry=resolved_media(options.media).values().device.geometry;
+}
 inline hbflab::BackendOptions backend_options(const page_service::PlatformConfig& cfg) {
     hbflab::BackendOptions options;
     options.geometry.pages_per_block=cfg.pages_per_block;
     options.geometry.blocks_per_bank=cfg.blocks_per_bank;
     options.max_events_per_batch=cfg.max_events;
     options.resident_fragments=256;
-    options.direct_device_transactions=true;
+    if(cfg.session_file) {
+        const std::filesystem::path path(cfg.session_file);
+        std::ifstream input(path);
+        if(!input) throw std::invalid_argument("cannot open GPU_RA media session");
+        configure_backend(options,nlohmann::json::parse(input),path.parent_path());
+    } else if(cfg.session_text) configure_backend(options,nlohmann::json::parse(cfg.session_text));
     options.coalesce_capacity_feedback=true;
     return options;
 }
 inline void reserve_layout(hbflab::TimingBackend& backend,const hbflab::BackendOptions& options,
                            const std::vector<std::pair<uint64_t,uint64_t>>& layout,
                            ReservationLayout policy=ReservationLayout::block_groups) {
-    uint64_t next=0, group=uint64_t(options.geometry.block_group_dlus())*4096;
+    uint64_t next=0, group=options.media.configured()?4096:uint64_t(options.geometry.block_group_dlus())*4096;
     const bool exact=policy==ReservationLayout::selected_pages;
     if(exact && layout.size()!=1) throw std::runtime_error("selected page layout requires one range");
     for(auto [logical,bytes]:layout) {

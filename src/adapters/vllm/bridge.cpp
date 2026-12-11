@@ -2,6 +2,7 @@
 #include "activity.hpp"
 #include "calibration.hpp"
 #include "tile_owner.hpp"
+#include "media_backend.hpp"
 #include "olmoe_range.hpp"
 #include <cuda.h>
 #include <cuda_runtime_api.h>
@@ -183,8 +184,13 @@ struct Session {
             costs.push_back({id,c::number(r.at("duration_ps")),tile});
         }
         require(tile_set.empty(),"PROFILE_BOUNDARY_MISMATCH",8);
-        auto& media=plan.at("media");page_service::PlatformConfig cfg{unsigned(c::number(media.at("pages_per_block"))),
-            unsigned(c::number(media.at("blocks_per_bank"))),c::number(media.at("max_events_per_batch"))};
+        const auto& media=plan.at("media");
+        page_service::PlatformConfig cfg{4,65536,2000000000};
+        std::string media_json;
+        if(gpu_ra::has_media_ini(media)) {
+            media_json=media.dump();cfg.session_text=media_json.c_str();
+        } else cfg={unsigned(c::number(media.at("pages_per_block"))),
+                    unsigned(c::number(media.at("blocks_per_bank"))),c::number(media.at("max_events_per_batch"))};
         c::TraceOptions tr;tr.directory=config.at("trace").get<std::string>();tr.run=config.at("run_id");
         tr.header={{"tile_plan",plan.at("tile_plan")},{"execution_identity",plan.at("identity")},{"framework","vllm"},
                    {"capability",cap},{"plan_sha256",c::hash(plan)},{"profile_sha256",plan.at("profile_sha256")}};

@@ -1,5 +1,5 @@
-// Modified for GPU_RA: support direct lookup of active transactions in submission order.
 #pragma once
+#include <ostream>
 #include "hbf_eventlab/interfaces/host_port.hpp"
 #include "hbf_eventlab/interfaces/statistics_sink.hpp"
 #include "hbf_eventlab/runtime/read_path.hpp"
@@ -10,6 +10,7 @@
 #include "hbf_eventlab/policies/execution_policies.hpp"
 #include <variant>
 #include <memory>
+#include <queue>
 
 namespace hbf_eventlab {
 struct DeviceActivity {
@@ -53,12 +54,6 @@ public:
         signals_.set_runtime_profile(profile);
     }
     const StaticDeviceDescription& description() const { return description_; }
-    // A representation-only switch for differential validation. Both paths
-    // traverse the same ascending attempt IDs and preserve all event ordering.
-    void set_direct_transactions(bool enabled) {
-        if(next_attempt_)throw std::logic_error("set active directory before input");
-        direct_transactions_=enabled;
-    }
     const ExecutionConfiguration& configuration() const { return config_; }
     const CoreChannelTopology& topology() const { return topology_; }
     const ReferenceAddressLayout& layout() const { return layout_; }
@@ -77,6 +72,7 @@ public:
     void set_statistics_sink(IStatisticsSink&);
     // Fault input and optional streaming diagnostics; no unbounded history in Device.
     void set_program_outcome(std::function<ProgramOutcome(const ProgramOperation&)> f) { outcome_=std::move(f); }
+    void set_read_order_observations(std::ostream& out) { read_order_out_=&out; }
     void set_trace(std::function<void(const DeviceTrace&)> f) { trace_=std::move(f); }
     void declare_discardable(ChannelId,std::uint64_t);
     bool quiesce_pair(ChannelId,std::uint64_t,std::uint64_t);
@@ -91,9 +87,11 @@ private:
         AcceptanceObserver acceptance;
         Stage stage=Stage::Link;
         std::uint64_t accepted_sequence=0;
+        std::uint64_t sense_round=0; // assigned once, when a released miss first passes its read dependencies
         std::optional<WaitId> wait;
         std::optional<ReadCandidate> read;
-        bool released=false,cache_pending=false;
+        bool observed_order_wait=false;
+        bool released=false,cache_pending=false,response_ready=false;
         std::optional<ReadResultLease> cache_result;
         std::optional<PhysicalNandAddress> target;
         std::optional<ReadResultId> egress;
@@ -108,9 +106,18 @@ private:
         std::optional<WaitId> response_wait;
         bool request_busy=false,response_busy=false;
         std::size_t request_flights=0,response_flights=0,feedback=0;
-        // std::map nodes keep Transaction addresses stable. Erase this borrowed
-        // entry before destroying its owning transaction; no payload copies.
+        // Transaction nodes are stable in the owning map until feedback removes
+        // them. Keep handoff order without another tree lookup on each scan.
         std::map<std::uint64_t,Transaction*> transactions;
+        // Keep handoff order in each pump phase, as in the active directory.
+        std::map<std::uint64_t,Transaction*> ingress_ready, read_candidates, reads_to_check;
+        std::map<std::uint64_t,Transaction*> responses_ready;
+        std::optional<std::pair<std::size_t,std::size_t>> egress_blocked_at;
+        // The built-in FIFO chooses the earliest accepted response that has
+        // acquired Egress space. A smaller key can become ready later.
+        using EgressKey=std::pair<std::uint64_t,std::uint64_t>;
+        std::priority_queue<EgressKey,std::vector<EgressKey>,std::greater<EgressKey>> egress_fifo;
+        std::map<std::uint64_t,Transaction*> egress_custom;
         std::map<DluKey,std::uint64_t> programs;
         std::map<CandidateId,std::uint64_t> erases;
     };
@@ -118,6 +125,8 @@ private:
     void pump(ChannelId);
     void request_pump(ChannelId);
     void watch_responses(ChannelId);
+    void mark_response_ready(ChannelId,CommandId);
+    void clear_read_candidate(Transaction&);
     void wait(Transaction&,const std::vector<WaitKey>&);
     bool admit(Transaction&);
     void release_batches(ChannelId,const std::vector<DispatchBatch>&);
@@ -130,7 +139,9 @@ private:
     void deliver(std::uint64_t);
     void notify_cache(BankKey);
     void notify_bank(BankKey);
-    bool prior_sense(const Transaction&,BankKey) const;
+    const Transaction* prior_sense(const Transaction&,BankKey) const;
+    void observe_served_page(const Transaction&,const PhysicalNandAddress&);
+    void end_order_wait(Transaction&);
     void notify_sense_order(const Transaction&);
     void emit(const char*,ChannelId,std::uint64_t,std::optional<PhysicalNandAddress> = {});
     Transaction* find(ChannelId,CommandId);
@@ -156,13 +167,14 @@ private:
     std::unique_ptr<IReadDispatchPolicy> dispatch_policy_;
     std::vector<std::unique_ptr<Channel>> channels_;
     std::map<std::uint64_t,Transaction> transactions_;
-    bool direct_transactions_=true;
     std::map<CommandKey,std::uint64_t> identities_;
     std::set<EventId> events_owned_;
     std::uint64_t next_attempt_=0;
+    std::uint64_t last_sense_round_=0;
     DeviceStatistics stats_;
     IStatisticsSink* statistics_sink_=nullptr;
     std::function<ProgramOutcome(const ProgramOperation&)> outcome_=[](const auto&){return ProgramOutcome::Success;};
+    std::ostream* read_order_out_=nullptr;
     std::function<void(const DeviceTrace&)> trace_;
 };
 } // namespace hbf_eventlab

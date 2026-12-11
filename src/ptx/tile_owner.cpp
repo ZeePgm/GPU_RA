@@ -1,4 +1,5 @@
 #include "tile_owner.hpp"
+#include "cuda_weight_image.hpp"
 #include "tile_gate.hpp"
 #include "media_backend.hpp"
 #include "budget_log.hpp"
@@ -51,6 +52,7 @@ struct TileOwner::Impl {
     std::thread worker;
     std::exception_ptr failure;
     std::unique_ptr<hbflab::TimingBackend> backend;
+    std::unique_ptr<CudaWeightImage> external;
     std::unique_ptr<BudgetLog> budget;
     std::unique_ptr<core::TargetClock> clock;
     const U64 address,bytes,logical,site,hold;
@@ -59,6 +61,7 @@ struct TileOwner::Impl {
     U64 consumer_ticket=0;
     U64 ordinal=0,epoch=0,parents=0,writes=0,reads=0,peak_events=0,peak_rounds=0,max_interval=0;
     U64 origin=0,completed_tiles=0,expected_lanes=0,actual_lanes=0,successful_events=0,not_ready=0;
+    bool fine=false;
     bool active=false,launched=false;
     Json holds=Json::array(),initial=Json::object(),prefix=Json::array();
     Impl(TileDeviceBinding ops,const void* base,U64 size,U64 offset,std::string id,U64 source_site,U64 h,bool test):
@@ -99,14 +102,16 @@ struct TileOwner::Impl {
             core::fail("UNEXPECTED_PTX_REQUEST",6);
         const U64 offered=clock->now();
         if(mutation=="unexpected_request") clock->trigger(key+"/foreign",offered);
-        const U64 page_offset=core::multiply(gate->page,4096),global=core::add(logical,page_offset);
-        clock->trigger(key,offered,{{"logical",std::to_string(global)},{"valid_bytes",std::to_string(std::min<U64>(4096,bytes-page_offset))},
-            {"service_bytes","4096"},{"source_site",std::to_string(site)}});launched=true;
+        const U64 page_offset=core::multiply(gate->page,4096);
+        const U64 offset=fine?gate->offset:page_offset, size=fine?gate->lanes*2:4096, global=core::add(logical,offset);
+        clock->trigger(key,offered,{{"logical",std::to_string(global)},{"valid_bytes",std::to_string(std::min<U64>(size,bytes-offset))},
+            {"service_bytes",std::to_string(size)},{"source_site",std::to_string(site)}});launched=true;
         if(!served[std::to_string(epoch)].insert(key).second) core::fail("DUPLICATE_COMPLETION",6);
         if(mutation=="early_ready") clock->publish(key);
-        const auto r=backend->target_read(++parents,offered,core::add(logical,core::multiply(gate->page,4096)),4096);
+        const auto r=backend->target_read(++parents,offered,global,static_cast<std::uint32_t>(size));
         if(r.begin_ps!=offered || r.status!=hbflab::Status::Ok) core::fail("TARGET_ARRIVAL_MISMATCH",8);
         clock->completion(r.end_ps,r.end_ps,backend->now_ps());
+        if(external) external->deliver(gate->page,reinterpret_cast<void*>(address+offset),std::min<U64>(size,bytes-offset),offset-page_offset);
         if(hold) {
             const auto start=Steady::now(),deadline=start+nanoseconds(hold);
             bool observed=false;
@@ -138,6 +143,12 @@ struct TileOwner::Impl {
                     core::fail("CUDA_CONTEXT_MISMATCH",3);
             }
             auto opts=backend_options(cfg);opts.target_parent_yield=true;
+            fine=opts.media.configured();
+            if(opts.media.data_mode!="timing_only") {
+                external=std::make_unique<CudaWeightImage>(opts.media.data_mode,CudaWeightImage::path_for(opts.media.store_path,"tile"),(bytes+4095)/4096);
+                for(U64 at=0;at<bytes;at+=4096)
+                    external->capture(at/4096,reinterpret_cast<const void*>(address+at),std::min<U64>(4096,bytes-at));
+            }
             const bool selected=trace.header.contains("range") && trace.header.at("range").value("schema",std::string{})=="storage_subrange_v1";
             if(selected) trace.header["initialization_layout"]=selected_page_layout;
             if(!evidence.empty()) budget=std::make_unique<BudgetLog>(evidence,
@@ -166,6 +177,7 @@ struct TileOwner::Impl {
                 {"storage",storage},{"logical",std::to_string(logical)},{"valid",std::to_string(bytes)},{"source_site",std::to_string(site)},
                 {"media",{{"pages_per_block",std::to_string(cfg.pages_per_block)},{"blocks_per_bank",std::to_string(cfg.blocks_per_bank)},
                            {"max_events",std::to_string(cfg.max_events)}}}});
+            if(opts.media.configured()) trace.header.update(media_evidence_header(opts.media));
             trace.header["costs"]=Json::array();
             for(const auto& r:rows) trace.header["costs"].push_back({{"boundary",r.id},{"cost_ps",std::to_string(r.cost)},{"tile",r.tile}});
             clock=std::make_unique<core::TargetClock>(origin,std::move(rows),[this](U64 t){backend->advance_target_compute_to(t);},
@@ -200,8 +212,8 @@ void TileOwner::arm(const core::Tile& planned) {
     auto& s=*s_;s.call([&] {
         if(s.active) core::fail("UNSUPPORTED_PTX_TARGET_EXECUTION",3);
         if(planned.storage!=s.storage || core::add(planned.offset,2*planned.lanes)>s.bytes) core::fail("TILE_PLAN_MISMATCH",8);
-        s.clock->arm(planned);s.active=true;s.launched=false;++s.ordinal;
-        s.key=s.storage+"/"+std::to_string(planned.generation)+"/"+std::to_string(planned.page);
+        s.clock->arm(planned,s.fine);s.active=true;s.launched=false;++s.ordinal;
+        s.key=core::tile_read(planned,s.fine).key;
         s.event_recorded.store(false,std::memory_order_release);*s.gate={};
         s.gate->base=s.address;s.gate->bytes=s.bytes;s.gate->offset=planned.offset;s.gate->page=planned.page;
         s.gate->epoch=s.epoch;s.gate->generation=planned.generation;s.gate->ticket=s.ordinal;s.gate->lanes=planned.lanes;
@@ -257,6 +269,8 @@ core::Json TileOwner::finish(){
              {"origin_state",s.initial},{"initialization_writes",std::to_string(s.writes)},{"budget_prefix",s.prefix},
              {"max_interval_events",std::to_string(s.max_interval)},{"peak_events_per_tick",std::to_string(s.peak_events)},
              {"peak_rounds_per_tick",std::to_string(s.peak_rounds)}};
+        if(s.external) out["data_delivery"]=s.external->statistics();
+        if(auto stats=s.backend->statistics(); !stats.configured_result.is_null()) out["media_statistics"]=stats.configured_result;
     });return out;
 }
 }

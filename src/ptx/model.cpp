@@ -200,7 +200,8 @@ static void prepare_environment(bool native) {
         {"GPU_RA_TILE_PROJECTIONS",native?"native":"timed"}})
         hbflab::platform::set_environment(kv.first,kv.second);
 }
-static page_service::PlatformConfig media_config(const Json& cfg) {
+static page_service::PlatformConfig media_config(const Json& cfg,const fs::path& path) {
+    if(has_media_ini(cfg)) return {4,65536,2000000000,path.c_str()};
     require(cfg.size()==4 && cfg.at("backend")=="eventlab" && cfg.at("pages_per_block")==4 &&
         cfg.at("blocks_per_bank").is_number_unsigned() && cfg.at("max_events_per_batch").is_number_unsigned(),"invalid media configuration");
     unsigned banks=cfg.at("blocks_per_bank").get<unsigned>();
@@ -211,7 +212,9 @@ static page_service::PlatformConfig media_config(const Json& cfg) {
 static Json run_model(const Options& o, const Json& tf32_at_entry) {
     auto started=Clock::now();
     const auto cfg=read_json(o.config);
-    const auto media=media_config(cfg);
+    const auto media=media_config(cfg,o.config);
+    const auto profile=backend_options(media);
+    const unsigned gate_bytes=profile.media.configured()?profile.media.request_bytes:4096u;
     auto model_hash=file_sha256(o.model);
     if(o.scoped) require(tf32_at_entry=="0","NVIDIA_TF32_OVERRIDE must equal 0 before process startup");
     else require(model_hash==checkpoint,"PTX adapter supports the published Qwen3-0.6B F16 checkpoint");
@@ -410,15 +413,15 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
                         const auto off=reinterpret_cast<uintptr_t>(tensor->data)-reinterpret_cast<uintptr_t>(range.base);
                         if(graph.gathers.count(name)) {
                             std::vector<uint64_t> rows(input.begin(),input.end());
-                            for(auto p:core::row_pages(off,tensor->nb[1],ggml_row_size(tensor->type,tensor->ne[0]),range.bytes,rows))
+                            for(auto p:core::row_pages(off,tensor->nb[1],ggml_row_size(tensor->type,tensor->ne[0]),range.bytes,rows,gate_bytes))
                                 expected.insert(first+p);
                         } else {
                             const auto end=core::add(off,ggml_nbytes(tensor));
                             if(end>range.bytes) core::fail("INVALID_READ_FOOTPRINT",6);
-                            for(uint64_t p=off/4096;p<=(end-1)/4096;++p) expected.insert(first+p);
+                            for(uint64_t p=off/gate_bytes;p<=(end-1)/gate_bytes;++p) expected.insert(first+p);
                         }
                     }
-                    first+=core::align(range.bytes,4096)/4096;
+                    first+=core::align(range.bytes,gate_bytes)/gate_bytes;
                 }
                 std::ifstream served(o.witness/("served-"+std::to_string(step)+".u32"),std::ios::binary);
                 require(served.is_open(),"missing served pages");
@@ -437,6 +440,7 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
         input.assign(1,token);
     }
     const double generation_ms=ms(generation);
+    if(service.open && has_media_ini(cfg)) cuda_ok(gpu_ra_media_statistics((o.output/"media-statistics.json").c_str()));
     if(service.open){service.open=false;cuda_ok(gpu_ra_media_finish(&trace_result));}
     if(!o.witness.empty()) {
         size_t size=llama_state_seq_get_size(ctx.get(),0);
@@ -457,6 +461,7 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
         {"modeled_inference_ms",nullptr},{"modeled_inference_reason","PTX provides media ticks and observed wall time"},
         {"record",{{"enabled",!o.trace.empty()},{"scope",o.scope},{"exact_replay",trace_result.complete},{"complete",o.scope=="access" || trace_result.complete},
                    {"payload_bytes",trace_result.bytes},{"requests",trace_result.records},{"error",trace_result.error}}}};
+    if(!o.native && has_media_ini(cfg)) result["media_statistics"]=read_json(o.output/"media-statistics.json");
     if(o.scoped) {
         result["target_valid"]=false; result["target_gpu_media_time_ps"]=nullptr; result["reason"]="LIVE_DIAGNOSTIC_MODE";
         result["scope_status"]=o.native?"NATIVE_AUDIT":"COMPLETE_FOR_EXECUTED_SCOPE";
@@ -474,7 +479,7 @@ static Json run_model(const Options& o, const Json& tf32_at_entry) {
     }
     return result;
 }
-static Json protocol_probe(const fs::path& trace_dir={},uint64_t budget=1000000) {
+static Json protocol_probe(const fs::path& trace_dir={},uint64_t budget=1000000,const fs::path& session={}) {
     require(std::string(gpu_ra_media_variant())=="result","use the result binary");
     constexpr int words=4096;
     std::vector<uint16_t> input(words,0x3c00);
@@ -487,7 +492,9 @@ static Json protocol_probe(const fs::path& trace_dir={},uint64_t budget=1000000)
     cuda_ok(cudaMalloc(&gpu.dest,words*sizeof(float)));
     cuda_ok(cudaMemcpy(gpu.source,input.data(),words*sizeof(uint16_t),cudaMemcpyHostToDevice));
     const page_service::RangeSpec range{gpu.source,words*sizeof(uint16_t),0,0};
-    const page_service::PlatformConfig cfg{4,65536,2000000000};
+    const auto cfg=session.empty()?page_service::PlatformConfig{4,65536,2000000000}:media_config(read_json(session),session);
+    const auto backend_profile=backend_options(cfg);
+    const unsigned gate_bytes=backend_profile.media.configured()?backend_profile.media.request_bytes:4096u;
     auto backend_hash=file_sha256(loaded_module(Module::cuda));
     const std::string identity=Json({{"method","ptx"},{"mode","record"},{"model","CUDA convert F16 to F32"},
         {"input_sha256",hbflab::sha256(std::string_view(reinterpret_cast<const char*>(input.data()),input.size()*2))},
@@ -501,7 +508,7 @@ static Json protocol_probe(const fs::path& trace_dir={},uint64_t budget=1000000)
         cuda_ok(gpu_ra_begin_epoch());
         for(int repeat=0;repeat<2;++repeat) cuda_ok(gpu_ra_convert_f16(gpu.source,gpu.dest,words));
         cuda_ok(gpu_ra_media_end(i,nullptr,nullptr,&phase));
-        require(phase.requests==2 && phase.model_end_ps>phase.model_begin_ps &&
+        require(phase.requests==words*2/gate_bytes && phase.model_end_ps>phase.model_begin_ps &&
                 (!i || phase.model_begin_ps==previous) && phase.observed_device_bytes==0 &&
                 phase.observed_d2h_bytes==0,"epoch ownership, clock or observation mismatch");
         previous=phase.model_end_ps;
@@ -514,7 +521,7 @@ static Json protocol_probe(const fs::path& trace_dir={},uint64_t budget=1000000)
     const auto empty=gpu_ra_media_end(0,nullptr,nullptr,&phase);
     const auto closed=gpu_ra_abort_media();
     require(empty!=0 && closed!=0,"empty stage escaped terminal validation");
-    return {{"status","passed"},{"epochs",3},{"unique_pages_per_epoch",2},{"conversions_per_epoch",2},
+    return {{"status","passed"},{"epochs",3},{"unique_pages_per_epoch",2},{"gate_bytes",gate_bytes},{"requests_per_epoch",words*2/gate_bytes},{"conversions_per_epoch",2},
             {"trace_complete",recorded.complete},{"trace_error",recorded.error},{"trace_records",recorded.records},
             {"empty_epoch_rejected",true},{"erroneous_session_rejected",true},{"final_model_ps",previous}};
 }
@@ -552,10 +559,12 @@ static int command_main(int argc,char** argv) {
             const std::string kind=argv[3];
             const auto path=fs::u8path(argv[4]);
             auto resolved=[&]() {
-                if(kind=="ptx") return hbflab::resolve_backend_options(backend_options(media_config(read_json(path))));
+                if(kind=="ptx") return hbflab::resolve_backend_options(backend_options(media_config(read_json(path),path)));
                 require(kind=="region","unknown media adapter");
                 std::ifstream input(path);
                 require(input.is_open(),"missing region configuration");
+                input >> std::ws;
+                if(input.peek()=='{') return resolved_media(read_media_settings(Json::parse(input),path.parent_path()));
                 return hbf_eventlab::resolve_configuration(hbf_eventlab::read_configuration(input,path.u8string()));
             }();
             const auto& geometry=resolved.values().device.geometry;
@@ -569,8 +578,8 @@ static int command_main(int argc,char** argv) {
             return 0;
         }
         if(argc>=2 && std::string(argv[1])=="check-protocol"){
-            require(argc==2 || argc==3 || argc==4,"check-protocol [new-trace-dir [payload-budget]]");
-            std::cout<<protocol_probe(argc>2?fs::u8path(argv[2]):fs::path(),argc>3?std::stoull(argv[3]):1000000).dump()<<std::endl;
+            require(argc>=2 && argc<=5,"check-protocol [new-trace-dir [payload-budget [media-session]]]");
+            std::cout<<protocol_probe(argc>2?fs::u8path(argv[2]):fs::path(),argc>3?std::stoull(argv[3]):1000000,argc>4?fs::u8path(argv[4]):fs::path{}).dump()<<std::endl;
             return 0;
         }
         if(argc>=2 && std::string(argv[1])=="replay"){

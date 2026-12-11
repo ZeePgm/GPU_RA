@@ -1,4 +1,5 @@
 #pragma once
+#include <ostream>
 #include "hbf_eventlab/host/global_request_splitter.hpp"
 #include "hbf_eventlab/host/retention_store.hpp"
 #include "hbf_eventlab/host/recovery_manager.hpp"
@@ -75,6 +76,7 @@ public:
     const HostStatistics& statistics() const {return stats_;}
     const RecoveryManager& recovery() const {return recovery_;}
     const WriteRetentionStore& retained() const {return retention_;}
+    void set_read_order_observations(std::ostream& out) { read_order_out_=&out; }
     void set_trace(std::function<void(const HostTrace&)> f) {trace_=std::move(f);}
     bool workload_success() const;
     std::string waiting_reason() const;
@@ -129,6 +131,9 @@ private:
     };
     struct Channel {
         std::set<SendUnitId> queue;
+        std::optional<LocalDlu> last_read_page;
+        SendUnitId last_enqueued{};
+        bool enqueue_order_matches_id=true;
         std::map<PageKey,std::size_t> open;
         std::optional<WaitId> wait;
         std::optional<EventId> pump;
@@ -186,6 +191,7 @@ private:
     std::size_t unfinished_globals_=0,failed_globals_=0;
     std::map<LogicalWorkId,Work> work_;
     std::map<SendUnitId,Unit> units_;
+    std::set<SendUnitId> reclaimable_units_; // terminal units, ordered as in units_
     // Derived directories; Units remain the source of truth. Include future
     // releases and preserve Unit-ID predecessor order, not FCFS enqueue order.
     std::map<std::pair<ChannelId,ReadGroup>,std::set<SendUnitId>> queued_group_reads_;
@@ -222,6 +228,7 @@ private:
     HostStatistics stats_;
     RuntimeProfile* profile_=nullptr;
     IStatisticsSink* statistics_sink_=nullptr;
+    std::ostream* read_order_out_=nullptr;
     std::function<void(const HostTrace&)> trace_;
     std::function<void(const GlobalCompletion&)> completion_;
     std::function<void(InputCapacity)> input_capacity_handler_;

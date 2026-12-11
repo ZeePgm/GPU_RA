@@ -71,5 +71,5 @@ private:
     std::set<std::string> ready_;
 };
 
-std::set<U64> row_pages(U64 offset, U64 stride, U64 row_bytes, U64 valid, const std::vector<U64>& rows);
+std::set<U64> row_pages(U64 offset, U64 stride, U64 row_bytes, U64 valid, const std::vector<U64>& rows, U64 unit=4096);
 }

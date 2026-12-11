@@ -1,4 +1,3 @@
-// Modified for GPU_RA: support direct lookup of active transactions in submission order.
 #include "hbf_eventlab/runtime/simulation_session.hpp"
 
 namespace hbf_eventlab {
@@ -9,12 +8,11 @@ struct FlagScope {
     ~FlagScope() { flag=false; }
 };
 }
-SimulationSession::SimulationSession(ResolvedSimulationConfiguration config,IStatisticsSink* sink,RuntimeProfile* profile,bool direct_transactions)
+SimulationSession::SimulationSession(ResolvedSimulationConfiguration config,IStatisticsSink* sink,RuntimeProfile* profile)
     :config_(std::move(config)),device_(config_.description(),config_.values().execution,events_),
      interleaver_(config_.values().address.global_base,config_.description().geometry().host_channels,
                   config_.description().geometry().channel_bytes(),config_.values().address.interleave_bytes),
      host_(device_,events_,interleaver_,config_.values().host),limits_(config_.values().run) {
-    device_.set_direct_transactions(direct_transactions);
     events_.set_limits(limits_.events);
     device_.set_program_outcome(make_program_outcome(config_.values().faults));
     if(sink) { device_.set_statistics_sink(*sink);host_.set_statistics_sink(*sink); }

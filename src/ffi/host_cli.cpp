@@ -9,6 +9,8 @@ using namespace gpu_ra::core;
 namespace fs=std::filesystem;
 Json document(const fs::path& f){std::ifstream in(f,std::ios::binary);if(!in) fail("TRACE_TRUNCATED",9);return parse(std::string(std::istreambuf_iterator<char>(in),{}));}
 int main(int n,char** a) try {
+    if(n==4 && std::string(a[1])=="bridge-run"){std::cout<<record_configured(fs::u8path(a[2]),fs::u8path(a[3])).dump()<<'\n';return 0;}
+    if((n==3 || n==4) && std::string(a[1])=="bridge-replay"){std::cout<<replay_configured(fs::u8path(a[2]),n==4?fs::u8path(a[3]):fs::path{}).dump()<<'\n';return 0;}
     if(n==2 && std::string(a[1])=="capabilities"){std::cout<<R"({"method":"host","abi_version":"1","vocabulary":"platform_target_events_v2"})"<<'\n';return 0;}
     if(n==4 && std::string(a[1])=="replay" && std::string(a[2])=="--trace"){std::cout<<replay(fs::u8path(a[3])).dump()<<'\n';return 0;}
     if(n==4 && std::string(a[1])=="region-evidence-fixture"){

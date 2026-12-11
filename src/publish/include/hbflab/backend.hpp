@@ -2,6 +2,8 @@
 #include "hbflab/protocol.hpp"
 #include "hbf_eventlab/runtime/simulation_session.hpp"
 #include <memory>
+#include "configured_media.hpp"
+namespace gpu_ra { class ConfiguredReads; }
 #include <array>
 #include <limits>
 #include <vector>
@@ -9,6 +11,7 @@
 
 namespace hbflab {
 struct BackendOptions {
+    gpu_ra::MediaSettings media;
     hbf_eventlab::Geometry geometry{1, 1, 2, 16, 64, 1};
     hbf_eventlab::ExecutionConfiguration timing{};
     std::uint32_t outstanding = 256;
@@ -36,6 +39,7 @@ struct TimedRead {
 struct StreamReadResult { std::uint64_t id; ReadResult result; };
 struct StreamWriteResult { std::uint64_t id; WriteResult result; };
 struct BackendStats {
+    nlohmann::json configured_result;
     std::uint64_t requests = 0, sectors = 0, backpressure = 0;
     std::uint64_t writebacks = 0, replayed_pages = 0;
     std::uint64_t dependency_waits = 0;
@@ -100,6 +104,7 @@ public:
     BackendStats statistics() const;
     bool drained() const;
 private:
+    std::unique_ptr<gpu_ra::ConfiguredReads> configured_;
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };

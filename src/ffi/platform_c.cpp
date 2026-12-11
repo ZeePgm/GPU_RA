@@ -1,6 +1,9 @@
 #include "gpu_ra/platform_c.h"
 #include "region_session.hpp"
 #include "page_session.hpp"
+#ifdef GPU_RA_HOST_CUDA_BYTES
+#include "cuda_weight_bindings.hpp"
+#endif
 #include "calibration.hpp"
 #include <cstddef>
 #include <cstring>
@@ -22,6 +25,10 @@ struct Host {
     Json config,plan,context=Json::object();
     std::map<std::string,RegionBinding> planned;
     std::set<std::string> bound;
+    std::map<std::string,U64> addresses;
+#ifdef GPU_RA_HOST_CUDA_BYTES
+    std::unique_ptr<gpu_ra::CudaWeightBindings> external;
+#endif
     std::set<U64> handles;
     std::map<std::string,Derived> derived;
     std::unique_ptr<RegionSession> region;
@@ -77,7 +84,7 @@ extern "C" int gpu_ra_open_v1(const char* data,U64 bytes,void** out) {
         h->config=doc(data,bytes);schema(h->config,"gpu_ra.session_config.v1");
         if(number(h->config.at("abi_version"))!=1) fail("ABI_VERSION_MISMATCH",2);
         clock_capability(h->config.at("access_semantics"),h->config.at("clock"));
-        (void)absolute_path(h->config.at("media_config"));
+        if(!gpu_ra::has_media_ini(h->config)) (void)absolute_path(h->config.at("media_config"));
         std::lock_guard<std::mutex> lock(registry_mutex);registry.emplace(h.get(),h);*out=h.get();return 0;
     } catch(const Error& e){open_error=failure(e,Json::object()).dump();return e.exit_code;}
     catch(...){open_error=failure(Error("NONCANONICAL_OR_INVALID_FIELD","INVALID_CONFIGURATION",2),Json::object()).dump();return 2;}
@@ -114,7 +121,7 @@ extern "C" int gpu_ra_bind_storage_v1(void* raw,const gpu_ra_binding_v1* b) {
         if(it==h.planned.end() || !b->context_token || !b->device_base || b->device_ordinal || b->flags!=1 || b->reserved ||
            !b->binding_id || it->second.valid!=b->valid_bytes || it->second.generation!=b->generation ||
            !h.bound.insert(id).second || !h.handles.insert(b->binding_id).second) fail("BINDING_IDENTITY_MISMATCH",5);
-        (void)add(b->device_base,b->valid_bytes-1);
+        (void)add(b->device_base,b->valid_bytes-1);h.addresses.emplace(id,b->device_base);
     });
 }
 extern "C" int gpu_ra_initialize_v1(void* raw,U64* origin) {
@@ -126,11 +133,25 @@ extern "C" int gpu_ra_initialize_v1(void* raw,U64* origin) {
         for(const auto& r:h.plan.at("rows")) costs.push_back({r.at("boundary"),number(r.at("duration_ps")),r.value("tile",false)});
         TraceOptions opt;opt.header=h.plan;opt.run=h.config.value("run_id",std::string("host"));
         if(h.config.contains("trace_dir")) opt.directory=absolute_path(h.config.at("trace_dir"));
+        const auto file=h.config.contains("media_config")?absolute_path(h.config.at("media_config")):fs::path{};
+        const auto options=gpu_ra::platform_media(file,h.config);
+        const auto* settings=options?&*options:nullptr;
+        DeliverWeights deliver;
+        if(settings && settings->data_mode!="timing_only") {
+#ifdef GPU_RA_HOST_CUDA_BYTES
+            std::vector<gpu_ra::CudaWeightBindings::Binding> bindings;
+            for(const auto& s:selected) bindings.push_back({s.id,h.addresses.at(s.id),s.valid});
+            h.external=std::make_unique<gpu_ra::CudaWeightBindings>(*settings,bindings);
+            deliver=[&h](const std::string& id,U64 at,U64 bytes){h.external->deliver(id,at,bytes);};
+#else
+            fail("CUDA_BYTE_DELIVERY_UNAVAILABLE",4);
+#endif
+        }
         if(h.config.at("clock")=="serialized_target_v1") {
-            h.region=std::make_unique<RegionSession>(absolute_path(h.config.at("media_config")),std::move(selected),std::move(costs),
-                number(h.config.value("hold_ns",Json("0"))),std::move(opt));*origin=h.region->origin();
+            h.region=std::make_unique<RegionSession>(file,std::move(selected),std::move(costs),
+                number(h.config.value("hold_ns",Json("0"))),std::move(opt),settings,deliver);*origin=h.region->origin();
         }else if(h.config.at("clock")=="ptx_serial_tile_target_v1" && selected.size()==1){
-            h.pages=std::make_unique<PageSession>(absolute_path(h.config.at("media_config")),selected.front(),h.plan,std::move(costs),std::move(opt));
+            h.pages=std::make_unique<PageSession>(file,selected.front(),h.plan,std::move(costs),std::move(opt),settings,deliver);
             *origin=h.pages->origin();
         }else fail("UNSUPPORTED_PTX_TARGET_EXECUTION",3);
         h.state=State::Initialized;h.snapshot=Json({{"status","initialized"},{"origin_ps",std::to_string(*origin)}}).dump();
@@ -202,7 +223,11 @@ extern "C" int gpu_ra_end_epoch_v1(void* raw,U64 epoch) {
 extern "C" int gpu_ra_finish_v1(void* raw) {
     return mutate(raw,[&](Host& h){state(h,{State::Closed});
         if(h.epoch!=number(h.plan.at("epochs"))) fail("MISSING_SERVICE_EVIDENCE",6);
-        h.snapshot=(h.region?h.region->finish():h.pages->finish()).dump();h.state=State::Finished;});
+        auto result=h.region?h.region->finish():h.pages->finish();
+#ifdef GPU_RA_HOST_CUDA_BYTES
+        if(h.external) result["data_delivery"]=h.external->statistics();
+#endif
+        h.snapshot=result.dump();h.state=State::Finished;});
 }
 extern "C" int gpu_ra_read_result_v1(void* raw,char* buf,U64 cap,U64* required) {
     auto h=find(raw);if(raw && (!h || h->owner!=std::this_thread::get_id())) return 6;

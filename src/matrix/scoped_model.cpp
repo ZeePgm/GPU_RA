@@ -1,4 +1,6 @@
 #include "scoped_graph.hpp"
+#include "media_backend.hpp"
+#include "cuda_weight_bindings.hpp"
 #include "calibration.hpp"
 #include <cuda.h>
 #include <iostream>
@@ -179,13 +181,31 @@ J execute(const std::string& action,const Flags& f) {
 #ifdef GPU_RA_TILES_GATED
     std::unique_ptr<TileOwner> gated;
     if(tile) {
-        const auto cfg=read(media);page_service::PlatformConfig c{cfg.at("pages_per_block"),cfg.at("blocks_per_bank"),cfg.at("max_events_per_batch")};
+        const auto cfg=read(media);
+        page_service::PlatformConfig c{4,65536,2000000000};
+        if(has_media_ini(cfg)) c.session_file=media.c_str();
+        else c={cfg.at("pages_per_block"),cfg.at("blocks_per_bank"),cfg.at("max_events_per_batch")};
         const auto& s=m.weights->inventory->inventory.storages().at(*m.weights->selected.begin());
         gated=std::make_unique<TileOwner>(reinterpret_cast<const void*>(s.address),s.valid,s.logical,s.id,c,std::move(costs),pair.site,hold,false,out,trace);
         target=gated.get();
     }
 #endif
-    if(!tile) region=std::make_unique<core::RegionSession>(media,bindings(*m.weights),std::move(costs),hold,trace);
+    std::unique_ptr<CudaWeightBindings> external;
+    if(!tile) {
+        auto settings=platform_media(media);
+        core::DeliverWeights deliver;
+        if(settings && settings->data_mode!="timing_only") {
+            std::vector<CudaWeightBindings::Binding> images;
+            for(const auto& id:m.weights->selected) {
+                const auto& s=m.weights->inventory->inventory.storages().at(id);
+                images.push_back({s.id,s.address,s.valid});
+            }
+            external=std::make_unique<CudaWeightBindings>(*settings,images);
+            deliver=[&](const std::string& id,U at,U bytes){external->deliver(id,at,bytes);};
+        }
+        region=std::make_unique<core::RegionSession>(media,bindings(*m.weights),std::move(costs),hold,trace,
+                                                    settings?&*settings:nullptr,std::move(deliver));
+    }
     start_collector();
     ScopedGraph graph(m,tile,false,true,collector.get(),&profile.at("rows"),region.get(),target);
     const auto actual=graph.run(args,true);
@@ -196,6 +216,7 @@ J execute(const std::string& action,const Flags& f) {
         {"scope_status","COMPLETE_FOR_EXECUTED_SCOPE"},{"required_exercised","ALL_REQUIRED"},{"table_sha256",needs.at("table_sha256")},
         {"profile_cursor",std::to_string(graph.cursor)},{"mode",args.mode},{"clock_mode",d.at("clock_mode")},{"target_valid",true}};
     if(region) result["execution"]=region->finish();
+    if(external) result["data_delivery"]=external->statistics();
 #ifdef GPU_RA_TILES_GATED
     if(target) {
         auto measured=target->finish();
@@ -204,7 +225,9 @@ J execute(const std::string& action,const Flags& f) {
         for(const auto& phase:needs.at("tile_plan")) {
             const auto e=phase.at("epoch").get<std::string>(),s=phase.at("storage").get<std::string>();
             for(const auto& t:phase.at("tiles")) {
-                expected_pages[e].insert(s+"/"+t.at("generation").get<std::string>()+"/"+t.at("page").get<std::string>());
+                auto key=s+"/"+t.at("generation").get<std::string>()+"/"+t.at("page").get<std::string>();
+                if(measured.contains("media_statistics")) key+="/"+t.at("offset").get<std::string>()+"/"+std::to_string(2*core::number(t.at("n")));
+                expected_pages[e].insert(key);
                 ++ntiles;
             }
         }

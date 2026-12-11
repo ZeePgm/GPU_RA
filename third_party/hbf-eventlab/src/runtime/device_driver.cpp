@@ -1,4 +1,3 @@
-// Modified for GPU_RA: support direct lookup of active transactions in submission order.
 #include "hbf_eventlab/runtime/device_driver.hpp"
 #include <algorithm>
 
@@ -36,6 +35,7 @@ DeviceDriver::DeviceDriver(StaticDeviceDescription d,ExecutionConfiguration c,Ev
      zones_(description_),replacements_(description_.geometry()),media_(description_.geometry()),
      capacity_(description_,layout_,zones_,replacements_,media_,description_.capacity_policy()),signals_(events_),
      admission_(description_.geometry().host_channels,description_.configuration().mocs_selected,signals_),
+     cache_(config_.bank_cache_pages_per_bank),
      egress_(description_.geometry().host_channels,config_.buffers.egress),
      writes_(description_,layout_,capacity_,media_,events_,admission_),
      reads_(description_,layout_,capacity_,media_,admission_,writes_,egress_),
@@ -61,6 +61,9 @@ DeviceDriver::DeviceDriver(StaticDeviceDescription d,ExecutionConfiguration c,Ev
         watch_responses(ch);
     }
     writes_.set_cache_invalidator([this]{ cache_.invalidate_all(); });
+    const auto response_ready=[this](ChannelId ch,CommandId cmd){mark_response_ready(ch,cmd);};
+    reads_.response_ready_=response_ready;
+    writes_.response_ready_=response_ready;
 }
 DeviceDriver::~DeviceDriver() {
     for(auto id:events_owned_) events_.cancel(id);
@@ -92,6 +95,9 @@ std::vector<WaitObservation> DeviceDriver::channel_send_blockers(ChannelId ch) c
     // RX payload fit depends on the chosen transaction; do not turn a blocked
     // large write into a channel-wide barrier for reads or smaller writes.
     if(channel.request_busy)return {link};
+    // A full entry budget stops every command, including reads without payload.
+    if(!channel.rx.fits(0))
+        return {signals_.observe(WaitKey::channel_key(WaitReason::IngressSpace,ch))};
     return {};
 }
 HandoffResult DeviceDriver::try_submit(const LocalTransaction& input,Receiver receiver,AcceptanceObserver acceptance) {
@@ -116,9 +122,9 @@ HandoffResult DeviceDriver::try_submit(const LocalTransaction& input,Receiver re
     const std::vector<TransferCandidateView> offer{{id.value,id.value,cmd.op,service}};
     if(link_policy_->select(offer)!=id.value) throw std::logic_error("link policy selected a noncandidate");
     Transaction transaction{id,input,std::move(receiver),std::move(acceptance)};
-    transactions_.emplace(id.value,std::move(transaction));
+    auto& stored=transactions_.emplace(id.value,std::move(transaction)).first->second;
     identities_.emplace(CommandKey{ch,cmd.id},id.value); // Handoff registered before ANY callback/event.
-    channel.transactions.emplace(id.value,&transactions_.at(id.value));
+    channel.transactions.emplace(id.value,&stored);
     channel.rx.reserve(payload); channel.request_busy=true; ++channel.request_flights;
     next_attempt_=id.value; ++stats_.handoffs; ++stats_.request_transfers;
     const auto serialized=after(events_.now(),config_.ucie.serialization(service));
@@ -128,6 +134,7 @@ HandoffResult DeviceDriver::try_submit(const LocalTransaction& input,Receiver re
     });
     schedule(after(serialized,config_.ucie.overhead.request_fixed_latency),EventPhase::Arrival,[this,ch,id] {
         auto& t=transactions_.at(id.value); t.stage=Stage::Ingress;
+        channels_[ch]->ingress_ready.emplace(id.value,&t);
         --channels_[ch]->request_flights; // RX reservation becomes resident, unchanged accounting.
         if(statistics_sink_)statistics_sink_->observe(StatAttemptAdvanced{id,AttemptMilestone::RxArrival,events_.now()});
         emit("rx-arrival",ch,id.value); request_pump(ch);
@@ -141,6 +148,25 @@ void DeviceDriver::watch_responses(ChannelId ch) {
     channels_[ch]->response_wait=signals_.subscribe({signals_.observe(key)},[this,ch] {
         channels_[ch]->response_wait.reset(); watch_responses(ch); request_pump(ch);
     });
+}
+void DeviceDriver::mark_response_ready(ChannelId ch,CommandId cmd) {
+    auto* transaction=find(ch,cmd);
+    if(!transaction)throw std::logic_error("response without active transaction");
+    auto& t=*transaction;
+    t.response_ready=true;
+    auto& channel=*channels_[ch];
+    channel.responses_ready.emplace(t.id.value,&t);
+    channel.egress_blocked_at.reset();
+    // A sleeping candidate may complete independently via the read path.
+    if(t.read && !t.cache_pending)channel.reads_to_check.emplace(t.id.value,&t);
+}
+void DeviceDriver::clear_read_candidate(Transaction& t) {
+    if(t.read) {
+        auto& channel=*channels_[t.input.command.address.channel];
+        channel.read_candidates.erase(t.id.value);
+        channel.reads_to_check.erase(t.id.value);
+        t.read.reset();
+    }
 }
 void DeviceDriver::request_pump(ChannelId ch) {
     auto& channel=*channels_[ch]; if(channel.pump) return;
@@ -156,18 +182,25 @@ void DeviceDriver::wait(Transaction& t,const std::vector<WaitKey>& keys) {
     // between them; subscribe still compares revisions to guard later refactors.
     for(auto key:keys) observations.push_back(signals_.observe(key));
     const auto id=t.id.value;
+    if(t.read)channels_[t.input.command.address.channel]->reads_to_check.erase(id);
     t.wait=signals_.subscribe(observations,[this,id] {
         auto it=transactions_.find(id); if(it==transactions_.end()) return;
-        it->second.wait.reset(); request_pump(it->second.input.command.address.channel);
+        auto& tx=it->second;
+        const auto ch=tx.input.command.address.channel;
+        end_order_wait(tx);
+        tx.wait.reset();
+        if(tx.stage==Stage::Ingress)channels_[ch]->ingress_ready.emplace(id,&tx);
+        if(tx.read && !tx.cache_pending)channels_[ch]->reads_to_check.emplace(id,&tx);
+        request_pump(ch);
     });
 }
 bool DeviceDriver::admit(Transaction& t) {
     const auto& cmd=t.input.command; const auto ch=cmd.address.channel;
     // An unaccepted earlier member of an ordered read group must not be bypassed.
     if(cmd.op==Op::Read && cmd.read_group) {
-        for(const auto& entry:channels_[ch]->transactions) {
-            const auto& earlier=(direct_transactions_?*entry.second:transactions_.at(entry.first)); const auto& e=earlier.input.command;
-            if(entry.first>=t.id.value) break;
+        for(const auto& [identity,transaction]:channels_[ch]->transactions) {
+            if(identity>=t.id.value) break;
+            const auto& earlier=*transaction; const auto& e=earlier.input.command;
             if(e.address.channel==ch && e.op==Op::Read && e.read_group==cmd.read_group &&
                (earlier.stage==Stage::Link || earlier.stage==Stage::Ingress)) {
                 wait(t,{WaitKey::order(ch,*cmd.read_group)}); return false;
@@ -190,7 +223,11 @@ bool DeviceDriver::admit(Transaction& t) {
         const auto result=reads_.submit(cmd);
         if(result.admission==SubmitResult::Backpressured) { wait(t,result.waits); return false; }
         t.read=result.candidate;
-        if(t.read) t.target=capacity_.inspect(cmd.address); // Nonbinding route hint, no physical lease.
+        if(t.read) {
+            channels_[ch]->read_candidates.emplace(t.id.value,&t);
+            channels_[ch]->reads_to_check.emplace(t.id.value,&t);
+            t.target=capacity_.inspect(cmd.address); // Nonbinding route hint, no physical lease.
+        }
     }
     t.stage=Stage::Accepted;
     channels_[ch]->rx.release(cmd.op==Op::Write?cmd.size_bytes:0);
@@ -207,6 +244,8 @@ bool DeviceDriver::admit(Transaction& t) {
     if(cmd.op==Op::Read) {
         // Only real acceptance can close a Batch collection, including immediate
         // Pending forwarding/0xA and cache hits. Invalid read_hint has no Batch effect.
+        if(trace_) emit("read-accepted",ch,t.id.value);
+        if(read_order_out_)*read_order_out_<<"order-accepted "<<events_.now().value<<" "<<t.id.value<<" "<<t.accepted_sequence<<"\n";
         if(t.read) try_cache(t);
         const bool member=t.read.has_value() && !t.cache_pending;
         if(member && statistics_sink_)statistics_sink_->observe(StatReadWindowEntered{t.id,events_.now()});
@@ -220,8 +259,19 @@ bool DeviceDriver::admit(Transaction& t) {
 void DeviceDriver::release_batches(ChannelId ch,const std::vector<DispatchBatch>& batches) {
     for(const auto& batch:batches) {
         ++stats_.window_batches;
+        std::uint64_t round=0;
+        if(config_.sense_order==SenseOrder::ReadyRound)
+            round=last_sense_round_=checked_add(last_sense_round_,1);
         for(auto command:batch) {
-            auto* t=find(ch,command); if(t) { t->released=true; emit("window-release",ch,t->id.value); }
+            auto* t=find(ch,command);
+            if(!t) continue;
+            t->released=true;
+            emit("window-release",ch,t->id.value);
+            if(round && t->read) {
+                const auto probe=reads_.probe(*t->read,false);
+                if(probe.state==ProbeState::Ready && !cache_.contains(*probe.target))
+                    t->sense_round=round;
+            }
         }
     }
 }
@@ -246,15 +296,17 @@ void DeviceDriver::remove_window(Transaction& t) {
 bool DeviceDriver::try_cache(Transaction& t) {
     if(!t.read || t.cache_pending || t.wait) return false;
     const auto c=*t.read;
-    if(reads_.resolve_terminal(c) || !reads_.candidate(c.channel,c.command)) {
-        remove_window(t); t.read.reset(); notify_sense_order(t); return true;
+    const auto probe=reads_.probe_for_cache(c);
+    if(probe.state==ProbeState::Stale) {
+        remove_window(t); clear_read_candidate(t); notify_sense_order(t); return true;
     }
-    const auto probe=reads_.probe(c,false);
     if(probe.state==ProbeState::Blocked) { wait(t,probe.waits); return false; }
     if(probe.state!=ProbeState::Ready) return false;
     t.target=probe.target;
     auto result=cache_.pin(*probe.target); if(!result) return false;
+    observe_served_page(t,*probe.target);
     t.cache_result=std::move(result); t.cache_pending=true;
+    channels_[c.channel]->reads_to_check.erase(t.id.value);
     notify_sense_order(t);
     remove_window(t); ++stats_.cache_hits; emit("cache-hit",c.channel,t.id.value,probe.target);
     if(statistics_sink_)statistics_sink_->observe(StatReadServed{t.id,ReadServiceKind::Cache,{},events_.now()});
@@ -262,7 +314,7 @@ bool DeviceDriver::try_cache(Transaction& t) {
     schedule(after(events_.now(),config_.media_timing.cache_access),EventPhase::Completion,[this,id,c] {
         auto& tx=transactions_.at(id);
         reads_.serve_cached(c,std::move(*tx.cache_result)); tx.cache_result.reset();
-        tx.cache_pending=false; tx.read.reset(); notify_sense_order(tx);
+        tx.cache_pending=false; clear_read_candidate(tx); notify_sense_order(tx);
         notify_cache(bank_of(*tx.target)); request_pump(c.channel);
     });
     return true;
@@ -271,16 +323,25 @@ void DeviceDriver::pump(ChannelId ch) {
     RuntimeScope timing(signals_.runtime_profile(),RuntimeRegion::DevicePump);
     // Bounded active-command/Ingress directories only; never scan NAND or historical
     // mappings. Sleeping records are not retried unless their indexed condition fires.
-    for(const auto& entry:channels_[ch]->transactions) {
-        auto& t=(direct_transactions_?*entry.second:transactions_.at(entry.first));
-        if(t.stage==Stage::Ingress && !t.wait) admit(t);
+    {
+        RuntimeScope ingress(signals_.runtime_profile(),RuntimeRegion::DeviceIngress);
+        auto& ready=channels_[ch]->ingress_ready;
+        while(!ready.empty()) {
+            auto& t=*ready.begin()->second;
+            ready.erase(ready.begin());
+            admit(t);
+        }
     }
-    for(const auto& entry:channels_[ch]->transactions) {
-        auto& t=(direct_transactions_?*entry.second:transactions_.at(entry.first)); if(t.stage!=Stage::Accepted || !t.read) continue;
-        // A path can independently settle an error while its candidate sleeps.
-        if(!reads_.candidate(ch,t.input.command.id) && !t.cache_pending) {
-            remove_window(t); t.read.reset(); notify_sense_order(t); if(t.wait) {signals_.cancel(*t.wait);t.wait.reset();}
-        } else try_cache(t);
+    {
+        RuntimeScope candidates(signals_.runtime_profile(),RuntimeRegion::DeviceReadCandidates);
+        auto& reads=channels_[ch]->reads_to_check;
+        for(auto it=reads.begin();it!=reads.end();) {
+            auto& t=*(it++)->second;
+            // A path can independently settle an error while its candidate sleeps.
+            if(t.response_ready) {
+                remove_window(t); clear_read_candidate(t); notify_sense_order(t); if(t.wait) {end_order_wait(t);signals_.cancel(*t.wait);t.wait.reset();}
+            } else try_cache(t);
+        }
     }
     execute_media(ch);
     queue_responses(ch);
@@ -289,18 +350,31 @@ void DeviceDriver::pump(ChannelId ch) {
 void DeviceDriver::notify_sense_order(const Transaction& t) {
     if(t.target) signals_.notify(bank_wait(WaitReason::SenseOrder,bank_of(*t.target)));
 }
-bool DeviceDriver::prior_sense(const Transaction& t,BankKey bank) const {
-    for(const auto& entry:channels_[bank.channel]->transactions) {
-        const auto& older=(direct_transactions_?*entry.second:transactions_.at(entry.first));
-        if(!older.read || older.cache_pending || older.accepted_sequence>=t.accepted_sequence) continue;
+const DeviceDriver::Transaction* DeviceDriver::prior_sense(const Transaction& t, BankKey bank) const {
+    for (const auto& entry : channels_[bank.channel]->read_candidates) {
+        const auto& older = *entry.second;
+        if(!older.read || older.cache_pending) continue;
+        if(config_.sense_order==SenseOrder::ReadyRound) {
+            if(!older.sense_round || older.sense_round>=t.sense_round) continue;
+        } else if(older.accepted_sequence>=t.accepted_sequence) continue;
         const auto p=reads_.probe(*older.read,false);
         if(p.state==ProbeState::Stale || p.state==ProbeState::Terminal) continue;
         const auto b=bank_of(capacity_.inspect(older.input.command.address));
-        if(!(b<bank) && !(bank<b)) return true;
+        if(!(b<bank) && !(bank<b)) return &older;
     }
-    return false;
+    return nullptr;
+}
+void DeviceDriver::observe_served_page(const Transaction& t,const PhysicalNandAddress& p) {
+    if(read_order_out_)*read_order_out_<<"order-page "<<events_.now().value<<" "<<t.id.value<<" "
+        <<p.channel<<" "<<p.die<<" "<<p.bank<<" "<<p.block<<" "<<p.page<<"\n";
+}
+void DeviceDriver::end_order_wait(Transaction& t) {
+    if(!t.observed_order_wait)return;
+    *read_order_out_<<"order-wait-end "<<events_.now().value<<" "<<t.id.value<<"\n";
+    t.observed_order_wait=false;
 }
 void DeviceDriver::execute_media(ChannelId ch) {
+    RuntimeScope timing(signals_.runtime_profile(),RuntimeRegion::DeviceMedia);
     // Rebuild the bounded READY set after each commit. Resource-blocked high priority
     // work is excluded, so another Bank can issue in this same Tick.
     struct Choice {
@@ -312,6 +386,7 @@ void DeviceDriver::execute_media(ChannelId ch) {
     };
     for(;;) {
         std::vector<Choice> choices;
+        std::uint64_t newly_ready_round=0;
         for(const auto& entry:channels_[ch]->erases) {
             const auto candidate=writes_.erase_candidate(entry.first);
             if(!candidate) throw std::logic_error("stale erase directory");
@@ -330,9 +405,10 @@ void DeviceDriver::execute_media(ChannelId ch) {
                 choices.push_back({{choices.size()+1,it->second,MediaOperationKind::Program,*a},{},c,{},0});
             ++it;
         }
-        for(const auto& entry:channels_[ch]->transactions) {
-            auto& t=(direct_transactions_?*entry.second:transactions_.at(entry.first));
-            if(t.stage!=Stage::Accepted || !t.read || !t.released || t.cache_pending || t.wait) continue;
+        auto& reads=channels_[ch]->reads_to_check;
+        for(auto it=reads.begin();it!=reads.end();) {
+            auto& t=*(it++)->second;
+            if(!t.released || t.cache_pending || t.wait) continue;
             const auto p=reads_.probe(*t.read,false);
             if(p.state==ProbeState::Terminal) { reads_.resolve_terminal(*t.read); continue; }
             if(p.state==ProbeState::Blocked) { wait(t,p.waits); continue; }
@@ -341,7 +417,27 @@ void DeviceDriver::execute_media(ChannelId ch) {
             // Another sense in this loop may make a formerly missed page a hit at
             // completion. Cache is rechecked by the next notification-driven pump.
             if(cache_.contains(*p.target)) { try_cache(t); continue; }
-            if(prior_sense(t,bank)) { wait(t,{bank_wait(WaitReason::SenseOrder,bank)});continue; }
+            if(config_.sense_order==SenseOrder::ReadyRound && !t.sense_round) {
+                // Released earlier with an unresolved dependency. All such misses first
+                // found ready in this pass share a round, even when the Bank is busy.
+                if(!newly_ready_round)
+                    newly_ready_round=last_sense_round_=checked_add(last_sense_round_,1);
+                t.sense_round=newly_ready_round;
+            }
+            if(const auto* older=prior_sense(t,bank)) {
+                if(trace_) emit("prior-sense",ch,t.id.value,p.target);
+                if(read_order_out_) {
+                    const auto blocked=*p.target;
+                    const auto before=capacity_.inspect(older->input.command.address);
+                    *read_order_out_<<"order-wait-begin "<<events_.now().value<<" "<<t.id.value<<" "<<older->id.value;
+                    for(const auto& page:{blocked,before})
+                        *read_order_out_<<" "<<page.channel<<" "<<page.die<<" "<<page.bank<<" "<<page.block<<" "<<page.page;
+                    *read_order_out_<<"\n";
+                    t.observed_order_wait=true;
+                }
+                wait(t,{bank_wait(WaitReason::SenseOrder,bank)});
+                continue;
+            }
             if(!runtime_.available(bank)) { wait(t,{bank_wait(WaitReason::Bank,bank)});continue; }
             if(!cache_.can_fill(bank)) { ++stats_.cache_blocked;wait(t,{bank_wait(WaitReason::CacheSpace,bank)});continue; }
             choices.push_back({{choices.size()+1,t.accepted_sequence,MediaOperationKind::Read,*p.target},t.read,{},{},t.id.value});
@@ -351,6 +447,11 @@ void DeviceDriver::execute_media(ChannelId ch) {
         const auto selected=nand_policy_->select(views);
         const auto it=std::find_if(choices.begin(),choices.end(),[&](const auto& c){return c.view.identity==selected;});
         if(it==choices.end()) throw std::logic_error("NAND policy selected a noncandidate");
+        if(trace_ && it->read) {
+            for(const auto& candidate:choices)
+                if(candidate.read) emit("sense-candidate",ch,candidate.transaction,candidate.view.target);
+            emit("sense-selected",ch,it->transaction,it->view.target);
+        }
         const auto choice=*it; const auto bank=bank_of(choice.view.target);
         // Includes topology validation/routing even though the Core link is ideal.
         (void)topology_.core_channel(bank.die);
@@ -390,8 +491,9 @@ void DeviceDriver::execute_media(ChannelId ch) {
             auto result=cache_.pin_fill(*fill,choice.view.target.byte_offset);
             const auto operation=reads_.issue_reserved(*choice.read,std::move(result));
             if(!operation) {cache_.cancel_fill(*fill);runtime_.release(bank,ticket);continue;}
-            auto& tx=transactions_.at(choice.transaction); remove_window(tx); tx.read.reset(); notify_sense_order(tx);
+            auto& tx=transactions_.at(choice.transaction); remove_window(tx); clear_read_candidate(tx); notify_sense_order(tx);
             if(statistics_sink_)statistics_sink_->observe(StatBankOperationStarted{ticket,MediaOperationKind::Read,operation->physical,events_.now()});
+            observe_served_page(tx,operation->physical);
             if(statistics_sink_)statistics_sink_->observe(StatReadServed{tx.id,ReadServiceKind::Sense,ticket,events_.now()});
             ++stats_.senses; emit("sense-issue",ch,ticket,operation->physical);
             schedule(after(events_.now(),config_.media_timing.sense),EventPhase::Completion,[this,op=*operation,fill=*fill,bank,ticket] {
@@ -405,11 +507,21 @@ void DeviceDriver::execute_media(ChannelId ch) {
     }
 }
 void DeviceDriver::queue_responses(ChannelId ch) {
-    for(const auto& entry:channels_[ch]->transactions) {
-        auto& t=(direct_transactions_?*entry.second:transactions_.at(entry.first)); const auto& cmd=t.input.command;
-        if(t.stage!=Stage::Accepted || t.cache_pending) continue;
+    RuntimeScope timing(signals_.runtime_profile(),RuntimeRegion::DeviceResponseQueue);
+    auto& channel=*channels_[ch];
+    if(channel.responses_ready.empty()) return;
+    const auto& budget=egress_.budget(ch);
+    const auto used=[&budget]{return std::make_pair(budget.entries(),budget.bytes());};
+    if(channel.egress_blocked_at==used()) return;
+    channel.egress_blocked_at.reset();
+    bool waiting_only_for_space=true;
+    for(auto it=channel.responses_ready.begin();it!=channel.responses_ready.end();) {
+        auto current=it++;
+        auto& t=*current->second; const auto& cmd=t.input.command;
+        if(t.stage!=Stage::Accepted || t.cache_pending) {waiting_only_for_space=false;continue;}
         if(cmd.op==Op::Read) {
-            const auto response=reads_.response(ch,cmd.id); if(!response) continue;
+            const auto response=reads_.response(ch,cmd.id);
+            if(!response) {waiting_only_for_space=false;continue;}
             if(response->data) {
                 auto slot=reads_.result_in(ch,cmd.id,egress_);
                 if(!slot) {
@@ -422,30 +534,54 @@ void DeviceDriver::queue_responses(ChannelId ch) {
                 t.egress=egress_.reserve_metadata(ch); if(!t.egress) continue;
             }
         } else {
-            if(!writes_.response(ch,cmd.id)) continue;
+            if(!writes_.response(ch,cmd.id)) {waiting_only_for_space=false;continue;}
             t.egress=egress_.reserve_metadata(ch); if(!t.egress) continue;
         }
-        if(t.wait) {signals_.cancel(*t.wait);t.wait.reset();}
-        remove_window(t); t.read.reset(); t.stage=Stage::Egress;
+        if(t.wait) {end_order_wait(t);signals_.cancel(*t.wait);t.wait.reset();}
+        remove_window(t); clear_read_candidate(t); t.stage=Stage::Egress;
+        channel.responses_ready.erase(current);
+        if(config_.ucie_scheduler=="fifo")
+            channel.egress_fifo.emplace(t.accepted_sequence,t.id.value);
+        else
+            channel.egress_custom.emplace(t.id.value,&t);
         emit("egress-ready",ch,t.id.value);
     }
+    // Responses that own an Egress slot already have been moved above, even
+    // when the buffer was full. The remaining reservations need a budget change.
+    if(waiting_only_for_space && !channel.responses_ready.empty())
+        channel.egress_blocked_at=used();
 }
 void DeviceDriver::start_response(ChannelId ch) {
+    RuntimeScope timing(signals_.runtime_profile(),RuntimeRegion::DeviceResponseLink);
     auto& channel=*channels_[ch]; if(channel.response_busy) return;
-    std::vector<TransferCandidateView> candidates;
-    for(const auto& entry:channels_[ch]->transactions) {
-        const auto& t=(direct_transactions_?*entry.second:transactions_.at(entry.first)); const auto& cmd=t.input.command;
-        if(t.stage!=Stage::Egress) continue;
+    const auto candidate=[this,ch](const Transaction& t) -> TransferCandidateView {
+        const auto& cmd=t.input.command;
         const auto payload=cmd.op==Op::Read && reads_.response(ch,cmd.id)->data?host_unit_bytes:0;
-        candidates.push_back({t.id.value,t.accepted_sequence,cmd.op,checked_add(config_.ucie.overhead.response_control_bytes,payload)});
+        return {t.id.value,t.accepted_sequence,cmd.op,checked_add(config_.ucie.overhead.response_control_bytes,payload)};
+    };
+    TransferCandidateView chosen{};
+    if(config_.ucie_scheduler=="fifo") {
+        if(channel.egress_fifo.empty()) return;
+        const auto id=channel.egress_fifo.top().second;
+        chosen=candidate(transactions_.at(id));
+        channel.egress_fifo.pop();
+    } else {
+        std::vector<TransferCandidateView> candidates;
+        for(const auto& entry:channel.egress_custom)
+            if(entry.second->stage==Stage::Egress) candidates.push_back(candidate(*entry.second));
+        if(candidates.empty()) return;
+        const auto id=link_policy_->select(candidates);
+        const auto selected=std::find_if(candidates.begin(),candidates.end(),[&](const auto& c){return c.identity==id;});
+        if(selected==candidates.end()) throw std::logic_error("link policy selected a noncandidate");
+        chosen=*selected;
+        channel.egress_custom.erase(id);
     }
-    if(candidates.empty()) return;
-    const auto id=link_policy_->select(candidates);
-    const auto chosen=std::find_if(candidates.begin(),candidates.end(),[&](const auto& c){return c.identity==id;});
-    if(chosen==candidates.end()) throw std::logic_error("link policy selected a noncandidate");
-    auto& t=transactions_.at(id); t.stage=Stage::ResponseLink;
+    const auto id=chosen.identity;
+    auto& t=transactions_.at(id);
+    if(t.stage!=Stage::Egress) throw std::logic_error("response selected outside Egress");
+    t.stage=Stage::ResponseLink;
     channel.response_busy=true; ++channel.response_flights;
-    const auto serialized=after(events_.now(),config_.ucie.serialization(chosen->service_bytes));
+    const auto serialized=after(events_.now(),config_.ucie.serialization(chosen.service_bytes));
     schedule(serialized,EventPhase::Completion,[this,ch] { channels_[ch]->response_busy=false; request_pump(ch); });
     schedule(after(serialized,config_.ucie.overhead.response_fixed_latency),EventPhase::Completion,[this,id]{deliver(id);});
     emit("response-issue",ch,id);

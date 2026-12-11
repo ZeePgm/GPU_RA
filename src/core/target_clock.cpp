@@ -80,11 +80,11 @@ void TargetClock::compute(const std::string& name) {
     if(tile_ || (cursor_<rows_.size() && rows_[cursor_].tile && rows_[cursor_].id==name)) fail("TILE_LIFECYCLE_MISMATCH",8);
     consume(name,false);
 }
-void TargetClock::arm(const Tile& tile) {
+void TargetClock::arm(const Tile& tile,bool fine) {
     if(!active_ || tile_ || pending_) fail("TILE_LIFECYCLE_MISMATCH",8);
     if(!tile.lanes || tile.lanes>32 || tile.offset/4096!=tile.page ||
        (add(tile.offset,multiply(2,tile.lanes))-1)/4096!=tile.page) fail("MULTIPLE_MANAGED_PAGES_PER_TILE",3);
-    tile_=Ticket{tile,tile.storage+"/"+std::to_string(tile.generation)+"/"+std::to_string(tile.page)};
+    tile_=Ticket{tile,tile_read(tile,fine).key};
     event("TILE_ARMED");
 }
 void TargetClock::launch(const std::string& proof) {

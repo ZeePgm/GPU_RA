@@ -70,6 +70,8 @@ MediaTrace::MediaTrace(const page_service::TraceOptions& opt,const page_service:
              {"batch_limit",16},{"record_bytes",sizeof(MediaRecord)},{"chunk_records",s.capacity},
              {"media",{{"pages_per_block",cfg.pages_per_block},{"blocks_per_bank",cfg.blocks_per_bank},{"max_events_per_batch",cfg.max_events}}},
              {"identity",identity},{"ranges",mapping}};
+        const auto options=backend_options(cfg);
+        if(options.media.configured()) hdr.update(media_header(options.media));
         auto data=hdr.dump();save(s.dir/"header.json",data);s.chain=hbflab::sha256(data);
     } catch(const std::exception& e) {s.reason=e.what();}
 }
@@ -129,6 +131,8 @@ std::string replay_trace(const fs::path& dir,const std::string& runtime_digest,c
     const auto chunk_limit=header.at("chunk_records").get<std::size_t>();
     need(chunk_limit && chunk_limit<=8192,"invalid chunk capacity");
     auto opts=backend_options(profile);
+    if(header.contains("effective_ini")) configure_backend(opts,header);
+    const auto unit=opts.media.configured()?opts.media.request_bytes:4096u;
     std::vector<std::pair<uint64_t,uint64_t>> layout;
     std::set<std::string> names;
     for(auto& r:header.at("ranges")) {
@@ -173,7 +177,7 @@ std::string replay_trace(const fs::path& dir,const std::string& runtime_digest,c
                 epoch=r.epoch;visited.clear();
             }
             need(r.batch==ordinal && r.predecessor==(ordinal?ordinal-1:UINT64_MAX) &&
-                 r.slot==batch.size() && r.request==++count && r.bytes==4096 && r.logical%4096==0 &&
+                 r.slot==batch.size() && r.request==++count && r.bytes==unit && r.logical%unit==0 &&
                  batch.size()<16 && visited.insert(r.logical).second,"invalid order, dependency or duplicated page at request "+std::to_string(r.request));
             auto range=std::upper_bound(layout.begin(),layout.end(),r.logical,[](uint64_t key,const auto& entry){return key<entry.first;});
             need(range!=layout.begin(),"unmapped media address");
@@ -184,7 +188,7 @@ std::string replay_trace(const fs::path& dir,const std::string& runtime_digest,c
     advance();backend.finish();auto stats=backend.statistics();
     need(chain==footer.at("chain") && bytes==footer.at("payload_bytes") && count==footer.at("records") &&
          count==footer.at("terminal_requests") && epoch+1==footer.at("epochs") && backend.now_ps()==footer.at("terminal_model_ps") &&
-         stats.requests==count && stats.sectors==64*count && stats.input_closed &&
+         stats.requests==count && stats.sectors==((unit+63)/64)*count && stats.input_closed &&
          !stats.host.logical_failed && stats.registered_globals==stats.completed_globals && backend.drained(),"trace identity or terminal mismatch");
     return Json({{"status","passed"},{"method","ptx"},{"scope","media"},{"epochs",epoch+1},
                  {"requests",count},{"batches",ordinal},{"model_end_ps",backend.now_ps()},{"drained",true}}).dump();

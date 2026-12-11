@@ -9,7 +9,7 @@ add_subdirectory("${root}/host" host)
 add_library(gpu_ra_cuda_bridge SHARED "${root}/src/adapters/vllm/bridge.cpp"
     "${root}/src/ptx/tile_owner.cpp" "${root}/src/ptx/budget_log.cpp")
 target_compile_definitions(gpu_ra_cuda_bridge PRIVATE GPU_RA_EXTERNAL_TILE_BINDING)
-target_link_libraries(gpu_ra_cuda_bridge PRIVATE host-core gpu-ra-activity CUDA::cuda_driver CUDA::cudart ${CMAKE_DL_LIBS})
+target_link_libraries(gpu_ra_cuda_bridge PRIVATE gpu-ra-byte-store host-core gpu-ra-activity CUDA::cuda_driver CUDA::cudart ${CMAKE_DL_LIBS})
 set_target_properties(gpu_ra_cuda_bridge PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set_target_properties(gpu_ra_cuda_bridge PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 if(WIN32)

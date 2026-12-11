@@ -7,6 +7,13 @@
 namespace gpu_ra::core {
 struct CostRow {std::string id;U64 cost;bool tile=false;};
 struct Tile {std::string id,storage;U64 token,first,lanes,offset,page,generation;};
+struct TileRead { std::string key; U64 offset,bytes; };
+inline TileRead tile_read(const Tile& tile,bool fine) {
+    auto key=tile.storage+"/"+std::to_string(tile.generation)+"/"+std::to_string(tile.page);
+    if(!fine) return {key,tile.page*4096,4096};
+    const auto bytes=tile.lanes*2;
+    return {key+"/"+std::to_string(tile.offset)+"/"+std::to_string(bytes),tile.offset,bytes};
+}
 void check_tile(const Tile& expected,const Tile& actual);
 void require_serial_execution(bool scalar_f16_getrows,bool single_stream,bool pdl_compiled_off,bool graphs_disabled);
 void require_native_module(bool instrumented,bool arithmetic_partition_matches);
@@ -23,7 +30,7 @@ public:
     U64 now() const {return now_;}
     void begin(U64 epoch);
     void compute(const std::string& row);
-    void arm(const Tile&);
+    void arm(const Tile&,bool fine=false);
     void launch(const std::string& proof="host_api_success");
     void trigger(const std::string& key,U64 offered,const Json& descriptor=Json::object());
     bool ready(const std::string& key) const;

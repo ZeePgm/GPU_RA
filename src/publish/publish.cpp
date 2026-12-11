@@ -1,4 +1,5 @@
 #include "media_log.hpp"
+#include "cuda_weight_image.hpp"
 #include "hbflab/live_runtime.hpp"
 #include <iostream>
 using namespace gpu_ra;
@@ -7,7 +8,11 @@ const void* read_plan_kernel(unsigned,bool,bool);
 void scatter_read_tiles(const void*,void*,unsigned,unsigned,unsigned);
 
 namespace {
-BackendOptions backend_options(const Json& c) {
+BackendOptions backend_options(const Json& c,const fs::path& directory={}) {
+    if(c.contains("effective_ini") || c.contains("eventlab_ini") || c.contains("eventlab_ini_text")) {
+        BackendOptions o; o.media=read_media_settings(c,directory);
+        o.geometry=resolved_media(o.media).values().device.geometry;return o;
+    }
     require(c.at("backend")=="HBF-EventLab" && c.at("profile")=="readonly-publication" &&
             c.at("layer")==10 && c.size()==4,"unsupported publish media profile or keys");
     auto max=c.at("max_events_per_batch").get<uint64_t>();require(max>0,"invalid event limit");
@@ -25,6 +30,8 @@ struct Publish {
     Model& m;
     Json config;
     DeviceBuffer plan,tile,mirror;
+    std::unique_ptr<CudaWeightImage> external;
+    std::vector<size_t> image_base;
     std::unique_ptr<MediaRecord> record;
     std::unique_ptr<LiveTimingService> service;
     std::set<size_t> seen,consumed;
@@ -36,10 +43,22 @@ struct Publish {
     uint64_t trace_page=0,trace_epoch=0;
     const ggml_tensor* awaiting=nullptr;
     explicit Publish(Model& model):m(model),config(read_json(m.o.media)){
-        auto opts=backend_options(config);
+        auto opts=backend_options(config,m.o.media.parent_path());
+        if(opts.media.configured()) config=media_header(opts.media);
         m.effective["media"]={{"backend","HBF-EventLab"},{"clock_unit","ps"},{"adapter","LiveTimingService"},{"config",config},
-            {"geometry",{1,1,2,16,4096,1}},{"warp_read_bytes",512},{"publication_bytes_per_matrix",6291456}};
+            {"geometry",{opts.geometry.host_channels,opts.geometry.dies_per_channel,opts.geometry.banks_per_die,opts.geometry.pages_per_block,opts.geometry.blocks_per_bank,opts.geometry.spare_blocks_per_bank}},{"warp_read_bytes",512},{"publication_bytes_per_matrix",6291456}};
         if(m.o.native)return;
+        if(opts.media.data_mode!="timing_only") {
+            size_t pages=0;
+            for(auto* t:m.weights->tensors){image_base.push_back(pages);pages+=(ggml_nbytes(t)+4095)/4096;}
+            external=std::make_unique<CudaWeightImage>(opts.media.data_mode,CudaWeightImage::path_for(opts.media.store_path,"publish"),pages);
+            for(size_t i=0;i<m.weights->tensors.size();++i) {
+                auto* tensor=m.weights->tensors[i];
+                for(size_t at=0;at<ggml_nbytes(tensor);at+=4096)
+                    external->capture(image_base[i]+at/4096,static_cast<const unsigned char*>(tensor->data)+at,
+                                      std::min<size_t>(4096,ggml_nbytes(tensor)-at));
+            }
+        }
         cuda_check(cudaFree(nullptr));plan.allocate(1024);tile.allocate(8192);mirror.allocate(6291456);
         if(m.o.mode=="record"){
             record=std::make_unique<MediaRecord>(m.o,Json{{"method","publish"},{"identity",m.effective},{"media",config},
@@ -93,7 +112,9 @@ struct Publish {
                 mask|=1u<<(a.producer/32);
             }
             require(mask==255,"unserved publish lane group");
-            scatter_read_tiles(tile.p,mirror.p,256,16,base);cuda_check(cudaDeviceSynchronize());
+            if(external) external->deliver(image_base[rid]+base/4096,static_cast<unsigned char*>(mirror.p)+base,4096);
+            else scatter_read_tiles(tile.p,mirror.p,256,16,base);
+            cuda_check(cudaDeviceSynchronize());
             requests+=8;++batches;
         }
         cuda_check(cudaMemcpy(address,mirror.p,size,cudaMemcpyDeviceToDevice));cuda_check(cudaDeviceSynchronize());
@@ -122,14 +143,17 @@ struct Publish {
         service->finish(); auto s=service->statistics();
         require(service->drained() && s.backend.input_closed && s.submitted==requests && s.completed==requests && !s.audit_dropped &&
             s.launches_submitted==batches && s.launches_completed==batches,"publish terminal accounting failed");
-        return {{"requests",requests},{"batches",batches},{"publications",publications},{"model_begin_ps",s.model_epoch_ps},
+        Json summary={{"requests",requests},{"batches",batches},{"publications",publications},{"model_begin_ps",s.model_epoch_ps},
            {"model_end_ps",s.model_now_ps},{"drained",true}};
+        if(!s.backend.configured_result.is_null()) summary.update(s.backend.configured_result);
+        return summary;
     }
 };
 Json run(const Arguments& o){
     auto start=Clock::now();Model m(o,"publish");auto init=Clock::now();Publish p(m);double init_ms=elapsed(init);
     auto generation=Clock::now();auto result=m.generate(Publish::graph,&p,[&](int i,bool b){p.boundary(i,b);},true);
     double gen_ms=elapsed(generation);auto terminal=p.finish();
+    if(p.external) result["data_delivery"]=p.external->statistics();
     result.update({{"status","passed"},{"effective",m.effective},{"media",terminal},{"drained",true},
        {"model_load_ms",m.load_ms},{"medium_init_ms",init_ms},{"generation_ms",gen_ms},{"elapsed_ms",elapsed(start)},
        {"verified_published_bytes",p.checks},{"modeled_inference_ms",nullptr},
@@ -162,6 +186,7 @@ Json replay(const fs::path& path){
     while(b.advance_before(UINT64_MAX)){}b.end_stream();b.finish();
     Json terminal={{"requests",requests},{"batches",batches},{"publications",batches/(matrix_bytes/4096)},{"model_begin_ps",initial},
         {"model_end_ps",b.now_ps()},{"drained",b.drained()}};
+    if(auto stats=b.statistics(); !stats.configured_result.is_null()) terminal.update(stats.configured_result);
     require(terminal==saved && requests==completed && inflight.empty() && batches==uint64_t(current_epoch+1)*3*(matrix_bytes/4096),
             "publish replay terminal differs");
     return {{"status","passed"},{"drained",true},{"media",terminal}};
