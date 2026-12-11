@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace {
+namespace gpu_ra::delivery {
 using U64=std::uint64_t;
 void check(cudaError_t status) {
     if(status!=cudaSuccess) throw std::runtime_error(cudaGetErrorString(status));
@@ -87,6 +87,7 @@ template<class F> int call(F f) {
     try {f();return 0;} catch(const std::exception& e) {last_error=e.what();return -1;}
 }
 }
+using namespace gpu_ra::delivery;
 extern "C" {
 const char* ra_gate_error() {return last_error.c_str();}
 int ra_gate_open(unsigned bytes,unsigned width,void** out) {return call([&]{*out=new DeliveryGate(bytes,width);});}
