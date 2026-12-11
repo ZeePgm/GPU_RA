@@ -1,0 +1,7 @@
+{
+  "tensor": "blk.10.ffn_down.weight",
+  "first_row": 17,
+  "rows": 3,
+  "prompt": "HBF",
+  "tokens": 2
+}
