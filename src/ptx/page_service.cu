@@ -1,5 +1,6 @@
 #include "page_service.hpp"
 #include "cuda_weight_image.hpp"
+#include "../runtime/selected_cuda_image.hpp"
 #include "convert.cuh"
 #include "media_trace.hpp"
 #include "media_backend.hpp"
@@ -120,6 +121,7 @@ struct Session {
     std::vector<Receipt> receipts;
     std::unique_ptr<hbflab::TimingBackend> backend;
     std::unique_ptr<gpu_ra::CudaWeightImage> external;
+    std::unique_ptr<gpu_ra::SelectedCudaImage> selected_data;
     std::unique_ptr<gpu_ra::BudgetLog> budget;
     std::thread worker;
     std::atomic<bool> stop{false};
@@ -195,7 +197,14 @@ struct Session {
         std::fflush(stderr);
         auto options=gpu_ra::backend_options(config);
         if(options.media.configured()) resident_limit=gpu_ra::resolved_media(options.media).values().host.max_resident_fragments;
-        if(options.media.data_mode!="timing_only") {
+        if(!options.media.time.is_null() && options.media.time.at("arrival_source")!="observed_fifo_cohorts")
+            throw std::invalid_argument("PTX page service requires observed FIFO cohort arrivals");
+        if(!options.media.time.is_null() && options.media.data_mode!="timing_only") {
+            std::vector<gpu_ra::SelectedCudaImage::Binding> objects;
+            for(const auto& r:specs) objects.push_back({r.logical,r.base,r.bytes});
+            selected_data=std::make_unique<gpu_ra::SelectedCudaImage>(options.media,objects,batch_limit);
+            options.media.data_port=selected_data->port();
+        } else if(options.media.data_mode!="timing_only") {
             std::size_t pages=0;
             for(const auto& r:specs) {image_base.push_back(pages);pages+=page_count(r.bytes);}
             external=std::make_unique<gpu_ra::CudaWeightImage>(options.media.data_mode,
@@ -210,6 +219,7 @@ struct Session {
         std::vector<std::pair<uint64_t,uint64_t>> layout;
         for(const auto& r:specs) layout.emplace_back(r.logical,r.bytes);
         gpu_ra::reserve_layout(*backend,options,layout);
+        if(selected_data) backend->target_frontier();
         const auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
         phase.medium_init_ms = elapsed*1000;
         std::fprintf(stderr, "weight page service init_end ranges=%zu registered_pages=%zu wall_s=%.3f\n", specs.size(), owners.size(), elapsed);
@@ -274,13 +284,22 @@ struct Session {
                 }
                 if (reads.empty()) { std::this_thread::yield(); continue; }
                 const auto batch_start = Clock::now();
-                auto publish = [&](std::size_t page, const hbflab::ReadResult& result) {
+                const auto id_base=(all_media && selected_data)?total_requests:0;
+                if(selected_data) for(std::size_t i=0;i<reads.size();++i) selected_data->reserve(id_base+i+1);
+                auto publish = [&](std::size_t slot, const hbflab::ReadResult& result) {
+                    const auto page=indices.at(slot);
                     need(result.status == hbflab::Status::Ok && result.sectors == (gate_bytes+63)/64 && result.end_ps > result.begin_ps,
                          "EventLab page read failed");
                     const auto duration = result.end_ps-result.begin_ps;
                     const auto delay = duration/1000 + (duration%1000 != 0);
                     need(delay < 1000000000 && acquire(host_pages[page].status) == requested, "invalid page deadline or ownership");
                     const auto backing = address(page, false);
+                    if(selected_data) {
+                        const auto rid=owners.at(page);
+                        const auto offset=(page-ranges[rid].first_page)*gate_bytes;
+                        selected_data->deliver(id_base+slot+1,address(page,true),reinterpret_cast<void*>(backing),gate_bytes,
+                                               std::min<uint64_t>(gate_bytes,specs[rid].bytes-offset));
+                    }
                     if(external) {
                         const auto rid=owners.at(page);
                         const auto offset=(page-ranges[rid].first_page)*gate_bytes;
@@ -301,16 +320,16 @@ struct Session {
                     const auto first_request = total_requests+1;
                     uint64_t rank=0;
                     gpu_ra::service_cohort(*backend,reads,[&](size_t slot,const hbflab::ReadResult& result) {
-                        publish(indices[slot],result);
+                        publish(slot,result);
                         if(record) trace->row(slot) = {steps,batch_number,batch_number?batch_number-1:UINT64_MAX,
                             first_request+slot,slot,reads[slot].spans.front().logical,gate_bytes,arrival,++rank,
                             result.begin_ps,result.end_ps,result.sectors,uint64_t(result.status)};
-                    });
+                    },id_base);
                     if(record) {trace->append(indices.size());++batch_number;}
                 } else {
                     const auto completed = backend->read_batch(reads);
                     need(completed.size() == reads.size(), "missing EventLab page completion");
-                    for (std::size_t i=0; i<indices.size(); ++i) publish(indices[i], completed[i]);
+                    for (std::size_t i=0; i<indices.size(); ++i) publish(i,completed[i]);
                 }
                 last_batch_seconds = std::chrono::duration<double>(Clock::now()-batch_start).count();
                 phase.host_service_ms += last_batch_seconds*1000;
@@ -534,6 +553,7 @@ extern "C" int gpu_ra_media_statistics(const page_service::PathChar* output) {
     if(!session || !session->backend || !output) return cudaErrorInvalidValue;
     return call([&]{
         auto data=session->backend->statistics().configured_result;
+        if(session->selected_data) data["data_delivery"]=session->selected_data->statistics();
         if(session->external) data["data_delivery"]=session->external->statistics();
         std::ofstream out(std::filesystem::path(output),std::ios::binary);
         out.exceptions(std::ios::badbit|std::ios::failbit);out<<data.dump(2);

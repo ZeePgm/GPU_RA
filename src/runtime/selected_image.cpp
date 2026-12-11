@@ -10,13 +10,25 @@ SelectedImage::Key SelectedImage::key(const PhysicalNandAddress& p,U64 epoch) {
     return {p.channel,p.die,p.bank,p.block,p.page,epoch};
 }
 SelectedImage::SelectedImage(const MediaSettings& settings,U64 base,Bytes bytes,std::size_t limit,bool audit)
-    :mode_(settings.data_mode),path_(settings.store_path),base_(base),limit_(limit),audit_(audit),input_(std::move(bytes)) {
+    :mode_(settings.data_mode),path_(settings.store_path),limit_(limit),audit_(audit) {
     const auto resolved=resolved_media(settings);
     const auto& cfg=resolved.values();
     const auto& g=cfg.device.geometry;
     slots_=cfg.execution.bank_cache_pages_per_bank;
     banks_=checked_mul(checked_mul(g.host_channels,g.dies_per_channel),g.banks_per_die);
-    if(!limit_ || input_.empty() || base_%dlu_bytes) throw std::invalid_argument("empty or unaligned selected image");
+    if(!limit_) throw std::invalid_argument("empty ticket budget");
+    add_object(base,std::move(bytes));
+}
+void SelectedImage::add_object(U64 base,Bytes bytes) {
+    if(frozen_ || bytes.empty() || base%dlu_bytes) throw std::invalid_argument("invalid selected object");
+    const auto end=checked_add(base,bytes.size());
+    auto next=objects_.lower_bound(base);
+    if(next!=objects_.end() && end>next->first) throw std::invalid_argument("selected objects overlap");
+    if(next!=objects_.begin()) {
+        const auto previous=std::prev(next);
+        if(previous->second.size()>base-previous->first) throw std::invalid_argument("selected objects overlap");
+    }
+    objects_.emplace_hint(next,base,std::move(bytes));
 }
 void SelectedImage::freeze(const GpuRemappedInterleaver& mapping) {
     if(frozen_ || programmed_.empty()) throw std::logic_error("invalid immutable image boundary");
@@ -33,9 +45,14 @@ void SelectedImage::freeze(const GpuRemappedInterleaver& mapping) {
             StoreWorkingPage page{}; // Explicit zero padding for peer and prefix pages.
             for(U64 off=0;off<dlu_bytes;off+=host_unit_bytes) {
                 const U64 global=mapping.inverse({dlu.channel,LocalByteAddress{dlu.dlu.value*dlu_bytes+off}}).value;
-                if(global<base_ || global-base_>=input_.size()) continue;
-                const auto count=std::min<U64>(host_unit_bytes,input_.size()-(global-base_));
-                std::memcpy(page.data()+off,input_.data()+global-base_,count);
+                auto object=objects_.upper_bound(global);
+                if(object==objects_.begin()) continue;
+                --object;
+                const auto offset=global-object->first;
+                const auto& data=object->second;
+                if(offset>=data.size()) continue;
+                const auto count=std::min<U64>(host_unit_bytes,data.size()-offset);
+                std::memcpy(page.data()+off,data.data()+offset,count);
             }
             auto extent=store_->allocate_writable(StoreRegion::Nand);
             if(!extent) throw std::runtime_error("immutable image extent budget exhausted");
@@ -49,7 +66,7 @@ void SelectedImage::freeze(const GpuRemappedInterleaver& mapping) {
         }
         versions_.emplace(physical,std::move(version));
     }
-    Bytes{}.swap(input_);
+    objects_.clear();
     programmed_.clear();
     frozen_=true;
 }

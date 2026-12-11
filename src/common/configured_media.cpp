@@ -54,7 +54,10 @@ MediaSettings read_media_settings(const Json& j,const std::filesystem::path& dir
         out.time=j.at("time");
         const Json contract={{"contract","hbf_target_v1"},{"arrival_source","logical_dependencies"},
                              {"da_transport_role","execution_only"},{"target_ready_boundary","eventlab_host_completion"}};
-        if(out.time!=contract) throw std::invalid_argument("unsupported time contract");
+        auto fifo=contract;
+        fifo["contract"]="ptx_observed_fifo_v1";
+        fifo["arrival_source"]="observed_fifo_cohorts";
+        if(out.time!=contract && out.time!=fifo) throw std::invalid_argument("unsupported time contract");
     }
     const auto unit=natural(j,"gpu_request_bytes",64);
     if(unit!=32 && unit!=64 && unit!=4096) throw std::invalid_argument("gpu_request_bytes must be 32, 64 or 4096");
@@ -216,6 +219,8 @@ void ConfiguredMedia::begin_reads() {
 }
 void ConfiguredMedia::enqueue(U64 parent,U64 arrival,U64 address,U64 bytes,std::optional<U64> expected_override) {
     if(!bytes || checked_add(address,bytes)>capacity() || arrival<now()) throw std::invalid_argument("invalid GPU read range or arrival");
+    if(!settings_.controller.sector_requests && (address%64 || bytes%64))
+        throw std::invalid_argument("partial demand requires sector requests");
     const auto end=address+bytes;
     for(auto page=address/4096;page<=(end-1)/4096;++page)
         if(!image_.count(page)) throw std::out_of_range("read outside preloaded image");

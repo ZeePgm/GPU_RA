@@ -495,6 +495,12 @@ static Json protocol_probe(const fs::path& trace_dir={},uint64_t budget=1000000,
     const auto cfg=session.empty()?page_service::PlatformConfig{4,65536,2000000000}:media_config(read_json(session),session);
     const auto backend_profile=backend_options(cfg);
     const unsigned gate_bytes=backend_profile.media.configured()?backend_profile.media.request_bytes:4096u;
+    const bool selected=!backend_profile.media.time.is_null() && backend_profile.media.data_mode!="timing_only";
+    if(selected) {
+        const uint16_t pattern[]={0x3800,0x3c00,0x4000,0xc200};
+        for(std::size_t i=0;i<input.size();++i) input[i]=pattern[(i+i/32+i/2048)%4];
+        cuda_ok(cudaMemcpy(gpu.source,input.data(),words*sizeof(uint16_t),cudaMemcpyHostToDevice));
+    }
     auto backend_hash=file_sha256(loaded_module(Module::cuda));
     const std::string identity=Json({{"method","ptx"},{"mode","record"},{"model","CUDA convert F16 to F32"},
         {"input_sha256",hbflab::sha256(std::string_view(reinterpret_cast<const char*>(input.data()),input.size()*2))},
@@ -506,6 +512,7 @@ static Json protocol_probe(const fs::path& trace_dir={},uint64_t budget=1000000,
     uint64_t previous=0;
     for(unsigned i=0;i<3;++i) {
         cuda_ok(gpu_ra_begin_epoch());
+        if(selected) cuda_ok(cudaMemset(gpu.source,0xa5,words*sizeof(uint16_t)));
         for(int repeat=0;repeat<2;++repeat) cuda_ok(gpu_ra_convert_f16(gpu.source,gpu.dest,words));
         cuda_ok(gpu_ra_media_end(i,nullptr,nullptr,&phase));
         require(phase.requests==words*2/gate_bytes && phase.model_end_ps>phase.model_begin_ps &&
@@ -513,17 +520,26 @@ static Json protocol_probe(const fs::path& trace_dir={},uint64_t budget=1000000,
                 phase.observed_d2h_bytes==0,"epoch ownership, clock or observation mismatch");
         previous=phase.model_end_ps;
         cuda_ok(cudaMemcpy(output.data(),gpu.dest,words*sizeof(float),cudaMemcpyDeviceToHost));
-        require(std::all_of(output.begin(),output.end(),[](float x){return x==1.0f;}),"invalid converted value");
+        const float reference[]={0.5f,1.0f,2.0f,-3.0f};
+        for(std::size_t j=0;j<output.size();++j)
+            require(output[j]==(selected?reference[(j+j/32+j/2048)%4]:1.0f),"invalid converted value");
     }
     page_service::TraceResult recorded{};
+    if(selected && !trace_dir.empty()) cuda_ok(gpu_ra_media_statistics((trace_dir/"selected-media.json").c_str()));
     cuda_ok(gpu_ra_media_finish(&recorded));
-    cuda_ok(gpu_ra_media_begin(&range,1,cfg)); cuda_ok(gpu_ra_begin_epoch());
+    auto empty_cfg=cfg;
+    std::string empty_session;
+    if(selected) {
+        auto header=media_header(backend_profile.media);header["data_mode"]="timing_only";
+        empty_session=header.dump();empty_cfg.session_file=nullptr;empty_cfg.session_text=empty_session.c_str();
+    }
+    cuda_ok(gpu_ra_media_begin(&range,1,empty_cfg)); cuda_ok(gpu_ra_begin_epoch());
     const auto empty=gpu_ra_media_end(0,nullptr,nullptr,&phase);
     const auto closed=gpu_ra_abort_media();
     require(empty!=0 && closed!=0,"empty stage escaped terminal validation");
     return {{"status","passed"},{"epochs",3},{"unique_pages_per_epoch",2},{"gate_bytes",gate_bytes},{"requests_per_epoch",words*2/gate_bytes},{"conversions_per_epoch",2},
             {"trace_complete",recorded.complete},{"trace_error",recorded.error},{"trace_records",recorded.records},
-            {"empty_epoch_rejected",true},{"erroneous_session_rejected",true},{"final_model_ps",previous}};
+            {"empty_epoch_rejected",true},{"erroneous_session_rejected",true},{"poisoned_before_each_epoch",selected},{"final_model_ps",previous}};
 }
 static int command_main(int argc,char** argv) {
     try {

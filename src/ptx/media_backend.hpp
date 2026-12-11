@@ -53,17 +53,18 @@ inline void reserve_layout(hbflab::TimingBackend& backend,const hbflab::BackendO
     } else if(!backend.drained()) throw std::runtime_error("media initialization did not drain");
 }
 template<class Complete>
-void service_cohort(hbflab::TimingBackend& backend, const std::vector<hbflab::TimedRead>& reads, Complete complete) {
+void service_cohort(hbflab::TimingBackend& backend, const std::vector<hbflab::TimedRead>& reads, Complete complete, uint64_t id_base=0) {
     if(reads.empty() || reads.size()>16) throw std::runtime_error("invalid cohort size");
     backend.begin_stream(16);
-    for(std::size_t i=0;i<reads.size();++i) backend.submit_read(i+1,reads[i]);
+    if(id_base>UINT64_MAX-reads.size()) throw std::overflow_error("cohort ticket overflow");
+    for(std::size_t i=0;i<reads.size();++i) backend.submit_read(id_base+i+1,reads[i]);
     std::size_t finished=0;
     bool advanced;
     do {
         advanced=backend.advance_before(UINT64_MAX);
         for(const auto& item:backend.take_completed()) {
-            if(!item.id || item.id>reads.size()) throw std::runtime_error("unknown completion");
-            complete(std::size_t(item.id-1),item.result);
+            if(item.id<=id_base || item.id-id_base>reads.size()) throw std::runtime_error("unknown completion");
+            complete(std::size_t(item.id-id_base-1),item.result);
             ++finished;
         }
     } while(advanced);

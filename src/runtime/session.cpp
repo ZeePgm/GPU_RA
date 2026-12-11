@@ -4,7 +4,8 @@ using namespace hbf_eventlab;
 RuntimeSession::RuntimeSession(MediaSettings settings,U64 base,Bytes input,std::size_t tickets,
                                std::size_t units,bool audit,bool observe)
     :base_(base),size_(input.size()),limit_(tickets),fragment_limit_(units) {
-    if(settings.time.is_null() || !limit_ || !fragment_limit_ || !size_ || base_%dlu_bytes)
+    if(settings.time.is_null() || settings.time.at("arrival_source")!="logical_dependencies" ||
+       !limit_ || !fragment_limit_ || !size_ || base_%dlu_bytes)
         throw std::invalid_argument("missing time, image or admission contract");
     if(observe) {
         data_=std::make_unique<SelectedImage>(settings,base,std::move(input),limit_,audit);

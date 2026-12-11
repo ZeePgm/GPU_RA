@@ -171,6 +171,10 @@ core::Json tile_probe(int argc,char** argv) {
     const std::string mutation=cmd=="tile-fault"?argv[9]:"";
     const U hold=mutation.empty()?core::number(std::string(argv[9])):0;
     TileOwner owner(input.data,input.valid,0,c.storage,config,std::move(rows),pair.site,hold,true,out);
+    if(cfg.contains("time") && cfg.value("data_mode",std::string("timing_only"))!="timing_only") {
+        check(cudaMemsetAsync(input.data,0xa5,input.valid,input.stream));
+        check(cudaStreamSynchronize(input.stream));
+    }
     c.owner=&owner;TileBinding binding(c);owner.begin(1);
     const std::int32_t sentinel=static_cast<std::int32_t>(input.valid/2/input.columns);
     if(mutation=="changed_index_escapes_selected_range") c.after_arm=[&](GpuRaGetRows& call) {

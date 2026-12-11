@@ -9,6 +9,7 @@ public:
     using Bytes=std::vector<std::uint8_t>;
     using Json=nlohmann::json;
     SelectedImage(const MediaSettings&,U64 base,Bytes image,std::size_t tickets,bool audit);
+    void add_object(U64 base,Bytes bytes);
     void observe(const hbf_eventlab::StatisticsEvent&) override;
     void freeze(const hbf_eventlab::GpuRemappedInterleaver&) override;
     void bind(U64 parent,U64 backend,U64 address,U64 bytes,bool merged) override;
@@ -38,10 +39,10 @@ private:
     static Key key(const hbf_eventlab::PhysicalNandAddress&,U64 epoch);
     std::string mode_;
     std::filesystem::path path_;
-    U64 base_,slots_,banks_,limit_,last_selection_=0,previous_global_=0;
+    U64 slots_,banks_,limit_,last_selection_=0,previous_global_=0;
     U64 nand_=0,cache_=0,mapped_=0,merged_=0,host_failed_=0,io_bytes_=0,preload_bytes_=0;
     bool frozen_=false,audit_;
-    Bytes input_;
+    std::map<U64,Bytes> objects_;
     Json trace_=Json::array();
     std::unique_ptr<hbf_eventlab::data::ByteStore> store_;
     std::map<Key,hbf_eventlab::DluKey> programmed_;

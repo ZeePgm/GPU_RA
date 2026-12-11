@@ -1,5 +1,6 @@
 #include "tile_owner.hpp"
 #include "cuda_weight_image.hpp"
+#include "../runtime/selected_cuda_image.hpp"
 #include "tile_gate.hpp"
 #include "media_backend.hpp"
 #include "budget_log.hpp"
@@ -53,6 +54,7 @@ struct TileOwner::Impl {
     std::exception_ptr failure;
     std::unique_ptr<hbflab::TimingBackend> backend;
     std::unique_ptr<CudaWeightImage> external;
+    std::unique_ptr<SelectedCudaImage> selected_data;
     std::unique_ptr<BudgetLog> budget;
     std::unique_ptr<core::TargetClock> clock;
     const U64 address,bytes,logical,site,hold;
@@ -108,9 +110,11 @@ struct TileOwner::Impl {
             {"service_bytes",std::to_string(size)},{"source_site",std::to_string(site)}});launched=true;
         if(!served[std::to_string(epoch)].insert(key).second) core::fail("DUPLICATE_COMPLETION",6);
         if(mutation=="early_ready") clock->publish(key);
+        if(selected_data) selected_data->reserve(parents+1);
         const auto r=backend->target_read(++parents,offered,global,static_cast<std::uint32_t>(size));
         if(r.begin_ps!=offered || r.status!=hbflab::Status::Ok) core::fail("TARGET_ARRIVAL_MISMATCH",8);
         clock->completion(r.end_ps,r.end_ps,backend->now_ps());
+        if(selected_data) selected_data->deliver(parents,global,reinterpret_cast<void*>(address+offset),size,std::min<U64>(size,bytes-offset));
         if(external) external->deliver(gate->page,reinterpret_cast<void*>(address+offset),std::min<U64>(size,bytes-offset),offset-page_offset);
         if(hold) {
             const auto start=Steady::now(),deadline=start+nanoseconds(hold);
@@ -144,7 +148,13 @@ struct TileOwner::Impl {
             }
             auto opts=backend_options(cfg);opts.target_parent_yield=true;
             fine=opts.media.configured();
-            if(opts.media.data_mode!="timing_only") {
+            if(!opts.media.time.is_null() && opts.media.time.at("arrival_source")!="logical_dependencies")
+                throw std::invalid_argument("tile clock requires logical dependency arrivals");
+            if(!opts.media.time.is_null() && opts.media.data_mode!="timing_only") {
+                const std::vector<SelectedCudaImage::Binding> objects{{logical,reinterpret_cast<const void*>(address),bytes}};
+                selected_data=std::make_unique<SelectedCudaImage>(opts.media,objects,1);
+                opts.media.data_port=selected_data->port();
+            } else if(opts.media.data_mode!="timing_only") {
                 external=std::make_unique<CudaWeightImage>(opts.media.data_mode,CudaWeightImage::path_for(opts.media.store_path,"tile"),(bytes+4095)/4096);
                 for(U64 at=0;at<bytes;at+=4096)
                     external->capture(at/4096,reinterpret_cast<const void*>(address+at),std::min<U64>(4096,bytes-at));
@@ -269,6 +279,7 @@ core::Json TileOwner::finish(){
              {"origin_state",s.initial},{"initialization_writes",std::to_string(s.writes)},{"budget_prefix",s.prefix},
              {"max_interval_events",std::to_string(s.max_interval)},{"peak_events_per_tick",std::to_string(s.peak_events)},
              {"peak_rounds_per_tick",std::to_string(s.peak_rounds)}};
+        if(s.selected_data) out["data_delivery"]=s.selected_data->statistics();
         if(s.external) out["data_delivery"]=s.external->statistics();
         if(auto stats=s.backend->statistics(); !stats.configured_result.is_null()) out["media_statistics"]=stats.configured_result;
     });return out;
