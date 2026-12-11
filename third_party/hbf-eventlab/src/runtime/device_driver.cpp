@@ -502,7 +502,7 @@ void DeviceDriver::execute_media(ChannelId ch) {
             const auto operation=reads_.issue_reserved(*choice.read,std::move(result));
             if(!operation) {cache_.cancel_fill(*fill);runtime_.release(bank,ticket);continue;}
             if(statistics_sink_)
-                selected({operation->channel,operation->command},NandSourceIdentity{operation->physical,
+                this->selected({operation->channel,operation->command},NandSourceIdentity{operation->physical,
                     media_.erase_count(block_of(operation->physical)),operation->id,media_.read(operation->physical)!=nullptr,*fill});
             auto& tx=transactions_.at(choice.transaction); remove_window(tx); clear_read_candidate(tx); notify_sense_order(tx);
             if(statistics_sink_)statistics_sink_->observe(StatBankOperationStarted{ticket,MediaOperationKind::Read,operation->physical,events_.now()});
